@@ -26,22 +26,11 @@
     "files": [
       "**/*",
       "!node_modules/**/*",
-      "node_modules/sql.js/dist/sql-wasm.js",
-      "node_modules/sql.js/dist/sql-wasm.wasm",
+      "vendor/**/*",
       "!dist/**/*",
       "!.git/**/*",
       "!build/**/*",
       "!*.md"
-    ],
-    "extraResources": [
-      {
-        "from": "node_modules/sql.js/dist/sql-wasm.wasm",
-        "to": "app/node_modules/sql.js/dist/sql-wasm.wasm"
-      },
-      {
-        "from": "node_modules/sql.js/dist/sql-wasm.js",
-        "to": "app/node_modules/sql.js/dist/sql-wasm.js"
-      }
     ],
     "win": {
       "target": [

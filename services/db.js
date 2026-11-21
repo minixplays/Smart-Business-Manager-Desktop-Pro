@@ -2,6 +2,9 @@
  * services/db.js
  * Embedded SQLite Database Manager for Smart Business Dashboard
  * Powered by sql.js (WebAssembly SQLite) with ACID disk persistence
+ *
+ * sql.js is vendored into /vendor/ so it is always bundled inside app.asar
+ * regardless of whether node_modules is present in the packaged build.
  */
 const fs = require('fs');
 const path = require('path');
@@ -11,50 +14,39 @@ let dbFilePath = null;
 let isInitialized = false;
 
 /**
- * Resolve the sql.js WASM file path that works both in dev and packaged builds
+ * Resolve the vendored sql-wasm.js path.
+ * vendor/ lives at project root, one level above services/
+ * Inside the packaged ASAR it resolves to: app.asar/vendor/sql-wasm.js
  */
-function getSqlJsConfig() {
-    // Try to load sql.js from multiple locations (dev, asar, extraResources)
-    const candidates = [
-        // Dev environment (node_modules)
-        path.join(__dirname, '..', 'node_modules', 'sql.js', 'dist', 'sql-wasm.js'),
-        // Packaged inside asar
-        path.join(__dirname, '..', 'node_modules', 'sql.js', 'dist', 'sql-wasm.js'),
-    ];
-
-    // Determine WASM location
-    let wasmDir;
-    try {
-        // In a packaged Electron app, process.resourcesPath is reliable
-        const resourcesPath = process.resourcesPath;
-        if (resourcesPath && fs.existsSync(path.join(resourcesPath, 'app', 'node_modules', 'sql.js', 'dist', 'sql-wasm.wasm'))) {
-            wasmDir = path.join(resourcesPath, 'app', 'node_modules', 'sql.js', 'dist');
-        }
-    } catch (e) {}
-
-    if (!wasmDir) {
-        // Fallback: same directory as sql-wasm.js (dev)
-        wasmDir = path.join(__dirname, '..', 'node_modules', 'sql.js', 'dist');
-    }
-
-    return { wasmDir };
+function getVendorDir() {
+    // __dirname = .../app.asar/services  or  .../services  (dev)
+    return path.join(__dirname, '..', 'vendor');
 }
 
 /**
- * Load initSqlJs from wherever it is available
+ * Load initSqlJs from the vendored copy (always bundled in ASAR).
+ * Falls back to node_modules path for local dev runs without vendor copy.
  */
 function loadSqlJs() {
-    const locations = [
-        path.join(__dirname, '..', 'node_modules', 'sql.js', 'dist', 'sql-wasm.js'),
-        'sql.js'
+    const vendorDir = getVendorDir();
+    const candidates = [
+        path.join(vendorDir, 'sql-wasm.js'),                                              // packaged (ASAR)
+        path.join(__dirname, '..', 'node_modules', 'sql.js', 'dist', 'sql-wasm.js'),     // dev fallback
     ];
 
-    for (const loc of locations) {
+    for (const loc of candidates) {
         try {
-            return require(loc);
+            if (fs.existsSync(loc)) return require(loc);
         } catch (e) {}
     }
-    throw new Error('Cannot find sql.js in any known location. Run: npm install');
+
+    // Last resort: naked require (may work in some envs)
+    try { return require('sql.js'); } catch (e) {}
+
+    throw new Error(
+        '[DB] Cannot find sql.js WASM loader.\n' +
+        'Looked in:\n' + candidates.join('\n')
+    );
 }
 
 /**
@@ -105,12 +97,12 @@ function saveToDisk() {
 async function initDatabase() {
     if (isInitialized && dbInstance) return dbInstance;
 
-    const { wasmDir } = getSqlJsConfig();
+    const vendorDir = getVendorDir();
     const initSqlJs = loadSqlJs();
 
     const SQL = await initSqlJs({
-        // locateFile ensures the WASM binary is found regardless of CWD
-        locateFile: (filename) => path.join(wasmDir, filename)
+        // locateFile ensures sql-wasm.wasm is found next to sql-wasm.js in vendor/
+        locateFile: (filename) => path.join(vendorDir, filename)
     });
     const filePath = getDatabasePath();
 
