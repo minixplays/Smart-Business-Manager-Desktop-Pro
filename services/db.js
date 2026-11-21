@@ -5,11 +5,57 @@
  */
 const fs = require('fs');
 const path = require('path');
-const initSqlJs = require('sql.js');
 
 let dbInstance = null;
 let dbFilePath = null;
 let isInitialized = false;
+
+/**
+ * Resolve the sql.js WASM file path that works both in dev and packaged builds
+ */
+function getSqlJsConfig() {
+    // Try to load sql.js from multiple locations (dev, asar, extraResources)
+    const candidates = [
+        // Dev environment (node_modules)
+        path.join(__dirname, '..', 'node_modules', 'sql.js', 'dist', 'sql-wasm.js'),
+        // Packaged inside asar
+        path.join(__dirname, '..', 'node_modules', 'sql.js', 'dist', 'sql-wasm.js'),
+    ];
+
+    // Determine WASM location
+    let wasmDir;
+    try {
+        // In a packaged Electron app, process.resourcesPath is reliable
+        const resourcesPath = process.resourcesPath;
+        if (resourcesPath && fs.existsSync(path.join(resourcesPath, 'app', 'node_modules', 'sql.js', 'dist', 'sql-wasm.wasm'))) {
+            wasmDir = path.join(resourcesPath, 'app', 'node_modules', 'sql.js', 'dist');
+        }
+    } catch (e) {}
+
+    if (!wasmDir) {
+        // Fallback: same directory as sql-wasm.js (dev)
+        wasmDir = path.join(__dirname, '..', 'node_modules', 'sql.js', 'dist');
+    }
+
+    return { wasmDir };
+}
+
+/**
+ * Load initSqlJs from wherever it is available
+ */
+function loadSqlJs() {
+    const locations = [
+        path.join(__dirname, '..', 'node_modules', 'sql.js', 'dist', 'sql-wasm.js'),
+        'sql.js'
+    ];
+
+    for (const loc of locations) {
+        try {
+            return require(loc);
+        } catch (e) {}
+    }
+    throw new Error('Cannot find sql.js in any known location. Run: npm install');
+}
 
 /**
  * Determine database storage directory
@@ -59,7 +105,13 @@ function saveToDisk() {
 async function initDatabase() {
     if (isInitialized && dbInstance) return dbInstance;
 
-    const SQL = await initSqlJs();
+    const { wasmDir } = getSqlJsConfig();
+    const initSqlJs = loadSqlJs();
+
+    const SQL = await initSqlJs({
+        // locateFile ensures the WASM binary is found regardless of CWD
+        locateFile: (filename) => path.join(wasmDir, filename)
+    });
     const filePath = getDatabasePath();
 
     if (fs.existsSync(filePath)) {
