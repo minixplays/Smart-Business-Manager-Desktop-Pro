@@ -33,6 +33,12 @@ desktop.ini
 *.sln
 *.sw?
 
+# Local SQLite databases & test data
+data/
+*.sqlite
+*.sqlite3
+*.db
+
 # Temporary Python caches
 __pycache__/
 *.pyc

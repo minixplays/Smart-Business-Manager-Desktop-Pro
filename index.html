@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="assets/theme.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="assets/theme.js"></script>
+    <script src="assets/iam.js"></script>
     <script>
         // Check synchronously if this session was already initialized to avoid re-triggering the loading animation on page redirects
         (function () {
@@ -1702,8 +1703,14 @@
             </button>
         </nav>
 
-        <!-- Bottom Items: Settings, Notifications & Profile -->
+        <!-- Bottom Items: Access & Roles, Settings, Notifications & Profile -->
         <div class="flex flex-col gap-1.5 pt-3 border-t border-white/10">
+            <button id="navIAM" class="sidebar-nav-item hidden" onclick="switchPanel('iam')">
+                <svg class="w-4 h-4 flex-shrink-0 text-[#f4c74a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+                <span class="nav-text text-[#f4c74a] font-bold">Access & Roles</span>
+            </button>
             <button class="sidebar-nav-item" onclick="showToast('Settings panel', 'info')">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
@@ -1725,18 +1732,32 @@
                 <span class="nav-text font-semibold">Exit App</span>
             </button>
 
-            <!-- User Profile Row -->
-            <div class="user-profile-row flex items-center gap-2.5 px-2 py-2 mt-1 pt-3 border-t border-white/10 cursor-pointer">
-                <div class="w-8 h-8 rounded-full bg-[#1b1e24] border border-neutral-700/80 flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
-                    AU
+            <!-- User Profile Row & Dropdown -->
+            <div class="relative">
+                <div class="user-profile-row flex items-center gap-2.5 px-2 py-2 mt-1 pt-3 border-t border-white/10 cursor-pointer" onclick="toggleUserDropdown(event)">
+                    <div id="sidebarUserAvatar" class="w-8 h-8 rounded-full bg-[#1b1e24] border border-neutral-700/80 flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
+                        AU
+                    </div>
+                    <div class="profile-text flex-grow min-w-0">
+                        <div id="sidebarUserName" class="text-xs font-bold text-white truncate leading-tight">Admin User</div>
+                        <div id="sidebarUserRole" class="text-[10px] text-neutral-400 font-medium">Super Admin</div>
+                    </div>
+                    <svg class="profile-text w-3.5 h-3.5 text-neutral-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
                 </div>
-                <div class="profile-text flex-grow min-w-0">
-                    <div class="text-xs font-bold text-white truncate leading-tight">Admin User</div>
-                    <div class="text-[10px] text-neutral-400 font-medium">Super Admin</div>
+
+                <!-- Dropdown Popup -->
+                <div id="userProfileDropdown" class="hidden absolute bottom-14 left-2 w-52 bg-[#181a20] border border-neutral-700 rounded-2xl shadow-2xl p-2 z-50">
+                    <div class="px-3 py-2 border-b border-white/10 mb-1">
+                        <div id="dropdownUserName" class="text-xs font-bold text-white truncate">Admin User</div>
+                        <div id="dropdownUserRole" class="text-[10px] text-[#f4c74a] font-semibold">Super Admin</div>
+                    </div>
+                    <button type="button" onclick="window.logoutUser()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        Sign Out
+                    </button>
                 </div>
-                <svg class="profile-text w-3.5 h-3.5 text-neutral-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                </svg>
             </div>
         </div>
     </aside>
@@ -2307,6 +2328,103 @@
 
 
             </div> <!-- end toolsPanel -->
+
+            <!-- ===== IAM ACCESS & ROLE MANAGEMENT PANEL ===== -->
+            <div id="iamPanel" class="panel">
+                <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/10 text-amber-500 border border-amber-500/20 mb-2 uppercase tracking-wider">
+                            Enterprise Security &bull; Local SQL
+                        </div>
+                        <h1 class="text-4xl sm:text-[2.75rem] font-light text-[#1a1a1a] dark:text-white tracking-tight mb-1">
+                            Access & <span class="font-bold">Role Management</span>
+                        </h1>
+                        <p class="text-neutral-500 dark:text-neutral-400 font-medium text-sm">
+                            Manage team credentials, provision custom roles, and configure specific application access.
+                        </p>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex items-center gap-3">
+                        <button onclick="openAddUserModal()" class="py-2.5 px-5 rounded-2xl bg-[#242424] hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#1a1a1a] text-xs font-bold transition shadow-sm flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                            Add New User
+                        </button>
+                        <button onclick="openCreateRoleModal()" class="py-2.5 px-5 rounded-2xl bg-[#f4c74a] hover:bg-[#e6b83b] text-[#1a1a1a] text-xs font-extrabold transition shadow-sm flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                            Create Role
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs: Users vs Roles Matrix -->
+                <div class="flex items-center gap-2 mb-6 border-b border-neutral-200/80 dark:border-neutral-800 pb-2">
+                    <button id="iamTabUsersBtn" onclick="switchIAMTab('users')" class="py-2 px-4 rounded-xl text-xs font-bold transition bg-[#242424] dark:bg-neutral-700 text-white shadow-xs">
+                        Team Members & Accounts
+                    </button>
+                    <button id="iamTabRolesBtn" onclick="switchIAMTab('roles')" class="py-2 px-4 rounded-xl text-xs font-bold transition text-neutral-500 hover:text-[#1a1a1a] dark:hover:text-white">
+                        Role Permission Matrix
+                    </button>
+                </div>
+
+                <!-- View 1: Users Table -->
+                <div id="iamViewUsers" class="space-y-4">
+                    <div class="overflow-x-auto bg-white dark:bg-neutral-900 rounded-[2rem] border border-neutral-200/80 dark:border-neutral-800 shadow-sm p-4">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="border-b border-neutral-100 dark:border-neutral-800 text-neutral-400 font-bold uppercase tracking-wider">
+                                    <th class="py-3 px-4">User</th>
+                                    <th class="py-3 px-4">Email</th>
+                                    <th class="py-3 px-4">Role</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4">Last Login</th>
+                                </tr>
+                            </thead>
+                            <tbody id="iamUsersTableBody" class="divide-y divide-neutral-100 dark:divide-neutral-800/60 font-medium text-neutral-700 dark:text-neutral-200">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- View 2: Roles & Permissions Matrix -->
+                <div id="iamViewRoles" class="hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800">
+                        <div class="flex items-center gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1">Select Role to Configure</label>
+                                <select id="iamRoleSelector" onchange="renderRolePermissionsMatrix()" class="py-2 px-4 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs font-bold text-[#1a1a1a] dark:text-white outline-none">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div id="selectedRoleBadge" class="mt-4 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-500/10 text-amber-500">
+                                System Role
+                            </div>
+                        </div>
+                        <button onclick="saveCurrentRolePermissions()" class="py-2.5 px-6 rounded-xl bg-[#242424] hover:bg-neutral-800 dark:bg-[#f4c74a] dark:hover:bg-[#e6b83b] text-white dark:text-[#1a1a1a] text-xs font-bold transition shadow-sm flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            Save Permission Changes
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto bg-white dark:bg-neutral-900 rounded-[2rem] border border-neutral-200/80 dark:border-neutral-800 shadow-sm p-4">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="border-b border-neutral-100 dark:border-neutral-800 text-neutral-400 font-bold uppercase tracking-wider">
+                                    <th class="py-3 px-4">Application Module</th>
+                                    <th class="py-3 px-4">Category</th>
+                                    <th class="py-3 px-4 text-center">Allow Access</th>
+                                    <th class="py-3 px-4 text-center">Allow CSV Export</th>
+                                    <th class="py-3 px-4 text-center">Allow Edit Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="iamPermissionsTableBody" class="divide-y divide-neutral-100 dark:divide-neutral-800/60 font-medium text-neutral-700 dark:text-neutral-200">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div> <!-- end iamPanel -->
         </main>
 
         <div class="mt-auto py-4 text-center text-neutral-400 text-[10px] font-extrabold uppercase tracking-widest">
@@ -2314,6 +2432,95 @@
         </div>
 
     </div> <!-- end main content column -->
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="hidden fixed inset-0 flex items-center justify-center z-50 modal-overlay">
+        <div class="modal-card bg-white dark:bg-neutral-900 rounded-[2rem] shadow-2xl w-full max-w-md m-4 p-6 sm:p-10 border border-neutral-100 dark:border-neutral-800">
+            <div class="flex justify-between items-center mb-5">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-[#1a1a1a] dark:text-white">Add New Team Member</h3>
+                    <p class="text-xs text-neutral-400 mt-0.5">Create credentials and assign a role</p>
+                </div>
+                <button onclick="closeAddUserModal()" class="text-neutral-400 hover:text-neutral-600 dark:hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <form onsubmit="handleAddUserSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1.5">Username</label>
+                    <input type="text" id="newUsername" required class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs font-semibold text-[#1a1a1a] dark:text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1.5">Full Name</label>
+                    <input type="text" id="newFullName" required class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs font-semibold text-[#1a1a1a] dark:text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1.5">Email (Optional)</label>
+                    <input type="email" id="newEmail" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs font-semibold text-[#1a1a1a] dark:text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1.5">Assigned Role</label>
+                    <select id="newRoleSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs font-bold text-[#1a1a1a] dark:text-white outline-none">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1.5">Password</label>
+                    <div class="relative">
+                        <input type="password" id="newPassword" required class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs font-semibold text-[#1a1a1a] dark:text-white outline-none">
+                        <button type="button" onclick="togglePasswordVisibility('newPassword', 'eyeNewPass')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-400 hover:text-white transition">
+                            <svg id="eyeNewPass" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-3">
+                    <button type="button" onclick="closeAddUserModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-neutral-200 dark:border-neutral-700 text-xs font-bold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-[#242424] dark:bg-white text-white dark:text-[#1a1a1a] text-xs font-bold hover:bg-neutral-800 transition shadow-sm">
+                        Create Account
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Custom Role Modal -->
+    <div id="createRoleModal" class="hidden fixed inset-0 flex items-center justify-center z-50 modal-overlay">
+        <div class="modal-card bg-white dark:bg-neutral-900 rounded-[2rem] shadow-2xl w-full max-w-md m-4 p-6 sm:p-10 border border-neutral-100 dark:border-neutral-800">
+            <div class="flex justify-between items-center mb-5">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-[#1a1a1a] dark:text-white">Create Custom Role</h3>
+                    <p class="text-xs text-neutral-400 mt-0.5">Define a role with customized app permissions</p>
+                </div>
+                <button onclick="closeCreateRoleModal()" class="text-neutral-400 hover:text-neutral-600 dark:hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <form onsubmit="handleCreateRoleSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1.5">Role Name</label>
+                    <input type="text" id="newRoleName" required placeholder="e.g. Tailoring Lead, Auditor" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs font-semibold text-[#1a1a1a] dark:text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-neutral-500 uppercase tracking-wider mb-1.5">Description</label>
+                    <textarea id="newRoleDesc" rows="3" placeholder="Explain the responsibilities and scope of this role..." class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs font-medium text-[#1a1a1a] dark:text-white outline-none"></textarea>
+                </div>
+
+                <div class="flex gap-3 pt-3">
+                    <button type="button" onclick="closeCreateRoleModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-neutral-200 dark:border-neutral-700 text-xs font-bold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-[#f4c74a] text-[#1a1a1a] text-xs font-bold hover:bg-[#e6b83b] transition shadow-sm">
+                        Create Role
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- Task Management Modal -->
     <div id="taskModal" class="hidden fixed inset-0 flex items-end sm:items-center justify-center z-50 modal-overlay">
@@ -2371,19 +2578,291 @@
 
             const navDashboard = document.getElementById('navDashboard');
             const navTools = document.getElementById('navTools');
+            const navIAM = document.getElementById('navIAM');
             if (navDashboard) navDashboard.classList.remove('active');
             if (navTools) navTools.classList.remove('active');
+            if (navIAM) navIAM.classList.remove('active');
 
             if (panelName === 'tools') {
                 const toolsPanel = document.getElementById('toolsPanel');
                 if (toolsPanel) toolsPanel.classList.add('active');
                 if (navTools) navTools.classList.add('active');
                 applyToolsPinState(); // sync pin buttons on tools page
+            } else if (panelName === 'iam') {
+                const iamPanel = document.getElementById('iamPanel');
+                if (iamPanel) iamPanel.classList.add('active');
+                if (navIAM) navIAM.classList.add('active');
+                loadIAMData();
             } else {
                 const dashboardPanel = document.getElementById('dashboardPanel');
                 if (dashboardPanel) dashboardPanel.classList.add('active');
                 if (navDashboard) navDashboard.classList.add('active');
                 renderDashboardApps(); // re-render pinned cards on dashboard
+            }
+        }
+
+        // --- IAM & Role Management Handlers ---
+        let iamRolesCache = [];
+        let iamAppsCache = [];
+        let currentEditingRoleId = null;
+
+        function toggleUserDropdown(e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            const dd = document.getElementById('userProfileDropdown');
+            if (dd) dd.classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', (e) => {
+            const dd = document.getElementById('userProfileDropdown');
+            if (dd && !dd.contains(e.target)) {
+                dd.classList.add('hidden');
+            }
+        });
+
+        function switchIAMTab(tab) {
+            const viewUsers = document.getElementById('iamViewUsers');
+            const viewRoles = document.getElementById('iamViewRoles');
+            const btnUsers = document.getElementById('iamTabUsersBtn');
+            const btnRoles = document.getElementById('iamTabRolesBtn');
+
+            if (tab === 'roles') {
+                if (viewUsers) viewUsers.classList.add('hidden');
+                if (viewRoles) viewRoles.classList.remove('hidden');
+                btnUsers.className = 'py-2 px-4 rounded-xl text-xs font-bold transition text-neutral-500 hover:text-[#1a1a1a] dark:hover:text-white';
+                btnRoles.className = 'py-2 px-4 rounded-xl text-xs font-bold transition bg-[#242424] dark:bg-neutral-700 text-white shadow-xs';
+            } else {
+                if (viewUsers) viewUsers.classList.remove('hidden');
+                if (viewRoles) viewRoles.classList.add('hidden');
+                btnUsers.className = 'py-2 px-4 rounded-xl text-xs font-bold transition bg-[#242424] dark:bg-neutral-700 text-white shadow-xs';
+                btnRoles.className = 'py-2 px-4 rounded-xl text-xs font-bold transition text-neutral-500 hover:text-[#1a1a1a] dark:hover:text-white';
+            }
+        }
+
+        async function loadIAMData() {
+            const token = localStorage.getItem('smart_dash_session_token');
+            if (!token || !window.desktopAPI) return;
+
+            try {
+                // 1. Fetch Users
+                if (typeof window.desktopAPI.getUsers === 'function') {
+                    const users = await window.desktopAPI.getUsers(token);
+                    renderUsersTable(users);
+                }
+
+                // 2. Fetch Roles & Apps
+                if (typeof window.desktopAPI.getRoles === 'function') {
+                    const roleData = await window.desktopAPI.getRoles(token);
+                    iamRolesCache = roleData.roles || [];
+                    iamAppsCache = roleData.apps || [];
+                    populateRoleSelector();
+                    renderRolePermissionsMatrix();
+                }
+            } catch (err) {
+                console.error('[IAM Error] Failed to load IAM data:', err);
+            }
+        }
+
+        function renderUsersTable(users) {
+            const tbody = document.getElementById('iamUsersTableBody');
+            if (!tbody) return;
+
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '\x3Ctr>\x3Ctd colspan="5" class="py-8 text-center text-neutral-400 font-bold">No users found\x3C/td>\x3C/tr>';
+                return;
+            }
+
+            tbody.innerHTML = users.map(u => {
+                const initials = u.full_name ? u.full_name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : u.username.substring(0, 2).toUpperCase();
+                const lastLogin = u.last_login_at ? new Date(u.last_login_at).toLocaleString() : 'Never';
+                const statusBadge = u.is_active ? '\x3Cspan class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Active\x3C/span>' : '\x3Cspan class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-neutral-200 text-neutral-500">Disabled\x3C/span>';
+                return `
+                    \x3Ctr class="hover:bg-neutral-50/60 dark:hover:bg-neutral-800/40 transition">
+                        \x3Ctd class="py-3 px-4">
+                            \x3Cdiv class="flex items-center gap-3">
+                                \x3Cdiv class="w-8 h-8 rounded-full bg-[#1b1e24] text-white flex items-center justify-center font-bold text-xs">${initials}\x3C/div>
+                                \x3Cdiv>
+                                    \x3Cdiv class="font-bold text-[#1a1a1a] dark:text-white">${u.full_name || u.username}\x3C/div>
+                                    \x3Cdiv class="text-[10px] text-neutral-400 font-mono">@${u.username}\x3C/div>
+                                \x3C/div>
+                            \x3C/div>
+                        \x3C/td>
+                        \x3Ctd class="py-3 px-4 text-neutral-500">${u.email || '—'}\x3C/td>
+                        \x3Ctd class="py-3 px-4">
+                            \x3Cspan class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-500/10 text-amber-500 border border-amber-500/20">${u.role_name}\x3C/span>
+                        \x3C/td>
+                        \x3Ctd class="py-3 px-4">${statusBadge}\x3C/td>
+                        \x3Ctd class="py-3 px-4 text-neutral-400 text-[11px]">${lastLogin}\x3C/td>
+                    \x3C/tr>
+                `;
+            }).join('');
+        }
+
+        function populateRoleSelector() {
+            const selector = document.getElementById('iamRoleSelector');
+            const newRoleSelect = document.getElementById('newRoleSelect');
+            if (!selector) return;
+
+            selector.innerHTML = iamRolesCache.map(r => `\x3Coption value="${r.id}">${r.roleName}\x3C/option>`).join('');
+            if (newRoleSelect) {
+                newRoleSelect.innerHTML = iamRolesCache.map(r => `\x3Coption value="${r.id}">${r.roleName}\x3C/option>`).join('');
+            }
+        }
+
+        function renderRolePermissionsMatrix() {
+            const selector = document.getElementById('iamRoleSelector');
+            const tbody = document.getElementById('iamPermissionsTableBody');
+            const badge = document.getElementById('selectedRoleBadge');
+            if (!selector || !tbody) return;
+
+            const selectedRoleId = parseInt(selector.value, 10);
+            const role = iamRolesCache.find(r => r.id === selectedRoleId);
+            if (!role) return;
+
+            currentEditingRoleId = role.id;
+            if (badge) {
+                badge.textContent = role.isSystemRole ? 'Protected System Role' : 'Custom Role';
+                badge.className = role.isSystemRole
+                    ? 'mt-4 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-500/10 text-amber-500'
+                    : 'mt-4 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-blue-500/10 text-blue-500';
+            }
+
+            const perms = role.permissions || {};
+            tbody.innerHTML = iamAppsCache.map(app => {
+                const appPerm = perms[app.app_id] || { canAccess: false, canExport: false, canEdit: false };
+                const isSuperAdminRole = role.roleKey === 'super_admin';
+                const disabledAttr = isSuperAdminRole ? 'disabled' : '';
+
+                return `
+                    \x3Ctr class="hover:bg-neutral-50/60 dark:hover:bg-neutral-800/40 transition">
+                        \x3Ctd class="py-3 px-4 font-bold text-[#1a1a1a] dark:text-white">
+                            ${app.display_name}
+                            \x3Cspan class="text-[10px] font-mono font-normal text-neutral-400 block">${app.app_id}\x3C/span>
+                        \x3C/td>
+                        \x3Ctd class="py-3 px-4">
+                            \x3Cspan class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-500 uppercase">${app.category}\x3C/span>
+                        \x3C/td>
+                        \x3Ctd class="py-3 px-4 text-center">
+                            \x3Cinput type="checkbox" data-app="${app.app_id}" data-perm="canAccess" ${appPerm.canAccess ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 cursor-pointer">
+                        \x3C/td>
+                        \x3Ctd class="py-3 px-4 text-center">
+                            \x3Cinput type="checkbox" data-app="${app.app_id}" data-perm="canExport" ${appPerm.canExport ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 cursor-pointer">
+                        \x3C/td>
+                        \x3Ctd class="py-3 px-4 text-center">
+                            \x3Cinput type="checkbox" data-app="${app.app_id}" data-perm="canEdit" ${appPerm.canEdit ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 cursor-pointer">
+                        \x3C/td>
+                    \x3C/tr>
+                `;
+            }).join('');
+        }
+
+        async function saveCurrentRolePermissions() {
+            if (!currentEditingRoleId) return;
+            const token = localStorage.getItem('smart_dash_session_token');
+            const role = iamRolesCache.find(r => r.id === currentEditingRoleId);
+            if (role && role.roleKey === 'super_admin') {
+                showToast('Super Administrator permissions are immutable', 'warning');
+                return;
+            }
+
+            const checkboxes = document.querySelectorAll('#iamPermissionsTableBody input[type="checkbox"]');
+            const permissionsObj = {};
+
+            checkboxes.forEach(cb => {
+                const appId = cb.getAttribute('data-app');
+                const permType = cb.getAttribute('data-perm');
+                if (!permissionsObj[appId]) {
+                    permissionsObj[appId] = { canAccess: false, canExport: false, canEdit: false };
+                }
+                permissionsObj[appId][permType] = cb.checked;
+            });
+
+            try {
+                if (window.desktopAPI && typeof window.desktopAPI.saveRole === 'function') {
+                    await window.desktopAPI.saveRole(token, {
+                        roleId: currentEditingRoleId,
+                        roleName: role.roleName,
+                        description: role.description,
+                        permissions: permissionsObj
+                    });
+                    showToast('Role permissions saved successfully', 'success');
+                    await loadIAMData();
+                }
+            } catch (err) {
+                showToast('Error saving permissions: ' + err.message, 'error');
+            }
+        }
+
+        function openAddUserModal() {
+            const modal = document.getElementById('addUserModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeAddUserModal() {
+            const modal = document.getElementById('addUserModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function handleAddUserSubmit(e) {
+            e.preventDefault();
+            const token = localStorage.getItem('smart_dash_session_token');
+            const username = document.getElementById('newUsername').value.trim();
+            const fullName = document.getElementById('newFullName').value.trim();
+            const email = document.getElementById('newEmail').value.trim();
+            const roleId = parseInt(document.getElementById('newRoleSelect').value, 10);
+            const password = document.getElementById('newPassword').value;
+
+            try {
+                if (window.desktopAPI && typeof window.desktopAPI.createUser === 'function') {
+                    await window.desktopAPI.createUser(token, {
+                        username,
+                        fullName,
+                        email,
+                        roleId,
+                        password
+                    });
+                    showToast('User created successfully: ' + username, 'success');
+                    closeAddUserModal();
+                    await loadIAMData();
+                }
+            } catch (err) {
+                showToast('Error creating user: ' + err.message, 'error');
+            }
+        }
+
+        function openCreateRoleModal() {
+            const modal = document.getElementById('createRoleModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeCreateRoleModal() {
+            const modal = document.getElementById('createRoleModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function handleCreateRoleSubmit(e) {
+            e.preventDefault();
+            const token = localStorage.getItem('smart_dash_session_token');
+            const roleName = document.getElementById('newRoleName').value.trim();
+            const description = document.getElementById('newRoleDesc').value.trim();
+
+            try {
+                if (window.desktopAPI && typeof window.desktopAPI.saveRole === 'function') {
+                    const defaultPerms = {};
+                    iamAppsCache.forEach(a => {
+                        defaultPerms[a.app_id] = { canAccess: false, canExport: false, canEdit: false };
+                    });
+                    await window.desktopAPI.saveRole(token, {
+                        roleName,
+                        description,
+                        permissions: defaultPerms
+                    });
+                    showToast('Custom role created: ' + roleName, 'success');
+                    closeCreateRoleModal();
+                    await loadIAMData();
+                    switchIAMTab('roles');
+                }
+            } catch (err) {
+                showToast('Error creating role: ' + err.message, 'error');
             }
         }
 

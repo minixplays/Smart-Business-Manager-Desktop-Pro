@@ -59,5 +59,8 @@
   "devDependencies": {
     "electron": "^33.2.1",
     "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "sql.js": "^1.17.0"
   }
 }

@@ -28,5 +28,16 @@ contextBridge.exposeInMainWorld('desktopAPI', {
   // Native Dialogs
   showSaveDialog: (options) => ipcRenderer.invoke('dialog:show-save-dialog', options),
   showOpenDialog: (options) => ipcRenderer.invoke('dialog:show-open-dialog', options),
-  showMessageBox: (options) => ipcRenderer.invoke('dialog:show-message-box', options)
+  showMessageBox: (options) => ipcRenderer.invoke('dialog:show-message-box', options),
+
+  // Identity & Access Management (IAM)
+  login: (username, password) => ipcRenderer.invoke('auth:login', { username, password }),
+  logout: (sessionToken) => ipcRenderer.invoke('auth:logout', { sessionToken }),
+  validateSession: (sessionToken) => ipcRenderer.invoke('auth:validate-session', { sessionToken }),
+  changePassword: (currentPassword, newPassword, sessionToken) => ipcRenderer.invoke('auth:change-password', { currentPassword, newPassword, sessionToken }),
+  getUsers: (sessionToken) => ipcRenderer.invoke('iam:get-users', { sessionToken }),
+  createUser: (sessionToken, userData) => ipcRenderer.invoke('iam:create-user', { sessionToken, userData }),
+  getRoles: (sessionToken) => ipcRenderer.invoke('iam:get-roles', { sessionToken }),
+  saveRole: (sessionToken, roleData) => ipcRenderer.invoke('iam:save-role', { sessionToken, roleData }),
+  checkAppAccess: (sessionToken, appId) => ipcRenderer.invoke('iam:check-app-access', { sessionToken, appId })
 });

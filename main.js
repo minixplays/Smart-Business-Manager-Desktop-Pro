@@ -1,6 +1,8 @@
 const { app, BrowserWindow, Menu, shell, ipcMain, dialog, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const db = require('./services/db');
+const authService = require('./services/authService');
 
 // --- 1. Security: Port Protection & Unauthorized Access Prevention ---
 // Smart Business Dashboard runs 100% locally with offline storage.
@@ -74,8 +76,16 @@ function saveWindowState() {
   }
 }
 
-function createMainWindow() {
+async function createMainWindow() {
   const windowState = loadWindowState();
+
+  // Initialize SQLite Database & Ensure Default Admin Account
+  try {
+    await db.initDatabase();
+    authService.ensureSuperAdmin();
+  } catch (err) {
+    console.error('[Database Init Error]:', err);
+  }
 
   mainWindow = new BrowserWindow({
     x: windowState.x,
@@ -85,7 +95,7 @@ function createMainWindow() {
     minWidth: windowState.minWidth,
     minHeight: windowState.minHeight,
     show: false, // Wait until ready-to-show for flicker-free load
-    backgroundColor: '#faf8f5', // Matches dashboard theme-bg
+    backgroundColor: '#0e1015',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -102,8 +112,8 @@ function createMainWindow() {
     mainWindow.maximize();
   }
 
-  // Load entry point
-  mainWindow.loadFile(path.join(__dirname, 'index.html'));
+  // Load entry point: Login gateway for Identity & Access Management
+  mainWindow.loadFile(path.join(__dirname, 'login.html'));
 
   // Forward renderer console messages to terminal for debugging
   mainWindow.webContents.on('console-message', (event, level, message, line, sourceId) => {
@@ -387,6 +397,59 @@ ipcMain.handle('dialog:show-open-dialog', async (event, options) => {
 ipcMain.handle('dialog:show-message-box', async (event, options) => {
   if (!mainWindow) return null;
   return await dialog.showMessageBox(mainWindow, options || {});
+});
+
+// --- Identity & Access Management (IAM) IPC Handlers ---
+ipcMain.handle('auth:login', async (event, { username, password }) => {
+  return authService.login(username, password);
+});
+
+ipcMain.handle('auth:logout', async (event, { sessionToken }) => {
+  authService.logout(sessionToken);
+  if (mainWindow) {
+    mainWindow.loadFile(path.join(__dirname, 'login.html'));
+  }
+  return { success: true };
+});
+
+ipcMain.handle('auth:validate-session', async (event, { sessionToken }) => {
+  return authService.validateSession(sessionToken);
+});
+
+ipcMain.handle('auth:change-password', async (event, { currentPassword, newPassword, sessionToken }) => {
+  const session = authService.validateSession(sessionToken);
+  if (!session) throw new Error('Unauthenticated');
+  return authService.changePassword(session.user.id, currentPassword, newPassword);
+});
+
+ipcMain.handle('iam:get-users', async (event, { sessionToken }) => {
+  const session = authService.validateSession(sessionToken);
+  if (!session) throw new Error('Unauthenticated');
+  return authService.getAllUsers(session.user.id);
+});
+
+ipcMain.handle('iam:create-user', async (event, { sessionToken, userData }) => {
+  const session = authService.validateSession(sessionToken);
+  if (!session) throw new Error('Unauthenticated');
+  return authService.createUser(session.user.id, userData);
+});
+
+ipcMain.handle('iam:get-roles', async (event, { sessionToken }) => {
+  const session = authService.validateSession(sessionToken);
+  if (!session) throw new Error('Unauthenticated');
+  return authService.getAllRoles(session.user.id);
+});
+
+ipcMain.handle('iam:save-role', async (event, { sessionToken, roleData }) => {
+  const session = authService.validateSession(sessionToken);
+  if (!session) throw new Error('Unauthenticated');
+  return authService.saveRole(session.user.id, roleData);
+});
+
+ipcMain.handle('iam:check-app-access', async (event, { sessionToken, appId }) => {
+  const session = authService.validateSession(sessionToken);
+  if (!session) return false;
+  return authService.checkAppAccess(session.user.id, appId);
 });
 
 // Second instance handling

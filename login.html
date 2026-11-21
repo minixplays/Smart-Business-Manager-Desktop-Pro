@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign In — Smart Business Dashboard Identity & Access Management">
+    <title>Sign In — Smart Business Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="assets/normalize.css">
+    <link rel="stylesheet" href="assets/theme.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/theme.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background: linear-gradient(135deg, #0e1015 0%, #171922 50%, #1e222d 100%);
+            min-height: 100vh;
+        }
+
+        .auth-card {
+            background: rgba(22, 25, 34, 0.85);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+        }
+
+        .input-field {
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            background: rgba(14, 16, 22, 0.7);
+            color: #ffffff;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #f4c74a;
+            box-shadow: 0 0 0 4px rgba(244, 199, 74, 0.15);
+            background: rgba(14, 16, 22, 0.95);
+        }
+
+        .btn-gold {
+            background: #f4c74a;
+            color: #14161d;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .btn-gold:hover {
+            background: #f8d36a;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px -5px rgba(244, 199, 74, 0.3);
+        }
+
+        .btn-gold:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center p-4 min-h-screen text-neutral-200">
+
+    <div class="w-full max-w-md auth-card rounded-[2.5rem] p-6 sm:p-10 relative overflow-hidden">
+        
+        <!-- Top Glow Accent -->
+        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-48 h-48 bg-[#f4c74a]/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Brand Crest & Header -->
+        <div class="flex flex-col items-center text-center mb-8">
+            <div class="w-14 h-14 rounded-2xl bg-[#f4c74a] flex items-center justify-center text-[#14161d] font-extrabold text-base shadow-lg shadow-amber-500/20 mb-4 tracking-tight">
+                PNR
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Smart Business Dashboard</h1>
+            <p class="text-xs text-neutral-400 mt-1 font-medium tracking-wide uppercase">Identity & Access Management</p>
+        </div>
+
+        <!-- Alert / Error Box -->
+        <div id="alertBox" class="hidden mb-5 p-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2.5 transition-all">
+            <span id="alertIcon">⚠️</span>
+            <span id="alertMessage" class="flex-1 leading-snug"></span>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+            <!-- Username Input -->
+            <div>
+                <label for="usernameInput" class="block text-xs font-bold text-neutral-300 uppercase tracking-wider mb-2">Username or Email</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                    </div>
+                    <input type="text" id="usernameInput" required autocomplete="username"
+                        class="input-field w-full pl-10 pr-4 py-3 rounded-2xl text-sm font-medium"
+                        placeholder="Enter username or email">
+                </div>
+            </div>
+
+            <!-- Password Input (Masked by default, No Placeholder per GEMINI.md Rule #2) -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label for="passwordInput" class="block text-xs font-bold text-neutral-300 uppercase tracking-wider">Password</label>
+                </div>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                    <input type="password" id="passwordInput" required autocomplete="current-password"
+                        class="input-field w-full pl-10 pr-12 py-3 rounded-2xl text-sm font-medium">
+                    <!-- Eye Icon Toggle -->
+                    <button type="button" onclick="togglePasswordVisibility('passwordInput', 'eyeIcon')"
+                        class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-neutral-400 hover:text-white transition"
+                        title="Toggle password visibility">
+                        <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Workstation Remember Option -->
+            <div class="flex items-center justify-between pt-1 pb-2">
+                <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-neutral-400 hover:text-neutral-300">
+                    <input type="checkbox" id="rememberWorkstation" class="w-4 h-4 rounded border-neutral-700 bg-neutral-800 text-amber-500 focus:ring-0 cursor-pointer">
+                    <span>Keep me signed in</span>
+                </label>
+                <span class="text-[11px] text-neutral-500 font-medium">Encrypted Session</span>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submitBtn" class="btn-gold w-full py-3.5 px-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 mt-2 shadow-lg">
+                <span id="btnText">Sign In to Dashboard</span>
+                <svg id="btnSpinner" class="hidden animate-spin w-4 h-4 text-[#14161d]" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </button>
+        </form>
+
+        <!-- System Notice Footer -->
+        <div class="mt-8 pt-5 border-t border-white/5 flex flex-col items-center text-center">
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-400">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                <span>Local SQL Protected &bull; Role Scoped</span>
+            </div>
+            <span class="text-[10px] text-neutral-500 mt-1">Default administrator: <strong class="text-neutral-400">admin</strong></span>
+        </div>
+    </div>
+
+    <script>
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!input) return;
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.innerHTML = '\x3Cpath stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />\x3C/path>';
+            } else {
+                input.type = 'password';
+                icon.innerHTML = '\x3Cpath stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />\x3Cpath stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />';
+            }
+        }
+
+        function showAlert(msg, isError = true) {
+            const box = document.getElementById('alertBox');
+            const icon = document.getElementById('alertIcon');
+            const text = document.getElementById('alertMessage');
+            if (!box) return;
+
+            box.className = isError
+                ? 'mb-5 p-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2.5 transition-all bg-rose-500/15 border border-rose-500/30 text-rose-300'
+                : 'mb-5 p-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2.5 transition-all bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+            icon.textContent = isError ? '❌' : '✅';
+            text.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('usernameInput').value.trim();
+            const password = document.getElementById('passwordInput').value;
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnSpinner = document.getElementById('btnSpinner');
+
+            if (!username || !password) {
+                showAlert('Please enter both username and password.');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            btnText.textContent = 'Verifying...';
+            btnSpinner.classList.remove('hidden');
+
+            try {
+                if (window.desktopAPI && typeof window.desktopAPI.login === 'function') {
+                    const res = await window.desktopAPI.login(username, password);
+                    if (res && res.success) {
+                        showAlert('Authentication successful. Redirecting...', false);
+                        // Save session token locally for page persistence
+                        localStorage.setItem('smart_dash_session_token', res.sessionToken);
+                        localStorage.setItem('smart_dash_active_user', JSON.stringify(res.user));
+                        localStorage.setItem('smart_dash_permissions', JSON.stringify(res.permissions));
+
+                        setTimeout(() => {
+                            window.location.href = 'index.html';
+                        }, 500);
+                        return;
+                    } else {
+                        showAlert((res && res.message) ? res.message : 'Invalid username or password.');
+                    }
+                } else {
+                    showAlert('Desktop IAM service not detected. Running in offline sandbox.');
+                }
+            } catch (err) {
+                showAlert('Error during authentication: ' + err.message);
+            } finally {
+                submitBtn.disabled = false;
+                btnText.textContent = 'Sign In to Dashboard';
+                btnSpinner.classList.add('hidden');
+            }
+        }
+
+        // On document load, check if existing session is already active
+        document.addEventListener('DOMContentLoaded', async () => {
+            const savedToken = localStorage.getItem('smart_dash_session_token');
+            if (savedToken && window.desktopAPI && typeof window.desktopAPI.validateSession === 'function') {
+                try {
+                    const validContext = await window.desktopAPI.validateSession(savedToken);
+                    if (validContext && validContext.user) {
+                        localStorage.setItem('smart_dash_active_user', JSON.stringify(validContext.user));
+                        localStorage.setItem('smart_dash_permissions', JSON.stringify(validContext.permissions));
+                        window.location.href = 'index.html';
+                    }
+                } catch (e) {}
+            }
+        });
+    </script>
+</body>
+</html>
