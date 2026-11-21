@@ -13,6 +13,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="assets/normalize.css">
     <link rel="stylesheet" href="assets/theme.css">
+    <script>
+        window.tailwind = { config: { darkMode: 'class' } };
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="assets/theme.js"></script>
     <script src="assets/iam.js"></script>
@@ -1602,6 +1605,91 @@
             background: #27272a !important;
         }
 
+        /* ===== IAM Panel Theme Adaptations ===== */
+        html:not(.dark-mode) #iamPanel .iam-table-card,
+        body:not(.dark-mode) #iamPanel .iam-table-card {
+            background-color: #ffffff !important;
+            border-color: rgba(226, 232, 240, 0.9) !important;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04) !important;
+        }
+        html:not(.dark-mode) #iamPanel table,
+        body:not(.dark-mode) #iamPanel table {
+            background-color: #ffffff !important;
+            color: #1a1a1a !important;
+        }
+        html:not(.dark-mode) #iamPanel thead,
+        body:not(.dark-mode) #iamPanel thead {
+            background-color: #f8fafc !important;
+        }
+        html:not(.dark-mode) #iamPanel thead tr,
+        body:not(.dark-mode) #iamPanel thead tr {
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+        html:not(.dark-mode) #iamPanel thead th,
+        body:not(.dark-mode) #iamPanel thead th {
+            color: #64748b !important;
+        }
+        html:not(.dark-mode) #iamPanel tbody tr,
+        body:not(.dark-mode) #iamPanel tbody tr {
+            background-color: #ffffff !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+        }
+        html:not(.dark-mode) #iamPanel tbody tr:hover,
+        body:not(.dark-mode) #iamPanel tbody tr:hover {
+            background-color: #f8fafc !important;
+        }
+        html:not(.dark-mode) #iamPanel h1,
+        body:not(.dark-mode) #iamPanel h1 {
+            color: #0f172a !important;
+        }
+        html:not(.dark-mode) #iamPanel .iam-config-card,
+        body:not(.dark-mode) #iamPanel .iam-config-card {
+            background-color: #ffffff !important;
+            border-color: rgba(226, 232, 240, 0.9) !important;
+        }
+
+        /* Dark mode overrides for IAM Panel */
+        html.dark-mode #iamPanel .iam-table-card,
+        body.dark-mode #iamPanel .iam-table-card {
+            background-color: #111318 !important;
+            border-color: rgba(255, 255, 255, 0.07) !important;
+        }
+        html.dark-mode #iamPanel table,
+        body.dark-mode #iamPanel table {
+            background-color: #111318 !important;
+            color: #f4f4f5 !important;
+        }
+        html.dark-mode #iamPanel thead,
+        body.dark-mode #iamPanel thead {
+            background-color: #161922 !important;
+        }
+        html.dark-mode #iamPanel thead tr,
+        body.dark-mode #iamPanel thead tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+        html.dark-mode #iamPanel thead th,
+        body.dark-mode #iamPanel thead th {
+            color: #94a3b8 !important;
+        }
+        html.dark-mode #iamPanel tbody tr,
+        body.dark-mode #iamPanel tbody tr {
+            background-color: #111318 !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+        }
+        html.dark-mode #iamPanel tbody tr:hover,
+        body.dark-mode #iamPanel tbody tr:hover {
+            background-color: #191c26 !important;
+        }
+        html.dark-mode #iamPanel h1,
+        body.dark-mode #iamPanel h1 {
+            color: #ffffff !important;
+        }
+        html.dark-mode #iamPanel .iam-config-card,
+        body.dark-mode #iamPanel .iam-config-card {
+            background-color: #111318 !important;
+            border-color: rgba(255, 255, 255, 0.07) !important;
+        }
+
     </style>
 </head>
 
@@ -2333,24 +2421,24 @@
             <div id="iamPanel" class="panel">
                 <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
                     <div>
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/10 text-amber-500 border border-amber-500/20 mb-2 uppercase tracking-wider">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 mb-2 uppercase tracking-wider">
                             Enterprise Security &bull; Local SQL
                         </div>
-                        <h1 class="text-4xl sm:text-[2.75rem] font-light text-[#1a1a1a] dark:text-white tracking-tight mb-1">
-                            Access & <span class="font-bold">Role Management</span>
+                        <h1 class="text-3xl sm:text-4xl font-light text-[#1a1a1a] dark:text-white tracking-tight mb-1">
+                            Access & <span class="font-extrabold">Role Management</span>
                         </h1>
-                        <p class="text-neutral-500 dark:text-neutral-400 font-medium text-sm">
+                        <p class="text-neutral-500 dark:text-neutral-400 font-medium text-xs sm:text-sm">
                             Manage team credentials, provision custom roles, and configure specific application access.
                         </p>
                     </div>
 
                     <!-- Action Buttons -->
-                    <div class="flex items-center gap-3">
-                        <button onclick="openAddUserModal()" class="py-2.5 px-5 rounded-2xl bg-[#242424] hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#1a1a1a] text-xs font-bold transition shadow-sm flex items-center gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="openAddUserModal()" class="py-2.5 px-4 sm:px-5 rounded-2xl bg-[#242424] hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-100 dark:text-[#1a1a1a] text-xs font-bold transition shadow-xs flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
                             Add New User
                         </button>
-                        <button onclick="openCreateRoleModal()" class="py-2.5 px-5 rounded-2xl bg-[#f4c74a] hover:bg-[#e6b83b] text-[#1a1a1a] text-xs font-extrabold transition shadow-sm flex items-center gap-2">
+                        <button onclick="openCreateRoleModal()" class="py-2.5 px-4 sm:px-5 rounded-2xl bg-[#f4c74a] hover:bg-[#e6b83b] text-[#1a1a1a] text-xs font-extrabold transition shadow-xs flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                             Create Role
                         </button>
@@ -2359,7 +2447,7 @@
 
                 <!-- Navigation Tabs: Users vs Roles Matrix -->
                 <div class="flex items-center gap-2 mb-6 border-b border-neutral-200/80 dark:border-neutral-800 pb-2">
-                    <button id="iamTabUsersBtn" onclick="switchIAMTab('users')" class="py-2 px-4 rounded-xl text-xs font-bold transition bg-[#242424] dark:bg-neutral-700 text-white shadow-xs">
+                    <button id="iamTabUsersBtn" onclick="switchIAMTab('users')" class="py-2 px-4 rounded-xl text-xs font-bold transition bg-[#242424] text-white dark:bg-neutral-700 shadow-xs">
                         Team Members & Accounts
                     </button>
                     <button id="iamTabRolesBtn" onclick="switchIAMTab('roles')" class="py-2 px-4 rounded-xl text-xs font-bold transition text-neutral-500 hover:text-[#1a1a1a] dark:hover:text-white">
@@ -2369,59 +2457,63 @@
 
                 <!-- View 1: Users Table -->
                 <div id="iamViewUsers" class="space-y-4">
-                    <div class="overflow-x-auto bg-white dark:bg-neutral-900 rounded-[2rem] border border-neutral-200/80 dark:border-neutral-800 shadow-sm p-4">
-                        <table class="w-full text-left text-xs">
-                            <thead>
-                                <tr class="border-b border-neutral-100 dark:border-neutral-800 text-neutral-400 font-bold uppercase tracking-wider">
-                                    <th class="py-3 px-4">User</th>
-                                    <th class="py-3 px-4">Email</th>
-                                    <th class="py-3 px-4">Role</th>
-                                    <th class="py-3 px-4">Status</th>
-                                    <th class="py-3 px-4">Last Login</th>
-                                </tr>
-                            </thead>
-                            <tbody id="iamUsersTableBody" class="divide-y divide-neutral-100 dark:divide-neutral-800/60 font-medium text-neutral-700 dark:text-neutral-200">
-                                <!-- Populated dynamically -->
-                            </tbody>
-                        </table>
+                    <div class="iam-table-card overflow-hidden bg-white dark:bg-neutral-900 rounded-3xl border border-neutral-200/80 dark:border-neutral-800 shadow-xs">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead>
+                                    <tr class="bg-neutral-50/80 dark:bg-neutral-800/60 border-b border-neutral-200/80 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400 font-extrabold uppercase tracking-wider text-[10px]">
+                                        <th class="py-3.5 px-5">User</th>
+                                        <th class="py-3.5 px-5">Email</th>
+                                        <th class="py-3.5 px-5">Role</th>
+                                        <th class="py-3.5 px-5">Status</th>
+                                        <th class="py-3.5 px-5">Last Login</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="iamUsersTableBody" class="divide-y divide-neutral-100 dark:divide-neutral-800/60 font-medium text-neutral-700 dark:text-neutral-200 bg-white dark:bg-neutral-900">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
                 <!-- View 2: Roles & Permissions Matrix -->
                 <div id="iamViewRoles" class="hidden space-y-6">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800">
+                    <div class="iam-config-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 shadow-xs">
                         <div class="flex items-center gap-3">
                             <div>
-                                <label class="block text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-1">Select Role to Configure</label>
+                                <label class="block text-[10px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1">Select Role to Configure</label>
                                 <select id="iamRoleSelector" onchange="renderRolePermissionsMatrix()" class="py-2 px-4 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-xs font-bold text-[#1a1a1a] dark:text-white outline-none">
                                     <!-- Populated dynamically -->
                                 </select>
                             </div>
-                            <div id="selectedRoleBadge" class="mt-4 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-500/10 text-amber-500">
+                            <div id="selectedRoleBadge" class="mt-4 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20">
                                 System Role
                             </div>
                         </div>
-                        <button onclick="saveCurrentRolePermissions()" class="py-2.5 px-6 rounded-xl bg-[#242424] hover:bg-neutral-800 dark:bg-[#f4c74a] dark:hover:bg-[#e6b83b] text-white dark:text-[#1a1a1a] text-xs font-bold transition shadow-sm flex items-center gap-2">
+                        <button onclick="saveCurrentRolePermissions()" class="py-2.5 px-6 rounded-xl bg-[#242424] hover:bg-neutral-800 dark:bg-[#f4c74a] dark:hover:bg-[#e6b83b] text-white dark:text-[#1a1a1a] text-xs font-bold transition shadow-xs flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                             Save Permission Changes
                         </button>
                     </div>
 
-                    <div class="overflow-x-auto bg-white dark:bg-neutral-900 rounded-[2rem] border border-neutral-200/80 dark:border-neutral-800 shadow-sm p-4">
-                        <table class="w-full text-left text-xs">
-                            <thead>
-                                <tr class="border-b border-neutral-100 dark:border-neutral-800 text-neutral-400 font-bold uppercase tracking-wider">
-                                    <th class="py-3 px-4">Application Module</th>
-                                    <th class="py-3 px-4">Category</th>
-                                    <th class="py-3 px-4 text-center">Allow Access</th>
-                                    <th class="py-3 px-4 text-center">Allow CSV Export</th>
-                                    <th class="py-3 px-4 text-center">Allow Edit Remarks</th>
-                                </tr>
-                            </thead>
-                            <tbody id="iamPermissionsTableBody" class="divide-y divide-neutral-100 dark:divide-neutral-800/60 font-medium text-neutral-700 dark:text-neutral-200">
-                                <!-- Populated dynamically -->
-                            </tbody>
-                        </table>
+                    <div class="iam-table-card overflow-hidden bg-white dark:bg-neutral-900 rounded-3xl border border-neutral-200/80 dark:border-neutral-800 shadow-xs">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead>
+                                    <tr class="bg-neutral-50/80 dark:bg-neutral-800/60 border-b border-neutral-200/80 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400 font-extrabold uppercase tracking-wider text-[10px]">
+                                        <th class="py-3.5 px-5">Application Module</th>
+                                        <th class="py-3.5 px-5">Category</th>
+                                        <th class="py-3.5 px-5 text-center">Allow Access</th>
+                                        <th class="py-3.5 px-5 text-center">Allow CSV Export</th>
+                                        <th class="py-3.5 px-5 text-center">Allow Edit Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="iamPermissionsTableBody" class="divide-y divide-neutral-100 dark:divide-neutral-800/60 font-medium text-neutral-700 dark:text-neutral-200 bg-white dark:bg-neutral-900">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div> <!-- end iamPanel -->
@@ -2672,26 +2764,28 @@
             }
 
             tbody.innerHTML = users.map(u => {
-                const initials = u.full_name ? u.full_name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : u.username.substring(0, 2).toUpperCase();
+                const initials = u.full_name ? u.full_name.split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase() : u.username.substring(0, 2).toUpperCase();
                 const lastLogin = u.last_login_at ? new Date(u.last_login_at).toLocaleString() : 'Never';
-                const statusBadge = u.is_active ? '\x3Cspan class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Active\x3C/span>' : '\x3Cspan class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-neutral-200 text-neutral-500">Disabled\x3C/span>';
+                const statusBadge = u.is_active 
+                    ? '\x3Cspan class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/20">Active\x3C/span>' 
+                    : '\x3Cspan class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-neutral-100 text-neutral-500 border border-neutral-200 dark:bg-neutral-800 dark:text-neutral-400 dark:border-neutral-700">Disabled\x3C/span>';
                 return `
-                    \x3Ctr class="hover:bg-neutral-50/60 dark:hover:bg-neutral-800/40 transition">
-                        \x3Ctd class="py-3 px-4">
+                    \x3Ctr class="hover:bg-neutral-50/80 dark:hover:bg-neutral-800/50 transition-colors">
+                        \x3Ctd class="py-3.5 px-5">
                             \x3Cdiv class="flex items-center gap-3">
-                                \x3Cdiv class="w-8 h-8 rounded-full bg-[#1b1e24] text-white flex items-center justify-center font-bold text-xs">${initials}\x3C/div>
-                                \x3Cdiv>
-                                    \x3Cdiv class="font-bold text-[#1a1a1a] dark:text-white">${u.full_name || u.username}\x3C/div>
-                                    \x3Cdiv class="text-[10px] text-neutral-400 font-mono">@${u.username}\x3C/div>
+                                \x3Cdiv class="w-8 h-8 rounded-full bg-neutral-100 border border-neutral-200 text-neutral-800 dark:bg-neutral-800 dark:border-neutral-700 dark:text-white flex items-center justify-center font-bold text-xs flex-shrink-0">${initials}\x3C/div>
+                                \x3Cdiv class="min-w-0">
+                                    \x3Cdiv class="font-bold text-[#1a1a1a] dark:text-white truncate">${u.full_name || u.username}\x3C/div>
+                                    \x3Cdiv class="text-[10px] text-neutral-400 dark:text-neutral-500 font-mono">@${u.username}\x3C/div>
                                 \x3C/div>
                             \x3C/div>
                         \x3C/td>
-                        \x3Ctd class="py-3 px-4 text-neutral-500">${u.email || '—'}\x3C/td>
-                        \x3Ctd class="py-3 px-4">
-                            \x3Cspan class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-500/10 text-amber-500 border border-amber-500/20">${u.role_name}\x3C/span>
+                        \x3Ctd class="py-3.5 px-5 text-neutral-600 dark:text-neutral-400 font-medium">${u.email || '—'}\x3C/td>
+                        \x3Ctd class="py-3.5 px-5">
+                            \x3Cspan class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20">${u.role_name}\x3C/span>
                         \x3C/td>
-                        \x3Ctd class="py-3 px-4">${statusBadge}\x3C/td>
-                        \x3Ctd class="py-3 px-4 text-neutral-400 text-[11px]">${lastLogin}\x3C/td>
+                        \x3Ctd class="py-3.5 px-5">${statusBadge}\x3C/td>
+                        \x3Ctd class="py-3.5 px-5 text-neutral-500 dark:text-neutral-400 text-[11px] font-mono">${lastLogin}\x3C/td>
                     \x3C/tr>
                 `;
             }).join('');
@@ -2722,8 +2816,8 @@
             if (badge) {
                 badge.textContent = role.isSystemRole ? 'Protected System Role' : 'Custom Role';
                 badge.className = role.isSystemRole
-                    ? 'mt-4 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-500/10 text-amber-500'
-                    : 'mt-4 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-blue-500/10 text-blue-500';
+                    ? 'mt-4 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20'
+                    : 'mt-4 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20';
             }
 
             const perms = role.permissions || {};
@@ -2733,22 +2827,22 @@
                 const disabledAttr = isSuperAdminRole ? 'disabled' : '';
 
                 return `
-                    \x3Ctr class="hover:bg-neutral-50/60 dark:hover:bg-neutral-800/40 transition">
-                        \x3Ctd class="py-3 px-4 font-bold text-[#1a1a1a] dark:text-white">
+                    \x3Ctr class="hover:bg-neutral-50/80 dark:hover:bg-neutral-800/50 transition-colors">
+                        \x3Ctd class="py-3.5 px-5 font-bold text-[#1a1a1a] dark:text-white">
                             ${app.display_name}
-                            \x3Cspan class="text-[10px] font-mono font-normal text-neutral-400 block">${app.app_id}\x3C/span>
+                            \x3Cspan class="text-[10px] font-mono font-normal text-neutral-400 dark:text-neutral-500 block">${app.app_id}\x3C/span>
                         \x3C/td>
-                        \x3Ctd class="py-3 px-4">
-                            \x3Cspan class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-500 uppercase">${app.category}\x3C/span>
+                        \x3Ctd class="py-3.5 px-5">
+                            \x3Cspan class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">${app.category}\x3C/span>
                         \x3C/td>
-                        \x3Ctd class="py-3 px-4 text-center">
-                            \x3Cinput type="checkbox" data-app="${app.app_id}" data-perm="canAccess" ${appPerm.canAccess ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 cursor-pointer">
+                        \x3Ctd class="py-3.5 px-5 text-center">
+                            \x3Cinput type="checkbox" data-app="${app.app_id}" data-perm="canAccess" ${appPerm.canAccess ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 dark:border-neutral-600 dark:bg-neutral-800 cursor-pointer accent-[#f4c74a]">
                         \x3C/td>
-                        \x3Ctd class="py-3 px-4 text-center">
-                            \x3Cinput type="checkbox" data-app="${app.app_id}" data-perm="canExport" ${appPerm.canExport ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 cursor-pointer">
+                        \x3Ctd class="py-3.5 px-5 text-center">
+                            \x3Cinput type="checkbox" data-app="${app.app_id}" data-perm="canExport" ${appPerm.canExport ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 dark:border-neutral-600 dark:bg-neutral-800 cursor-pointer accent-[#f4c74a]">
                         \x3C/td>
-                        \x3Ctd class="py-3 px-4 text-center">
-                            \x3Cinput type="checkbox" data-app="${app.app_id}" data-perm="canEdit" ${appPerm.canEdit ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 cursor-pointer">
+                        \x3Ctd class="py-3.5 px-5 text-center">
+                            \x3Cinput type="checkbox" data-app="${app.app_id}" data-perm="canEdit" ${appPerm.canEdit ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 dark:border-neutral-600 dark:bg-neutral-800 cursor-pointer accent-[#f4c74a]">
                         \x3C/td>
                     \x3C/tr>
                 `;

@@ -5,6 +5,13 @@
 (function () {
   'use strict';
 
+  // Enforce class-based dark mode for Tailwind CSS so it never switches based on OS theme
+  if (typeof window !== 'undefined') {
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = window.tailwind.config || {};
+    window.tailwind.config.darkMode = 'class';
+  }
+
   function getThemeFromStorage() {
     try {
       return localStorage.getItem('theme');
@@ -24,11 +31,11 @@
     const target = isDark ? 'dark' : 'light';
 
     if (isDark) {
-      document.documentElement.classList.add('dark-mode');
-      if (document.body) document.body.classList.add('dark-mode');
+      document.documentElement.classList.add('dark-mode', 'dark');
+      if (document.body) document.body.classList.add('dark-mode', 'dark');
     } else {
-      document.documentElement.classList.remove('dark-mode');
-      if (document.body) document.body.classList.remove('dark-mode');
+      document.documentElement.classList.remove('dark-mode', 'dark');
+      if (document.body) document.body.classList.remove('dark-mode', 'dark');
     }
 
     // Direct element updates for sun and moon icons across all tool headers
