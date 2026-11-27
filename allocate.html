@@ -1012,6 +1012,13 @@
             updateRemarksCount();
         }
 
+        function getDefaultSiteValue() {
+            const siteSelect = document.getElementById('siteFilter');
+            if (!siteSelect) return 'ALL';
+            const firstSiteOpt = Array.from(siteSelect.options).find(opt => opt.value && opt.value !== 'ALL');
+            return firstSiteOpt ? firstSiteOpt.value : 'ALL';
+        }
+
         function populateFilterDropdowns() {
             // Site filter
             const siteSelect = document.getElementById('siteFilter');
@@ -1023,6 +1030,11 @@
                 opt.innerText = s.toUpperCase();
                 siteSelect.appendChild(opt);
             });
+
+            // Default to the first site to reduce initial DOM/buffer load
+            if (sites.length > 0) {
+                siteSelect.value = sites[0];
+            }
 
             // Location filter
             const locSelect = document.getElementById('locationFilter');
@@ -1068,7 +1080,7 @@
         }
 
         function resetFilters() {
-            document.getElementById('siteFilter').value = 'ALL';
+            document.getElementById('siteFilter').value = getDefaultSiteValue();
             document.getElementById('locationFilter').value = 'ALL';
             document.getElementById('tableSearch').value = '';
             const topSearch = document.getElementById('topNavSearch');
