@@ -13,6 +13,11 @@
     <link rel="stylesheet" href="assets/normalize.css">
     <link rel="stylesheet" href="assets/theme.css">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        if (window.tailwind) {
+            tailwind.config = { darkMode: 'class' };
+        }
+    </script>
     <script src="assets/theme.js"></script>
 
     <style>
@@ -23,13 +28,24 @@
             -webkit-font-smoothing: antialiased;
             background: linear-gradient(135deg, #0e1015 0%, #171922 50%, #1e222d 100%);
             min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            color: #e5e5e5;
+            box-sizing: border-box;
         }
 
         .auth-card {
+            width: 100%;
+            max-width: 28rem;
+            border-radius: 2.5rem;
             background: rgba(22, 25, 34, 0.85);
             backdrop-filter: blur(24px);
             border: 1px solid rgba(255, 255, 255, 0.08);
             box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+            box-sizing: border-box;
         }
 
         .input-field {
@@ -245,8 +261,14 @@
                         localStorage.setItem('smart_dash_active_user', JSON.stringify(validContext.user));
                         localStorage.setItem('smart_dash_permissions', JSON.stringify(validContext.permissions));
                         window.location.href = 'index.html';
+                    } else {
+                        localStorage.removeItem('smart_dash_session_token');
+                        localStorage.removeItem('smart_dash_active_user');
+                        localStorage.removeItem('smart_dash_permissions');
                     }
-                } catch (e) {}
+                } catch (e) {
+                    localStorage.removeItem('smart_dash_session_token');
+                }
             }
         });
     </script>

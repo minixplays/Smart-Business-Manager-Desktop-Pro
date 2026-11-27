@@ -6,8 +6,7 @@
   'use strict';
 
   // Enforce class-based dark mode for Tailwind CSS so it never switches based on OS theme
-  if (typeof window !== 'undefined') {
-    window.tailwind = window.tailwind || {};
+  if (typeof window !== 'undefined' && window.tailwind) {
     window.tailwind.config = window.tailwind.config || {};
     window.tailwind.config.darkMode = 'class';
   }

@@ -13,10 +13,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="assets/normalize.css">
     <link rel="stylesheet" href="assets/theme.css">
-    <script>
-        window.tailwind = { config: { darkMode: 'class' } };
-    </script>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        if (window.tailwind) {
+            tailwind.config = { darkMode: 'class' };
+        }
+    </script>
     <script src="assets/theme.js"></script>
     <script src="assets/iam.js"></script>
     <script>
@@ -39,8 +41,6 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
-            opacity: 0;
-            animation: pageEnter 0.4s ease-out 0.05s forwards;
         }
 
         @keyframes pageEnter {
