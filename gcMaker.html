@@ -8,19 +8,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Global Count Maker – PNR Manager</title>
     <link rel="stylesheet" href="assets/theme.css">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="vendor/tailwindcss.js"></script>
     <script src="assets/theme.js"></script>
     <script src="assets/iam.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <script src="vendor/papaparse.min.js"></script>
+    <script src="vendor/xlsx.bundle.js"></script>
     <script>
         if (typeof XLSX === 'undefined') {
-            document.write('\x3Cscript src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">\x3C\/script>');
+            document.write('\x3Cscript src="vendor/xlsx.full.min.js">\x3C\/script>');
         }
     </script>
     <script src="assets/excelUpload.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        @import url('vendor/fonts.css');
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;

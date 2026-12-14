@@ -7,11 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SmartSheet – PNR Manager</title>
     <!-- Tailwind CSS & Dashboard Base Theme -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="assets/normalize.css">
     <link rel="stylesheet" href="assets/theme.css">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="vendor/tailwindcss.js"></script>
     <script>
         if (window.tailwind) {
             tailwind.config = { darkMode: 'class' };
@@ -20,9 +18,9 @@
     <script src="assets/theme.js"></script>
     <script src="assets/iam.js"></script>
     <!-- SheetJS for native Excel (.xlsx) export and import -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="vendor/xlsx.full.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        @import url('vendor/fonts.css');
 
         :root {
             --bg-cream: #fbf8f1;

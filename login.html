@@ -8,21 +8,20 @@
     <meta name="description" content="Sign In — Smart Business Dashboard Identity & Access Management">
     <title>Sign In — Smart Business Dashboard</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="assets/normalize.css">
     <link rel="stylesheet" href="assets/theme.css">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="vendor/tailwindcss.js"></script>
     <script>
         if (window.tailwind) {
             tailwind.config = { darkMode: 'class' };
         }
     </script>
     <script src="assets/theme.js"></script>
+    <script src="assets/networkMode.js"></script>
     <script src="assets/iam.js"></script>
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        @import url('vendor/fonts.css');
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -90,12 +89,35 @@
         <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-48 h-48 bg-[#f4c74a]/15 rounded-full blur-3xl pointer-events-none"></div>
 
         <!-- Brand Crest & Header -->
-        <div class="flex flex-col items-center text-center mb-8">
+        <div class="flex flex-col items-center text-center mb-6">
             <div class="w-14 h-14 rounded-2xl bg-[#f4c74a] flex items-center justify-center text-[#14161d] font-extrabold text-base shadow-lg shadow-amber-500/20 mb-4 tracking-tight">
                 PNR
             </div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Smart Business Dashboard</h1>
-            <p class="text-xs text-neutral-400 mt-1 font-medium tracking-wide uppercase">Identity & Access Management</p>
+            <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Smart Business Dashboard</h1>
+            <p class="text-xs text-neutral-400 mt-1 font-medium tracking-wide uppercase">Identity &amp; Access Management</p>
+        </div>
+
+        <!-- Auto Online / Offline Mode Indicator -->
+        <div id="networkModeBanner" class="mb-5 px-3.5 py-2.5 rounded-2xl border border-white/10 bg-black/25 flex items-center justify-between gap-3 transition-all duration-300">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span id="networkModeDotWrap" class="relative flex h-2.5 w-2.5 flex-shrink-0">
+                    <span id="networkModePing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span id="networkModeDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                <div class="min-w-0 text-left">
+                    <div class="flex items-center gap-1.5">
+                        <span id="networkModeTitle" class="text-xs font-extrabold tracking-tight text-white">Detecting Mode...</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider bg-white/10 text-neutral-300">Auto</span>
+                    </div>
+                    <p id="networkModeSubtitle" class="text-[11px] text-neutral-400 font-medium truncate">Checking internet availability...</p>
+                </div>
+            </div>
+            <button type="button" id="recheckNetworkBtn" onclick="recheckConnectionMode()" title="Re-check internet availability"
+                class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white border border-white/10 transition flex-shrink-0">
+                <svg id="recheckNetworkIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+            </button>
         </div>
 
         <!-- Alert / Error Box -->
@@ -171,13 +193,85 @@
                 <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                 </svg>
-                <span>Local SQL Protected &bull; Role Scoped</span>
+                <span id="networkFooterText">Local SQL Protected &bull; Auto Online/Offline</span>
             </div>
             <span class="text-[10px] text-neutral-500 mt-1">Default administrator: <strong class="text-neutral-400">admin</strong></span>
         </div>
     </div>
 
     <script>
+        function updateLoginNetworkUI(status) {
+            const banner = document.getElementById('networkModeBanner');
+            const ping = document.getElementById('networkModePing');
+            const dot = document.getElementById('networkModeDot');
+            const title = document.getElementById('networkModeTitle');
+            const subtitle = document.getElementById('networkModeSubtitle');
+            const footer = document.getElementById('networkFooterText');
+            if (!banner || !status) return;
+
+            const isOnline = status.mode === 'online';
+            if (isOnline) {
+                banner.className = 'mb-5 px-3.5 py-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-between gap-3 transition-all duration-300';
+                if (ping) {
+                    ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
+                }
+                if (dot) {
+                    dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400';
+                }
+                if (title) {
+                    title.textContent = 'Online Mode';
+                    title.className = 'text-xs font-extrabold tracking-tight text-emerald-300';
+                }
+                if (subtitle) {
+                    const pingInfo = status.latencyMs !== null && status.latencyMs !== undefined ? ` (${status.latencyMs} ms)` : '';
+                    subtitle.textContent = `Internet connected${pingInfo} • Sync & web links active`;
+                }
+                if (footer) {
+                    footer.textContent = 'Local SQL Protected \u2022 Online Mode Active';
+                }
+            } else {
+                banner.className = 'mb-5 px-3.5 py-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 flex items-center justify-between gap-3 transition-all duration-300';
+                if (ping) {
+                    ping.className = 'hidden';
+                }
+                if (dot) {
+                    dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400';
+                }
+                if (title) {
+                    title.textContent = 'Offline Mode';
+                    title.className = 'text-xs font-extrabold tracking-tight text-amber-300';
+                }
+                if (subtitle) {
+                    subtitle.textContent = 'No internet • Running 100% locally offline';
+                }
+                if (footer) {
+                    footer.textContent = 'Local SQL Protected \u2022 Offline Standalone Active';
+                }
+            }
+        }
+
+        async function recheckConnectionMode() {
+            const icon = document.getElementById('recheckNetworkIcon');
+            if (icon) icon.classList.add('animate-spin');
+            try {
+                if (window.NetworkMode && typeof window.NetworkMode.checkNow === 'function') {
+                    const status = await window.NetworkMode.checkNow();
+                    updateLoginNetworkUI(status);
+                }
+            } finally {
+                if (icon) {
+                    setTimeout(() => icon.classList.remove('animate-spin'), 300);
+                }
+            }
+        }
+
+        window.addEventListener('networkmodechanged', (e) => {
+            if (e && e.detail) updateLoginNetworkUI(e.detail);
+        });
+        window.addEventListener('networkstatusupdated', (e) => {
+            if (e && e.detail) updateLoginNetworkUI(e.detail);
+        });
+
         function togglePasswordVisibility(inputId, iconId) {
             const input = document.getElementById(inputId);
             const icon = document.getElementById(iconId);
@@ -253,8 +347,13 @@
             }
         }
 
-        // On document load, check if existing session is already active
+        // On document load, check connectivity & existing session
         document.addEventListener('DOMContentLoaded', async () => {
+            if (window.NetworkMode) {
+                updateLoginNetworkUI(window.NetworkMode.getStatus());
+                window.NetworkMode.checkNow().then(updateLoginNetworkUI).catch(() => {});
+            }
+
             const savedToken = localStorage.getItem('smart_dash_session_token');
             const api = window.desktopAPI || window.WebIAM;
             if (savedToken && api && typeof api.validateSession === 'function') {

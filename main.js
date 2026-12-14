@@ -1,4 +1,5 @@
-const { app, BrowserWindow, Menu, shell, ipcMain, dialog, session, screen } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain, dialog, session, screen, net } = require('electron');
+const https = require('https');
 const path = require('path');
 const fs = require('fs');
 const db = require('./services/db');
@@ -364,6 +365,53 @@ ipcMain.on('app:mark-loaded', () => {
 
 ipcMain.handle('app:get-version', () => app.getVersion());
 ipcMain.handle('app:get-platform', () => process.platform);
+
+ipcMain.handle('network:check-status', () => {
+  return new Promise((resolve) => {
+    const adapterOnline = net.isOnline();
+    if (!adapterOnline) {
+      resolve({ online: false, adapterOnline: false, latencyMs: null, source: 'net.isOnline' });
+      return;
+    }
+
+    const start = Date.now();
+    let settled = false;
+    const done = (online, source) => {
+      if (settled) return;
+      settled = true;
+      resolve({
+        online,
+        adapterOnline: true,
+        latencyMs: online ? Date.now() - start : null,
+        source
+      });
+    };
+
+    const req = https.request(
+      {
+        hostname: 'clients3.google.com',
+        path: '/generate_204',
+        method: 'HEAD',
+        timeout: 2500
+      },
+      (res) => {
+        res.resume();
+        done(res.statusCode >= 200 && res.statusCode < 400, 'https-probe');
+      }
+    );
+
+    req.on('timeout', () => {
+      req.destroy();
+      done(false, 'timeout');
+    });
+
+    req.on('error', () => {
+      done(false, 'error');
+    });
+
+    req.end();
+  });
+});
 
 ipcMain.handle('app:open-external', async (event, targetUrl) => {
   if (targetUrl && (targetUrl.startsWith('http://') || targetUrl.startsWith('https://') || targetUrl.startsWith('mailto:'))) {

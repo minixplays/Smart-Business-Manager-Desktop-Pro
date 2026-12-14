@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('desktopAPI', {
   // App Metadata & Session
   getVersion: () => ipcRenderer.invoke('app:get-version'),
   getPlatform: () => ipcRenderer.invoke('app:get-platform'),
+  checkConnectivity: () => ipcRenderer.invoke('network:check-status'),
   isFirstLoad: () => ipcRenderer.invoke('app:is-first-load'),
   markLoaded: () => ipcRenderer.send('app:mark-loaded'),
 

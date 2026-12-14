@@ -6,20 +6,19 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: file: https:; connect-src 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' 'unsafe-eval' vendor/tailwindcss.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: file: https:; connect-src 'self';">
     <meta name="description" content="Smart Business Dashboard — manage reports, tools, calendar and more.">
     <title>Smart Manager Dashboard</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="assets/normalize.css">
     <link rel="stylesheet" href="assets/theme.css">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="vendor/tailwindcss.js"></script>
     <script>
         if (window.tailwind) {
             tailwind.config = { darkMode: 'class' };
         }
     </script>
     <script src="assets/theme.js"></script>
+    <script src="assets/networkMode.js"></script>
     <script src="assets/iam.js"></script>
     <script>
         // Check synchronously if this session was already initialized to avoid re-triggering the loading animation on page redirects
@@ -35,7 +34,7 @@
     </script>
     <script src="assets/notifications.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        @import url('vendor/fonts.css');
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
