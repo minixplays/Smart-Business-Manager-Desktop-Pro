@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings – PNR Manager</title>
+    <link rel="stylesheet" href="assets/theme.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/theme.js"></script>
+    <script src="assets/iam.js"></script>
+    <script src="assets/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            opacity: 0;
+            animation: pageEnter 0.35s ease-out 0.05s forwards;
+        }
+
+        @keyframes pageEnter {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        body.page-exit {
+            animation: pageExit 0.25s ease-in forwards;
+        }
+
+        @keyframes pageExit {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-8px); }
+        }
+
+        .theme-bg {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #fdf5e1 100%);
+        }
+
+        .sidebar-nav {
+            background: #13151b;
+            transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            padding: 0.65rem 0.875rem;
+            border-radius: 0.875rem;
+            color: #94a3b8;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            text-align: left;
+            width: 100%;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .sidebar-nav-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+        }
+
+        .sidebar-nav-item.active {
+            background: rgba(244, 199, 74, 0.12);
+            color: #f4c74a;
+            border: 1px solid rgba(244, 199, 74, 0.35);
+        }
+
+        .sidebar-nav-item.active svg {
+            color: #f4c74a;
+        }
+
+        .sidebar-collapsed {
+            width: 72px !important;
+        }
+
+        .sidebar-collapsed .nav-text,
+        .sidebar-collapsed .logo-text,
+        .sidebar-collapsed .profile-text,
+        .sidebar-collapsed .collapse-icon-expanded {
+            display: none !important;
+        }
+
+        .sidebar-collapsed .sidebar-header,
+        .sidebar-collapsed .sidebar-nav-item,
+        .sidebar-collapsed .user-profile-row {
+            justify-content: center !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+
+        body.dark-mode .sidebar-nav {
+            background: #0d0f14;
+        }
+
+        body.dark-mode .theme-bg,
+        html.dark-mode .theme-bg {
+            background: #090a0f !important;
+            color: #f4f4f5 !important;
+        }
+
+        body.dark-mode header {
+            background: rgba(13, 15, 20, 0.8) !important;
+        }
+
+        body.dark-mode .bg-white,
+        html.dark-mode .bg-white {
+            background: #181a24 !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+            color: #f4f4f5 !important;
+        }
+
+        body.dark-mode h1,
+        body.dark-mode h2,
+        body.dark-mode h3,
+        html.dark-mode h1,
+        html.dark-mode h2,
+        html.dark-mode h3 {
+            color: #f4f4f5 !important;
+        }
+
+        body.dark-mode input,
+        html.dark-mode input {
+            background: #141720 !important;
+            border-color: #272a35 !important;
+            color: #f4f4f5 !important;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 9998;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            padding: 0.875rem 1.25rem;
+            border-radius: 1rem;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            background: rgba(24, 24, 27, 0.94);
+            color: #ffffff;
+        }
+
+        .toast-success { background: rgba(16, 185, 129, 0.95); }
+        .toast-warning { background: rgba(244, 199, 74, 0.96); color: #1a1a1a; }
+        .toast-error { background: rgba(225, 29, 72, 0.95); }
+    </style>
+</head>
+
+<body class="theme-bg min-h-screen text-[#242424] flex overflow-x-hidden antialiased" style="margin:0;padding:0;">
+
+    <!-- ===== LEFT SIDEBAR ===== -->
+    <aside id="sidebar" class="sidebar-nav w-56 flex-shrink-0 h-screen sticky top-0 flex flex-col py-6 px-3 z-40 border-r border-neutral-800/40 select-none">
+        <div class="sidebar-header flex items-center justify-between px-2 mb-7">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('index')">
+                <div class="w-8 h-8 rounded-full bg-[#f4c74a] flex items-center justify-center text-[#1a1a1a] font-extrabold text-xs shadow-inner flex-shrink-0">
+                    PNR
+                </div>
+                <span class="logo-text font-extrabold text-base tracking-tight text-white">Manager</span>
+            </div>
+            <button onclick="toggleSidebar()" class="collapse-icon-expanded p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition" title="Toggle Sidebar">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
+                </svg>
+            </button>
+        </div>
+
+        <nav class="flex flex-col gap-1.5 flex-grow">
+            <button class="sidebar-nav-item" onclick="navigateTo('index')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+                <span class="nav-text">Dashboard</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('tools')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l-7-7m7 7l-2.121 2.121m4.242 4.242a3 3 0 11-4.242-4.242m0 0a3 3 0 10-4.242-4.242m8.484 0a3 3 0 10-4.242-4.242m0 0L5 19"/>
+                </svg>
+                <span class="nav-text">Tools</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('smartNotes')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="nav-text">Smart Notes</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('allocate')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                </svg>
+                <span class="nav-text">Allocation</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('reports')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="nav-text">Reports</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('Pending_PO')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="nav-text">Pending POs</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('calendar')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span class="nav-text">Calendar</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('target')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
+                </svg>
+                <span class="nav-text">Target</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('smartSheet')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                </svg>
+                <span class="nav-text">SmartSheet</span>
+            </button>
+        </nav>
+
+        <div class="flex flex-col gap-1.5 pt-3 border-t border-white/10">
+            <button class="sidebar-nav-item active" onclick="navigateTo('settings')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span class="nav-text">Settings</span>
+            </button>
+            <button id="sidebarNotificationBtn" class="sidebar-nav-item relative" onclick="navigateTo('notifications')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+                <span class="nav-text">Notifications</span>
+            </button>
+
+            <div class="user-profile-row flex items-center gap-2.5 px-2 py-2 mt-1 pt-3 border-t border-white/10 cursor-pointer">
+                <div class="w-8 h-8 rounded-full bg-[#1b1e24] border border-neutral-700/80 flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
+                    AU
+                </div>
+                <div class="profile-text flex-grow min-w-0">
+                    <div class="text-xs font-bold text-white truncate leading-tight">Admin User</div>
+                    <div class="text-[10px] text-neutral-400 font-medium">Super Admin</div>
+                </div>
+                <svg class="profile-text w-3.5 h-3.5 text-neutral-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT COLUMN ===== -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto">
+        <header class="flex items-center justify-between px-6 py-4 bg-transparent sticky top-0 z-30 backdrop-blur-md">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="w-9 h-9 rounded-xl bg-white border border-neutral-200/60 shadow-xs flex items-center justify-center text-neutral-700 hover:text-black hover:bg-neutral-50 transition" title="Toggle Sidebar">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold text-[#1a1a1a] tracking-tight">System Settings</h1>
+                    <p class="text-[11px] font-medium text-neutral-500">2FA Protected App Visibility & Security Controls</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <div class="hidden sm:flex flex-col items-end mr-2">
+                    <span id="live-clock" class="text-xs font-bold text-[#1a1a1a] tabular-nums tracking-tight">--:-- --</span>
+                    <span id="live-date" class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">---</span>
+                </div>
+                <button onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-white border border-neutral-200/80 shadow-xs flex items-center justify-center text-neutral-500 hover:text-[#1a1a1a] hover:bg-neutral-50 transition theme-toggle relative" title="Toggle Theme">
+                    <span class="sun-icon">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1m-16 0H1m15.364 1.636l.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                    </span>
+                    <span class="moon-icon">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </span>
+                </button>
+                <button onclick="navigateTo('notifications')" class="w-9 h-9 rounded-full bg-white border border-neutral-200/80 shadow-xs flex items-center justify-center text-neutral-500 hover:text-[#1a1a1a] hover:bg-neutral-50 transition relative" title="Notifications">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                </button>
+                <div id="headerUserAvatar" class="w-9 h-9 rounded-full bg-[#171920] text-white flex items-center justify-center text-xs font-bold shadow-xs ml-0.5">
+                    AU
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 px-4 sm:px-8 py-4 flex flex-col">
+
+            <!-- ===== 2FA AUTHENTICATION GATE ===== -->
+            <div id="settingsAuthPanel" class="w-full flex-1 flex items-center justify-center py-6">
+
+                <!-- State A: First-Time 8-Digit Master PIN Setup -->
+                <div id="settingsSetupCard" class="bg-white rounded-3xl p-6 sm:p-10 border border-neutral-200/80 shadow-sm flex flex-col items-center justify-center w-full max-w-xl mx-auto text-center hidden">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-amber-500 mb-4 shadow-xs">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+
+                    <h2 class="text-lg sm:text-xl font-bold text-[#1a1a1a] tracking-tight mb-1.5">Protect Settings with 2FA</h2>
+                    <p class="text-xs text-neutral-500 max-w-sm mx-auto mb-6 leading-relaxed">
+                        First-time configuration required. Create an 8-character alphanumeric master PIN to generate your Authenticator 2FA QR code.
+                    </p>
+
+                    <div class="w-full max-w-sm mx-auto text-left">
+                        <label for="setupPinInput" class="text-xs font-bold text-neutral-700 block mb-2">
+                            Enter 8-Character Master PIN:
+                        </label>
+                        <div class="relative">
+                            <input type="password" id="setupPinInput" maxlength="8"
+                                onkeydown="if(event.key === 'Enter') handleSetupPinSubmit()"
+                                class="w-full py-3 px-4 pr-11 rounded-2xl border-2 border-neutral-200 text-center font-bold text-lg tracking-widest bg-white focus:border-neutral-900 focus:ring-0 transition"
+                                autocomplete="off">
+                            <button type="button" onclick="toggleInputMask('setupPinInput', this)"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-neutral-400 hover:text-neutral-700 transition"
+                                title="Show/Hide PIN">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p id="setupPinError" class="text-xs text-rose-500 font-semibold mt-2 hidden"></p>
+
+                        <button type="button" onclick="handleSetupPinSubmit()"
+                            class="w-full mt-4 py-3.5 px-6 rounded-2xl bg-[#13151b] hover:bg-neutral-800 text-white font-bold text-sm shadow-sm transition active:scale-[0.99] cursor-pointer">
+                            Generate QR & Enable 2FA
+                        </button>
+                    </div>
+                </div>
+
+                <!-- State B: Initial Enrollment (QR Code shown once until verified) -->
+                <div id="settingsEnrollCard" class="bg-white rounded-3xl p-6 sm:p-10 border border-neutral-200/80 shadow-sm flex flex-col items-center justify-center w-full max-w-xl mx-auto text-center hidden">
+                    <h2 class="text-lg sm:text-xl font-bold text-[#1a1a1a] tracking-tight mb-1.5">Scan with Authenticator App</h2>
+                    <p class="text-xs text-neutral-500 max-w-sm mx-auto mb-5 leading-relaxed">
+                        Scan this QR code with Google Authenticator or Microsoft Authenticator, then enter the 6-digit verification code below.
+                    </p>
+
+                    <div class="w-full max-w-sm mx-auto bg-neutral-50/90 p-5 rounded-3xl border border-neutral-100 flex flex-col items-center justify-center mb-5 shadow-inner">
+                        <div id="qrcodeContainer" class="p-3 bg-white rounded-2xl shadow-sm border border-neutral-100 min-h-[190px] min-w-[190px] flex items-center justify-center"></div>
+                        <p class="text-[11px] font-mono text-neutral-500 mt-3 tracking-wider">
+                            Secret Key: <span id="derivedSecretDisplay" class="font-bold text-neutral-700 select-all"></span>
+                        </p>
+                    </div>
+
+                    <div class="w-full max-w-sm mx-auto text-left">
+                        <label for="enrollTotpInput" class="text-xs font-bold text-neutral-700 block mb-2">
+                            Enter 6-Digit Verification Code:
+                        </label>
+                        <div class="relative">
+                            <input type="password" id="enrollTotpInput" maxlength="8" inputmode="numeric"
+                                onkeydown="if(event.key === 'Enter') handleEnrollSubmit()"
+                                oninput="if(this.value.length === 6) handleEnrollSubmit()"
+                                class="w-full py-3 px-4 pr-11 rounded-2xl border-2 border-neutral-200 text-center font-bold text-xl tracking-[0.3em] bg-white focus:border-neutral-900 focus:ring-0 transition"
+                                autocomplete="one-time-code">
+                            <button type="button" onclick="toggleInputMask('enrollTotpInput', this)"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-neutral-400 hover:text-neutral-700 transition"
+                                title="Show/Hide Code">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p id="enrollTotpError" class="text-xs text-rose-500 font-semibold mt-2 hidden"></p>
+
+                        <button type="button" onclick="handleEnrollSubmit()"
+                            class="w-full mt-4 py-3.5 px-6 rounded-2xl bg-[#13151b] hover:bg-neutral-800 text-white font-bold text-sm shadow-sm transition active:scale-[0.99] cursor-pointer">
+                            Verify & Open Settings
+                        </button>
+
+                        <div class="flex items-center justify-between mt-4 px-1 text-xs">
+                            <button type="button" onclick="showSetupPinView()" class="text-neutral-400 hover:text-neutral-700 font-semibold transition cursor-pointer">
+                                &#8634; Change Master PIN
+                            </button>
+                            <span class="text-[11px] text-neutral-400 font-medium">Refreshes every 30s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- State C: Subsequent Relocked Prompt (NO QR code shown) -->
+                <div id="settingsQuickUnlockCard" class="bg-white rounded-3xl p-6 sm:p-10 border border-neutral-200/80 shadow-sm flex flex-col items-center justify-center w-full max-w-xl mx-auto text-center hidden">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-amber-500 mb-4 shadow-xs">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+
+                    <h2 class="text-lg sm:text-xl font-bold text-[#1a1a1a] tracking-tight mb-1.5">2-Step Verification Required</h2>
+                    <p class="text-xs text-neutral-500 max-w-sm mx-auto mb-6 leading-relaxed">
+                        Enter your 6-digit Authenticator verification code to unlock Settings and manage app visibility.
+                    </p>
+
+                    <div class="w-full max-w-sm mx-auto text-left">
+                        <label for="authTotpInput" class="text-xs font-bold text-neutral-700 block mb-2">
+                            Enter 6-Digit Verification Code:
+                        </label>
+                        <div class="relative">
+                            <input type="password" id="authTotpInput" maxlength="8" inputmode="numeric"
+                                onkeydown="if(event.key === 'Enter') handleUnlockSubmit()"
+                                oninput="if(this.value.length === 6) handleUnlockSubmit()"
+                                class="w-full py-3 px-4 pr-11 rounded-2xl border-2 border-neutral-200 text-center font-bold text-xl tracking-[0.3em] bg-white focus:border-neutral-900 focus:ring-0 transition"
+                                autocomplete="one-time-code">
+                            <button type="button" onclick="toggleInputMask('authTotpInput', this)"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-neutral-400 hover:text-neutral-700 transition"
+                                title="Show/Hide Code">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p id="authTotpError" class="text-xs text-rose-500 font-semibold mt-2 hidden"></p>
+
+                        <button type="button" onclick="handleUnlockSubmit()"
+                            class="w-full mt-4 py-3.5 px-6 rounded-2xl bg-[#13151b] hover:bg-neutral-800 text-white font-bold text-sm shadow-sm transition active:scale-[0.99] cursor-pointer">
+                            Unlock Settings
+                        </button>
+
+                        <div class="flex items-center justify-between mt-4 px-1 text-xs">
+                            <button type="button" onclick="handleResetPinClick()" class="text-neutral-400 hover:text-rose-600 font-semibold transition cursor-pointer">
+                                &#8634; Reset 2FA PIN
+                            </button>
+                            <span class="text-[11px] text-neutral-400 font-medium">Refreshes every 30s</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== UNLOCKED SETTINGS WORKSPACE ===== -->
+            <div id="settingsWorkspaceArea" class="max-w-5xl w-full mx-auto space-y-6 hidden">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-neutral-200/80 shadow-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-neutral-100">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold uppercase tracking-wider mb-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                2FA Verified Session
+                            </span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-[#1a1a1a] tracking-tight">Navbar App Controls</h2>
+                            <p class="text-xs sm:text-sm text-neutral-500 mt-1">
+                                Enable or disable highlighted sidebar apps. Disabled apps are hidden from the navbar across all pages and blocked from direct access.
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 flex-shrink-0">
+                            <button type="button" onclick="handleEnableAllApps()"
+                                class="px-4 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-bold transition cursor-pointer">
+                                Enable All
+                            </button>
+                            <button type="button" onclick="lockSettingsSession()"
+                                class="px-4 py-2.5 rounded-xl bg-[#13151b] hover:bg-neutral-800 text-[#f4c74a] text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                </svg>
+                                Lock Settings
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="appsControlList" class="divide-y divide-neutral-100 mt-2">
+                        <!-- Dynamically rendered app toggle rows -->
+                    </div>
+                </div>
+
+                <!-- 2FA Management Card -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-neutral-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#1a1a1a]">2-Step Authentication Security</h3>
+                        <p class="text-xs text-neutral-500 mt-1">
+                            Settings changes require TOTP verification from your registered Authenticator app.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2.5 flex-shrink-0">
+                        <button type="button" onclick="handleResetPinClick()"
+                            class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition cursor-pointer">
+                            Reset 2FA PIN & QR
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script>
+        const SETTINGS_PIN_KEY = 'settings_pin';
+        const SETTINGS_2FA_SECRET_KEY = 'settings_2fa_secret';
+        const SETTINGS_2FA_URI_KEY = 'settings_2fa_uri';
+        const SETTINGS_2FA_ENROLLED_KEY = 'settings_2fa_enrolled';
+        const SETTINGS_UNLOCKED_KEY = 'settings_unlocked';
+        const B32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+        let settingsQrInstance = null;
+
+        function updateClock() {
+            const now = new Date();
+            const clockEl = document.getElementById('live-clock');
+            const dateEl = document.getElementById('live-date');
+            if (clockEl) clockEl.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+            if (dateEl) dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase();
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) sidebar.classList.toggle('sidebar-collapsed');
+        }
+
+        function navigateTo(pageId) {
+            document.body.classList.add('page-exit');
+            setTimeout(() => {
+                if (pageId === 'index') window.location.href = 'index.html';
+                else if (pageId === 'tools') window.location.href = 'index.html?panel=tools';
+                else if (pageId === 'reports') window.location.href = 'reports.html';
+                else if (pageId === 'smartSheet') window.location.href = 'SmartSheet.html';
+                else if (pageId === 'allocation') window.location.href = 'allocate.html';
+                else window.location.href = pageId + '.html';
+            }, 250);
+        }
+
+        function showToast(message, type = 'info', duration = 3000) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), duration);
+        }
+
+        function toggleInputMask(inputId, btn) {
+            if (typeof window.togglePasswordVisibility === 'function') {
+                window.togglePasswordVisibility(inputId, btn);
+                return;
+            }
+            const inp = document.getElementById(inputId);
+            if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        function pinToBase32(pin) {
+            const encoder = new TextEncoder();
+            const pinBytes = encoder.encode(pin.trim().slice(0, 8));
+            const bytes = new Uint8Array(10);
+            bytes.set(pinBytes.slice(0, 10));
+            let binaryStr = '';
+            for (let i = 0; i < bytes.length; i++) {
+                binaryStr += bytes[i].toString(2).padStart(8, '0');
+            }
+            let b32 = '';
+            for (let i = 0; i < binaryStr.length; i += 5) {
+                const chunk = binaryStr.substring(i, i + 5);
+                b32 += B32_ALPHABET[parseInt(chunk, 2)];
+            }
+            return b32;
+        }
+
+        function base32ToBytes(b32) {
+            const cleaned = b32.toUpperCase().replace(/=+$/, '');
+            let binaryStr = '';
+            for (let i = 0; i < cleaned.length; i++) {
+                const val = B32_ALPHABET.indexOf(cleaned[i]);
+                if (val === -1) continue;
+                binaryStr += val.toString(2).padStart(5, '0');
+            }
+            const byteLen = Math.floor(binaryStr.length / 8);
+            const bytes = new Uint8Array(byteLen);
+            for (let i = 0; i < byteLen; i++) {
+                bytes[i] = parseInt(binaryStr.substring(i * 8, (i + 1) * 8), 2);
+            }
+            return bytes;
+        }
+
+        async function generateTotpCode(secretBase32, counterOffset = 0) {
+            const keyBytes = base32ToBytes(secretBase32);
+            const cryptoKey = await window.crypto.subtle.importKey(
+                'raw',
+                keyBytes,
+                { name: 'HMAC', hash: { name: 'SHA-1' } },
+                false,
+                ['sign']
+            );
+            const epoch = Math.floor(Date.now() / 1000);
+            const counter = Math.floor(epoch / 30) + counterOffset;
+            const counterBuffer = new ArrayBuffer(8);
+            const counterView = new DataView(counterBuffer);
+            counterView.setUint32(0, Math.floor(counter / 0x100000000));
+            counterView.setUint32(4, counter >>> 0);
+
+            const signature = await window.crypto.subtle.sign('HMAC', cryptoKey, counterBuffer);
+            const hash = new Uint8Array(signature);
+            const offset = hash[hash.length - 1] & 0x0f;
+            const binary = ((hash[offset] & 0x7f) << 24) |
+                           ((hash[offset + 1] & 0xff) << 16) |
+                           ((hash[offset + 2] & 0xff) << 8) |
+                           (hash[offset + 3] & 0xff);
+            return (binary % 1000000).toString().padStart(6, '0');
+        }
+
+        async function verifyTotpCode(secretBase32, inputCode) {
+            const cleanInput = String(inputCode || '').trim();
+            if (cleanInput.length !== 6) return false;
+            for (const offset of [0, -1, 1]) {
+                try {
+                    const code = await generateTotpCode(secretBase32, offset);
+                    if (code === cleanInput) return true;
+                } catch (e) {
+                    console.error('TOTP verification error:', e);
+                }
+            }
+            return false;
+        }
+
+        function renderSettingsQrCode() {
+            const secret = localStorage.getItem(SETTINGS_2FA_SECRET_KEY);
+            if (!secret) return;
+            const secretEl = document.getElementById('derivedSecretDisplay');
+            if (secretEl) secretEl.textContent = secret;
+            const uri = localStorage.getItem(SETTINGS_2FA_URI_KEY) || `otpauth://totp/PNRManager:Settings?secret=${secret}&issuer=PNRManager`;
+            const container = document.getElementById('qrcodeContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                settingsQrInstance = new QRCode(container, {
+                    text: uri,
+                    width: 180,
+                    height: 180,
+                    colorDark: '#1a1a1a',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel ? QRCode.CorrectLevel.M : 0
+                });
+            } else {
+                container.textContent = `Secret: ${secret}`;
+            }
+        }
+
+        function showSettingsAuthPanel() {
+            const authPanel = document.getElementById('settingsAuthPanel');
+            const workspace = document.getElementById('settingsWorkspaceArea');
+            if (workspace) workspace.classList.add('hidden');
+            if (authPanel) authPanel.classList.remove('hidden');
+
+            const storedPin = localStorage.getItem(SETTINGS_PIN_KEY);
+            const isEnrolled = localStorage.getItem(SETTINGS_2FA_ENROLLED_KEY) === 'true';
+
+            const setupCard = document.getElementById('settingsSetupCard');
+            const enrollCard = document.getElementById('settingsEnrollCard');
+            const quickCard = document.getElementById('settingsQuickUnlockCard');
+
+            if (!storedPin) {
+                if (setupCard) setupCard.classList.remove('hidden');
+                if (enrollCard) enrollCard.classList.add('hidden');
+                if (quickCard) quickCard.classList.add('hidden');
+                const inp = document.getElementById('setupPinInput');
+                if (inp) { inp.value = ''; inp.type = 'password'; }
+            } else if (!isEnrolled) {
+                if (setupCard) setupCard.classList.add('hidden');
+                if (enrollCard) enrollCard.classList.remove('hidden');
+                if (quickCard) quickCard.classList.add('hidden');
+                renderSettingsQrCode();
+                const inp = document.getElementById('enrollTotpInput');
+                if (inp) { inp.value = ''; inp.type = 'password'; }
+            } else {
+                // Enrolled state: NEVER show QR code again
+                if (setupCard) setupCard.classList.add('hidden');
+                if (enrollCard) enrollCard.classList.add('hidden');
+                if (quickCard) quickCard.classList.remove('hidden');
+                const inp = document.getElementById('authTotpInput');
+                if (inp) { inp.value = ''; inp.type = 'password'; }
+            }
+        }
+
+        function showSetupPinView() {
+            const setupCard = document.getElementById('settingsSetupCard');
+            const enrollCard = document.getElementById('settingsEnrollCard');
+            const quickCard = document.getElementById('settingsQuickUnlockCard');
+            if (setupCard) setupCard.classList.remove('hidden');
+            if (enrollCard) enrollCard.classList.add('hidden');
+            if (quickCard) quickCard.classList.add('hidden');
+            const inp = document.getElementById('setupPinInput');
+            if (inp) { inp.value = ''; inp.type = 'password'; inp.focus(); }
+            const err = document.getElementById('setupPinError');
+            if (err) err.classList.add('hidden');
+        }
+
+        function showUnlockedWorkspace() {
+            const authPanel = document.getElementById('settingsAuthPanel');
+            const workspace = document.getElementById('settingsWorkspaceArea');
+            if (authPanel) authPanel.classList.add('hidden');
+            if (workspace) workspace.classList.remove('hidden');
+            renderAppControls();
+        }
+
+        function handleSetupPinSubmit() {
+            const input = document.getElementById('setupPinInput');
+            const err = document.getElementById('setupPinError');
+            const pin = (input ? input.value : '').trim();
+
+            if (pin.length !== 8) {
+                if (err) {
+                    err.textContent = 'Please enter an 8-character alphanumeric PIN.';
+                    err.classList.remove('hidden');
+                }
+                if (input) input.focus();
+                return;
+            }
+            if (err) err.classList.add('hidden');
+
+            const secret = pinToBase32(pin);
+            const uri = `otpauth://totp/PNRManager:Settings?secret=${secret}&issuer=PNRManager`;
+
+            localStorage.setItem(SETTINGS_PIN_KEY, pin);
+            localStorage.setItem(SETTINGS_2FA_SECRET_KEY, secret);
+            localStorage.setItem(SETTINGS_2FA_URI_KEY, uri);
+            localStorage.removeItem(SETTINGS_2FA_ENROLLED_KEY);
+
+            showToast('Master PIN saved! Scan the QR code with your Authenticator app.', 'success');
+            showSettingsAuthPanel();
+        }
+
+        async function verifySettingsCodeOrPin(code) {
+            const secret = localStorage.getItem(SETTINGS_2FA_SECRET_KEY);
+            const storedPin = localStorage.getItem(SETTINGS_PIN_KEY);
+            if (secret && code.length === 6) {
+                const ok = await verifyTotpCode(secret, code);
+                if (ok) return true;
+            }
+            return !!(storedPin && code === storedPin);
+        }
+
+        async function handleEnrollSubmit() {
+            const input = document.getElementById('enrollTotpInput');
+            const err = document.getElementById('enrollTotpError');
+            const code = (input ? input.value : '').trim();
+
+            if (!code) {
+                if (err) {
+                    err.textContent = 'Please enter the 6-digit verification code.';
+                    err.classList.remove('hidden');
+                }
+                if (input) input.focus();
+                return;
+            }
+
+            const isValid = await verifySettingsCodeOrPin(code);
+            if (isValid) {
+                if (err) err.classList.add('hidden');
+                localStorage.setItem(SETTINGS_2FA_ENROLLED_KEY, 'true');
+                sessionStorage.setItem(SETTINGS_UNLOCKED_KEY, 'true');
+                showToast('2FA linked! Settings unlocked.', 'success');
+                showUnlockedWorkspace();
+            } else {
+                if (err) {
+                    err.textContent = 'Invalid verification code. Please check your Authenticator app and try again.';
+                    err.classList.remove('hidden');
+                }
+                showToast('Invalid verification code.', 'error');
+            }
+        }
+
+        async function handleUnlockSubmit() {
+            const input = document.getElementById('authTotpInput');
+            const err = document.getElementById('authTotpError');
+            const code = (input ? input.value : '').trim();
+
+            if (!code) {
+                if (err) {
+                    err.textContent = 'Please enter the 6-digit verification code.';
+                    err.classList.remove('hidden');
+                }
+                if (input) input.focus();
+                return;
+            }
+
+            const isValid = await verifySettingsCodeOrPin(code);
+            if (isValid) {
+                if (err) err.classList.add('hidden');
+                sessionStorage.setItem(SETTINGS_UNLOCKED_KEY, 'true');
+                showToast('Settings unlocked.', 'success');
+                showUnlockedWorkspace();
+            } else {
+                if (err) {
+                    err.textContent = 'Invalid verification code. Please check your Authenticator app and try again.';
+                    err.classList.remove('hidden');
+                }
+                showToast('Invalid 2FA code.', 'error');
+            }
+        }
+
+        function handleResetPinClick() {
+            if (confirm('Reset your Settings 2FA PIN? You will need to scan a new QR code in your Authenticator app.')) {
+                localStorage.removeItem(SETTINGS_PIN_KEY);
+                localStorage.removeItem(SETTINGS_2FA_SECRET_KEY);
+                localStorage.removeItem(SETTINGS_2FA_URI_KEY);
+                localStorage.removeItem(SETTINGS_2FA_ENROLLED_KEY);
+                sessionStorage.removeItem(SETTINGS_UNLOCKED_KEY);
+                showToast('Settings 2FA PIN reset.', 'info');
+                showSettingsAuthPanel();
+            }
+        }
+
+        function lockSettingsSession() {
+            sessionStorage.removeItem(SETTINGS_UNLOCKED_KEY);
+            showToast('Settings locked.', 'info');
+            showSettingsAuthPanel();
+        }
+
+        function renderAppControls() {
+            const container = document.getElementById('appsControlList');
+            if (!container || !window.AppSettings) return;
+
+            const apps = window.AppSettings.NAVBAR_TOGGLEABLE_APPS || [];
+            container.innerHTML = apps.map(app => {
+                const enabled = window.AppSettings.isAppEnabled(app.appId);
+                const badgeCls = enabled
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-rose-50 text-rose-600 border-rose-200';
+                const btnCls = enabled
+                    ? 'bg-rose-50 hover:bg-rose-100 text-rose-600 border-rose-200'
+                    : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600';
+                const switchBg = enabled ? 'bg-emerald-500' : 'bg-neutral-300';
+                const knobTranslate = enabled ? 'translate-x-5' : 'translate-x-0.5';
+
+                return `
+                    \x3Cdiv class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        \x3Cdiv class="min-w-0">
+                            \x3Cdiv class="flex items-center gap-2.5 flex-wrap">
+                                \x3Ch3 class="text-sm font-extrabold text-[#1a1a1a]">${app.label}\x3C/h3>
+                                \x3Cspan class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${badgeCls}">
+                                    ${enabled ? 'Enabled' : 'Disabled'}
+                                \x3C/span>
+                                \x3Cspan class="text-[11px] font-mono text-neutral-400">${app.entryFile}\x3C/span>
+                            \x3C/div>
+                            \x3Cp class="text-xs text-neutral-500 mt-1">${app.description}\x3C/p>
+                        \x3C/div>
+
+                        \x3Cdiv class="flex items-center gap-3 flex-shrink-0">
+                            \x3Cbutton type="button" role="switch" aria-checked="${enabled ? 'true' : 'false'}"
+                                onclick="toggleNavbarApp('${app.appId}')"
+                                class="w-11 h-6 rounded-full ${switchBg} relative transition-colors cursor-pointer flex items-center"
+                                title="${enabled ? 'Disable ' + app.label : 'Enable ' + app.label}">
+                                \x3Cspan class="w-5 h-5 rounded-full bg-white shadow-xs transform transition-transform ${knobTranslate}">\x3C/span>
+                            \x3C/button>
+                            \x3Cbutton type="button"
+                                onclick="toggleNavbarApp('${app.appId}')"
+                                class="min-w-[86px] px-3.5 py-2 rounded-xl border text-xs font-extrabold transition cursor-pointer ${btnCls}">
+                                ${enabled ? 'Disable' : 'Enable'}
+                            \x3C/button>
+                        \x3C/div>
+                    \x3C/div>
+                `;
+            }).join('');
+        }
+
+        function toggleNavbarApp(appId) {
+            if (!window.AppSettings) return;
+            const nextEnabled = !window.AppSettings.isAppEnabled(appId);
+            window.AppSettings.setAppEnabled(appId, nextEnabled);
+            renderAppControls();
+            const appMeta = (window.AppSettings.NAVBAR_TOGGLEABLE_APPS || []).find(a => a.appId === appId);
+            const label = appMeta ? appMeta.label : appId;
+            showToast(`${label} ${nextEnabled ? 'enabled' : 'disabled'} in navbar.`, nextEnabled ? 'success' : 'warning');
+        }
+
+        function handleEnableAllApps() {
+            if (!window.AppSettings) return;
+            window.AppSettings.enableAllApps();
+            renderAppControls();
+            showToast('All highlighted navbar apps enabled.', 'success');
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const isUnlocked = sessionStorage.getItem(SETTINGS_UNLOCKED_KEY) === 'true'
+                && localStorage.getItem(SETTINGS_2FA_ENROLLED_KEY) === 'true';
+            if (isUnlocked) {
+                showUnlockedWorkspace();
+            } else {
+                showSettingsAuthPanel();
+            }
+        });
+    </script>
+    <script src="assets/notifications.js"></script>
+</body>
+
+</html>

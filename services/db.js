@@ -229,6 +229,7 @@ function applyMigrations() {
         ['calendar', 'Calendar & Schedule', 'calendar.html', 'productivity', 0],
         ['target', 'Daily Sales Target', 'target.html', 'sales', 0],
         ['smartSheet', 'SmartSheet Analytics', 'SmartSheet.html', 'analytics', 0],
+        ['cashCollections', 'Cash Collections Ledger', 'cashCollections.html', 'finance', 0],
         ['quotation', 'Quotation Maker', 'quotationMaker.html', 'sales', 0],
         ['global-count', 'Global Stock Count', 'gcMaker.html', 'inventory', 0],
         ['dsrmaker', 'Daily Sales Report (DSR)', 'dsrMaker.html', 'sales', 0],
@@ -238,6 +239,7 @@ function applyMigrations() {
         ['tailoring', 'Tailoring Tracker', 'Tailoring_Tracker.html', 'operations', 0],
         ['size-stocks', 'Size Stock Matrix', 'size_stocks.html', 'inventory', 0],
         ['notifications', 'Notification Center', 'notifications.html', 'core', 0],
+        ['settings', 'Settings', 'settings.html', 'admin', 0],
         ['iam_console', 'Access & Role Management', 'index.html?panel=iam', 'admin', 1]
     ];
 
@@ -276,7 +278,7 @@ function applyMigrations() {
     // Default permissions for Branch Manager
     const managerRole = getSingle('SELECT id FROM roles WHERE role_key = ?', ['branch_manager']);
     if (managerRole && managerRole.id) {
-        const managerApps = ['dashboard', 'tools', 'smartNotes', 'allocation', 'reports', 'Pending_PO', 'calendar', 'target', 'quotation', 'global-count', 'dsrmaker', 'knockoff', 'poMaker', 'tailoring', 'size-stocks', 'smartSheet', 'notifications'];
+        const managerApps = ['dashboard', 'tools', 'smartNotes', 'allocation', 'reports', 'Pending_PO', 'calendar', 'target', 'quotation', 'global-count', 'dsrmaker', 'knockoff', 'poMaker', 'tailoring', 'size-stocks', 'smartSheet', 'cashCollections', 'notifications', 'settings'];
         for (const appId of managerApps) {
             dbInstance.run(
                 `INSERT OR IGNORE INTO role_permissions (role_id, app_id, can_access, can_export, can_edit) VALUES (?, ?, 1, 1, 1);`,

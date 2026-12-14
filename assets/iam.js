@@ -32,7 +32,142 @@
         'Pending_PO.html': 'Pending_PO',
         'target.html': 'target',
         'notifications.html': 'notifications',
-        'SmartSheet.html': 'smartSheet'
+        'SmartSheet.html': 'smartSheet',
+        'cashCollections.html': 'cashCollections',
+        'settings.html': 'settings'
+    };
+
+    const DISABLED_APPS_KEY = 'smart_dash_disabled_apps';
+    const NAVBAR_TOGGLEABLE_APPS = [
+        {
+            appId: 'allocation',
+            label: 'Allocation',
+            description: 'Sales order item allocation & lot/location reconciliation.',
+            entryFile: 'allocate.html',
+            aliases: ['allocation', 'allocate', 'allocate.html']
+        },
+        {
+            appId: 'Pending_PO',
+            label: 'Pending POs',
+            description: 'Track open vendor purchase orders and delivery timelines.',
+            entryFile: 'Pending_PO.html',
+            aliases: ['Pending_PO', 'Pending_PO.html', 'pending po', 'pending pos']
+        },
+        {
+            appId: 'target',
+            label: 'Target',
+            description: 'Store & individual sales target achievement tracker.',
+            entryFile: 'target.html',
+            aliases: ['target', 'target.html']
+        }
+    ];
+
+    function getDisabledApps() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(DISABLED_APPS_KEY) || '[]');
+            return Array.isArray(raw) ? raw.map(String) : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveDisabledApps(list) {
+        const clean = Array.from(new Set((Array.isArray(list) ? list : []).map(String)));
+        localStorage.setItem(DISABLED_APPS_KEY, JSON.stringify(clean));
+        return clean;
+    }
+
+    function isAppEnabled(appId) {
+        if (!appId) return true;
+        return !getDisabledApps().includes(String(appId));
+    }
+
+    function resolveButtonAppKey(el) {
+        if (!el) return null;
+        const onclick = el.getAttribute('onclick') || '';
+        const navMatch = onclick.match(/navigateTo\(['"]([^'"]+)['"]\)/);
+        if (navMatch && navMatch[1]) {
+            const pageId = navMatch[1];
+            return PAGE_APP_MAP[pageId + '.html'] || (pageId === 'allocate' || pageId === 'allocation' ? 'allocation' : pageId);
+        }
+        const hrefMatch = onclick.match(/window\.location\.href\s*=\s*['"]([^'"?]+)['"]/);
+        if (hrefMatch && hrefMatch[1]) {
+            const file = hrefMatch[1].split('/').pop();
+            if (PAGE_APP_MAP[file]) return PAGE_APP_MAP[file];
+        }
+        const labelEl = el.querySelector('.nav-text');
+        const label = (labelEl ? labelEl.textContent : el.textContent || '').trim().toLowerCase();
+        const found = NAVBAR_TOGGLEABLE_APPS.find(app =>
+            app.label.toLowerCase() === label || app.aliases.some(a => a.toLowerCase() === label)
+        );
+        return found ? found.appId : null;
+    }
+
+    function applyDisabledAppsToUI() {
+        const disabled = new Set(getDisabledApps());
+
+        document.querySelectorAll('#sidebar .sidebar-nav-item, aside.sidebar-nav .sidebar-nav-item, [onclick*="navigateTo("]').forEach(btn => {
+            const appKey = resolveButtonAppKey(btn);
+            if (!appKey) return;
+            const isToggleable = NAVBAR_TOGGLEABLE_APPS.some(a => a.appId === appKey);
+            if (!isToggleable) return;
+            if (disabled.has(appKey)) {
+                btn.style.display = 'none';
+                btn.setAttribute('data-app-disabled', 'true');
+            } else if (btn.getAttribute('data-app-disabled') === 'true') {
+                btn.style.display = '';
+                btn.removeAttribute('data-app-disabled');
+            }
+        });
+
+        document.querySelectorAll('#tools-grid [data-app-id], #toolsPanel [data-app-id], #quickAccessGrid [data-app-id]').forEach(card => {
+            const appId = card.getAttribute('data-app-id');
+            if (disabled.has(appId)) {
+                card.style.display = 'none';
+                card.setAttribute('data-app-disabled', 'true');
+            } else if (card.getAttribute('data-app-disabled') === 'true') {
+                card.style.display = '';
+                card.removeAttribute('data-app-disabled');
+            }
+        });
+    }
+
+    function wireSettingsButtons() {
+        document.querySelectorAll('.sidebar-nav-item').forEach(btn => {
+            const navText = btn.querySelector('.nav-text');
+            if (navText && navText.textContent.trim().toLowerCase() === 'settings') {
+                const onclick = btn.getAttribute('onclick') || '';
+                if (!onclick.includes('settings.html') && !onclick.includes("navigateTo('settings')")) {
+                    btn.onclick = function () { window.location.href = 'settings.html'; };
+                }
+            }
+        });
+        document.querySelectorAll('header button[title="Settings"], button[data-settings-link="true"]').forEach(btn => {
+            const onclick = btn.getAttribute('onclick') || '';
+            if (!onclick.includes('settings.html') && !onclick.includes("navigateTo('settings')")) {
+                btn.onclick = function () { window.location.href = 'settings.html'; };
+            }
+        });
+    }
+
+    window.AppSettings = {
+        DISABLED_APPS_KEY,
+        NAVBAR_TOGGLEABLE_APPS,
+        getDisabledApps,
+        isAppEnabled,
+        setAppEnabled(appId, enabled) {
+            const current = new Set(getDisabledApps());
+            if (enabled) current.delete(String(appId));
+            else current.add(String(appId));
+            saveDisabledApps(Array.from(current));
+            applyDisabledAppsToUI();
+            return Array.from(current);
+        },
+        enableAllApps() {
+            saveDisabledApps([]);
+            applyDisabledAppsToUI();
+        },
+        applyToDOM: applyDisabledAppsToUI
     };
 
     const DEFAULT_APPS = [
@@ -45,6 +180,7 @@
         { app_id: 'calendar', appId: 'calendar', display_name: 'Calendar & Schedule', displayName: 'Calendar & Schedule', entry_file: 'calendar.html', entryFile: 'calendar.html', category: 'productivity', is_admin_only: 0 },
         { app_id: 'target', appId: 'target', display_name: 'Daily Sales Target', displayName: 'Daily Sales Target', entry_file: 'target.html', entryFile: 'target.html', category: 'sales', is_admin_only: 0 },
         { app_id: 'smartSheet', appId: 'smartSheet', display_name: 'SmartSheet Analytics', displayName: 'SmartSheet Analytics', entry_file: 'SmartSheet.html', entryFile: 'SmartSheet.html', category: 'analytics', is_admin_only: 0 },
+        { app_id: 'cashCollections', appId: 'cashCollections', display_name: 'Cash Collections Ledger', displayName: 'Cash Collections Ledger', entry_file: 'cashCollections.html', entryFile: 'cashCollections.html', category: 'finance', is_admin_only: 0 },
         { app_id: 'quotation', appId: 'quotation', display_name: 'Quotation Maker', displayName: 'Quotation Maker', entry_file: 'quotationMaker.html', entryFile: 'quotationMaker.html', category: 'sales', is_admin_only: 0 },
         { app_id: 'global-count', appId: 'global-count', display_name: 'Global Stock Count', displayName: 'Global Stock Count', entry_file: 'gcMaker.html', entryFile: 'gcMaker.html', category: 'inventory', is_admin_only: 0 },
         { app_id: 'dsrmaker', appId: 'dsrmaker', display_name: 'Daily Sales Report (DSR)', displayName: 'Daily Sales Report (DSR)', entry_file: 'dsrMaker.html', entryFile: 'dsrMaker.html', category: 'sales', is_admin_only: 0 },
@@ -54,6 +190,7 @@
         { app_id: 'tailoring', appId: 'tailoring', display_name: 'Tailoring Tracker', displayName: 'Tailoring Tracker', entry_file: 'Tailoring_Tracker.html', entryFile: 'Tailoring_Tracker.html', category: 'operations', is_admin_only: 0 },
         { app_id: 'size-stocks', appId: 'size-stocks', display_name: 'Size Stock Matrix', displayName: 'Size Stock Matrix', entry_file: 'size_stocks.html', entryFile: 'size_stocks.html', category: 'inventory', is_admin_only: 0 },
         { app_id: 'notifications', appId: 'notifications', display_name: 'Notification Center', displayName: 'Notification Center', entry_file: 'notifications.html', entryFile: 'notifications.html', category: 'core', is_admin_only: 0 },
+        { app_id: 'settings', appId: 'settings', display_name: 'Settings', displayName: 'Settings', entry_file: 'settings.html', entryFile: 'settings.html', category: 'admin', is_admin_only: 0 },
         { app_id: 'iam_console', appId: 'iam_console', display_name: 'Access & Role Management', displayName: 'Access & Role Management', entry_file: 'index.html?panel=iam', entryFile: 'index.html?panel=iam', category: 'admin', is_admin_only: 1 }
     ];
 
@@ -116,6 +253,12 @@
                     if (!r.roleName && r.role_name) { r.roleName = r.role_name; rolesUpdated = true; }
                     if (!r.roleKey && r.role_key) { r.roleKey = r.role_key; rolesUpdated = true; }
                     if (r.isSystemRole === undefined) { r.isSystemRole = !!r.is_system_role; rolesUpdated = true; }
+                    if (r.permissions && (r.roleKey === 'super_admin' || r.roleKey === 'branch_manager')) {
+                        if (!r.permissions.cashCollections) {
+                            r.permissions.cashCollections = { canAccess: true, canExport: true, canEdit: true };
+                            rolesUpdated = true;
+                        }
+                    }
                 });
                 if (rolesUpdated) {
                     localStorage.setItem(WEB_ROLES_KEY, JSON.stringify(storedRoles));
@@ -588,7 +731,12 @@
                     }
                 }
 
-                if (currentAppKey && currentAppKey !== 'dashboard') {
+                if (currentAppKey && currentAppKey !== 'dashboard' && currentAppKey !== 'settings') {
+                    if (!isAppEnabled(currentAppKey)) {
+                        alert('Access Blocked: This app has been disabled in Settings.');
+                        window.location.href = 'index.html';
+                        return;
+                    }
                     if (!isSuperAdmin && perms[currentAppKey] && !perms[currentAppKey].canAccess) {
                         // Access Denied: User is not authorized to view this page
                         alert(`Access Denied: Your role (${sessionContext.user.roleName}) does not have permission to access this tool.`);
@@ -599,6 +747,8 @@
 
                 // Update UI elements with active user credentials
                 updateUserUI(sessionContext.user, sessionContext.permissions);
+                applyDisabledAppsToUI();
+                wireSettingsButtons();
             } catch (err) {
                 console.warn('[IAM Warning] Session check error:', err);
             }
@@ -610,6 +760,8 @@
                 if (cachedUser) {
                     updateUserUI(cachedUser, cachedPerms);
                 }
+                applyDisabledAppsToUI();
+                wireSettingsButtons();
             } catch (e) {}
         }
     }
@@ -717,6 +869,9 @@
                 iamNavBtn.classList.add('hidden');
             }
         }
+
+        // Apply Settings-based App Enable/Disable visibility after role permissions
+        applyDisabledAppsToUI();
     }
 
     /**
@@ -835,10 +990,22 @@
         window.location.href = 'login.html';
     };
 
+    window.addEventListener('storage', function (e) {
+        if (e.key === DISABLED_APPS_KEY) {
+            applyDisabledAppsToUI();
+        }
+    });
+
     // Auto-run on DOM ready
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', enforceRouteGuard);
+        document.addEventListener('DOMContentLoaded', function () {
+            applyDisabledAppsToUI();
+            wireSettingsButtons();
+            enforceRouteGuard();
+        });
     } else {
+        applyDisabledAppsToUI();
+        wireSettingsButtons();
         enforceRouteGuard();
     }
 })();

@@ -15,9 +15,10 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <script>
         if (typeof XLSX === 'undefined') {
-            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>');
+            document.write('\x3Cscript src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">\x3C\/script>');
         }
     </script>
+    <script src="assets/excelUpload.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
@@ -342,6 +343,12 @@
                 </svg>
                 <span class="nav-text">Tools</span>
             </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('smartNotes')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="nav-text">Smart Notes</span>
+            </button>
             <button class="sidebar-nav-item" onclick="navigateTo('reports')">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
@@ -376,7 +383,7 @@
 
         <!-- Bottom Items -->
         <div class="flex flex-col gap-1.5 pt-3 border-t border-white/10">
-            <button class="sidebar-nav-item" onclick="showToast('Settings panel', 'info')">
+            <button class="sidebar-nav-item" onclick="navigateTo('settings')">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -436,7 +443,7 @@
             <!-- Right: Upload Stock CSV, Clock & Action Buttons -->
             <div class="flex items-center gap-2.5">
                 <!-- Dropzone Pill Button -->
-                <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleFileSelect(event)">
+                <input type="file" id="csvFileInput" accept=".csv,.xlsx,.xls" class="hidden" onchange="handleFileSelect(event)">
                 <label for="csvFileInput" id="dropZone"
                     class="upload-zone flex items-center justify-center px-4 py-2 rounded-full bg-[#f4c74a] hover:bg-[#e5be4f] text-[#1a1a1a] cursor-pointer transition text-xs font-bold shadow-xs gap-2 flex-shrink-0" title="Upload Stock CSV">
                     <svg class="w-4 h-4 text-[#1a1a1a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -451,7 +458,7 @@
                     <span id="live-clock" class="text-xs font-bold text-[#1a1a1a] tabular-nums tracking-tight">--:-- --</span>
                     <span id="live-date" class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">---</span>
                 </div>
-                <button class="w-9 h-9 rounded-full bg-white border border-neutral-200/80 shadow-xs flex items-center justify-center text-neutral-500 hover:text-[#1a1a1a] hover:bg-neutral-50 transition" title="Settings" onclick="showToast('Settings panel', 'info')">
+                <button class="w-9 h-9 rounded-full bg-white border border-neutral-200/80 shadow-xs flex items-center justify-center text-neutral-500 hover:text-[#1a1a1a] hover:bg-neutral-50 transition" title="Settings" onclick="navigateTo('settings')">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -481,28 +488,89 @@
         </header>
 
         <!-- ===== MAIN VIEWPORT ===== -->
-        <main class="flex-1 px-4 sm:px-8 py-6 max-w-[1600px] w-full mx-auto flex flex-col min-h-0">
+        <main class="flex-1 px-4 sm:px-6 py-3 max-w-[1600px] w-full mx-auto flex flex-col min-h-0">
             <!-- Main Tool Area (Bento Box Wrapper) -->
-        <div class="gc-card rounded-[2.5rem] sm:rounded-[3rem] p-4 sm:p-8 md:p-12 border border-white/80">
+        <div class="gc-card rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-6 md:p-8 border border-white/80">
 
-            <!-- Header section -->
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-6">
-                <div>
-                    <h1 class="text-3xl sm:text-5xl font-light text-[#1a1a1a] tracking-tight mb-2">
+            <!-- Header section: Title | Inline KPIs | Qty Scale & Site Filter -->
+            <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-4 gap-4">
+                <div class="flex-shrink-0">
+                    <h1 class="text-2xl sm:text-3xl font-light text-[#1a1a1a] tracking-tight mb-0.5 leading-tight">
                         Global Count <span class="font-bold">Maker</span>
                     </h1>
-                    <p class="text-neutral-500 font-medium text-sm sm:text-base">Stock Reconciliation Tool</p>
+                    <p class="text-neutral-500 font-medium text-xs sm:text-sm">Stock Reconciliation Tool</p>
                 </div>
 
-                <div class="flex items-center gap-4 bg-white px-5 py-3 rounded-2xl shadow-sm border border-neutral-100">
-                    <div class="flex flex-col text-right">
-                        <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Site / Store
-                            Filter</span>
-                        <div class="flex items-center gap-2 mt-0.5">
-                            <select id="siteFilter" onchange="applyFilter()"
-                                class="bg-transparent border-none p-0 text-sm sm:text-base font-bold text-[#292929] cursor-pointer focus:ring-0 appearance-none pr-6">
-                                <option value="ALL">ALL SITES</option>
-                            </select>
+                <!-- Compact Inline Bento KPIs (moved from below header) -->
+                <div id="kpiSummaryStrip" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1 w-full xl:max-w-3xl">
+                    <!-- White Box 1: Total Categories -->
+                    <div class="summary-box bg-white border border-neutral-100 px-3.5 py-2.5 rounded-2xl shadow-xs flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <p class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">Total Categories</p>
+                            <svg class="w-3.5 h-3.5 text-neutral-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                            </svg>
+                        </div>
+                        <h3 id="kpiCategories" class="text-lg sm:text-xl font-bold text-[#292929] leading-none">0</h3>
+                    </div>
+
+                    <!-- White Box 2: System Stock -->
+                    <div class="summary-box bg-white border border-neutral-100 px-3.5 py-2.5 rounded-2xl shadow-xs flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <p class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">System Stock</p>
+                            <svg class="w-3.5 h-3.5 text-neutral-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <h3 id="kpiSystemStock" class="text-lg sm:text-xl font-bold text-[#292929] leading-none">0</h3>
+                    </div>
+
+                    <!-- Yellow Box: Adjusted Quantity -->
+                    <div class="summary-box bg-[#f7d060] px-3.5 py-2.5 rounded-2xl shadow-xs flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <p class="text-[9px] font-bold text-[#292929] uppercase tracking-widest">Adjusted Qty</p>
+                            <svg class="w-3.5 h-3.5 text-[#292929] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                            </svg>
+                        </div>
+                        <h3 id="kpiPhysicalStock" class="text-lg sm:text-xl font-bold text-[#292929] leading-none">0</h3>
+                    </div>
+
+                    <!-- Dark Charcoal Box: Net Difference -->
+                    <div class="summary-box bg-[#292929] px-3.5 py-2.5 rounded-2xl shadow-sm flex flex-col justify-between relative overflow-hidden">
+                        <div class="flex items-center justify-between gap-1.5 mb-1 relative z-10">
+                            <p class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">Net Diff</p>
+                            <span id="progressText"
+                                class="text-[9px] font-bold text-[#f7d060] bg-[#f7d060]/10 px-1.5 py-0.5 rounded-md whitespace-nowrap">0% Done</span>
+                        </div>
+                        <h3 id="kpiVariance" class="text-lg sm:text-xl font-bold text-white leading-none relative z-10">0</h3>
+                    </div>
+                </div>
+
+                <div class="flex flex-row xl:flex-col items-center xl:items-end gap-2 flex-shrink-0">
+                    <div class="flex items-center gap-1.5 bg-white border border-neutral-100 px-3 py-1 rounded-xl shadow-xs">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">Qty Scale:</span>
+                        <select id="qtyScaleSelect" onchange="reapplyGcQtyScale()" class="bg-transparent text-xs font-bold text-[#292929] focus:outline-none cursor-pointer">
+                            <option value="auto" selected>Auto</option>
+                            <option value="1">1x (Raw)</option>
+                            <option value="100">100x</option>
+                            <option value="1000">1000x</option>
+                        </select>
+                        <span id="qtyScaleActiveBadge" class="hidden px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold whitespace-nowrap">Auto x100</span>
+                    </div>
+
+                    <div class="flex items-center gap-3 bg-white px-4 py-2 rounded-2xl shadow-xs border border-neutral-100">
+                        <div class="flex flex-col text-right">
+                            <span class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">Site / Store Filter</span>
+                            <div class="flex items-center gap-2">
+                                <select id="siteFilter" onchange="applyFilter()"
+                                    class="bg-transparent border-none p-0 text-xs sm:text-sm font-bold text-[#292929] cursor-pointer focus:ring-0 appearance-none pr-6">
+                                    <option value="ALL">ALL SITES</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -527,93 +595,7 @@
             </div>
 
             <!-- Dashboard Area Hidden by Default -->
-            <div id="dashboardArea" class="hidden space-y-8">
-
-                <!-- Bento Box KPIs -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                    <!-- White Box 1 -->
-                    <div
-                        class="summary-box bg-white border border-neutral-100 p-6 sm:p-8 rounded-3xl shadow-sm flex flex-col justify-between">
-                        <div class="flex justify-between items-start mb-6">
-                            <div class="p-3 bg-neutral-50 rounded-2xl">
-                                <svg class="w-5 h-5 text-neutral-600" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
-                                    </path>
-                                </svg>
-                            </div>
-                        </div>
-                        <div>
-                            <p class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1">Total
-                                Categories</p>
-                            <h3 id="kpiCategories" class="text-2xl sm:text-3xl font-bold text-[#292929]">0</h3>
-                        </div>
-                    </div>
-
-                    <!-- White Box 2 -->
-                    <div
-                        class="summary-box bg-white border border-neutral-100 p-6 sm:p-8 rounded-3xl shadow-sm flex flex-col justify-between">
-                        <div class="flex justify-between items-start mb-6">
-                            <div class="p-3 bg-neutral-50 rounded-2xl">
-                                <svg class="w-5 h-5 text-neutral-600" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                                    </path>
-                                </svg>
-                            </div>
-                        </div>
-                        <div>
-                            <p class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1">System
-                                Stock</p>
-                            <h3 id="kpiSystemStock" class="text-2xl sm:text-3xl font-bold text-[#292929]">0</h3>
-                        </div>
-                    </div>
-
-                    <!-- Yellow Box -->
-                    <div
-                        class="summary-box bg-[#f7d060] p-6 sm:p-8 rounded-3xl shadow-sm flex flex-col justify-between relative overflow-hidden">
-                        <div class="flex justify-between items-start mb-6 relative z-10">
-                            <div class="p-3 bg-white/30 rounded-2xl">
-                                <svg class="w-5 h-5 text-[#292929]" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
-                                    </path>
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="relative z-10">
-                            <p class="text-[10px] font-bold text-[#292929] uppercase tracking-widest mb-1">Adjusted
-                                Quantity</p>
-                            <h3 id="kpiPhysicalStock" class="text-2xl sm:text-3xl font-bold text-[#292929]">0</h3>
-                        </div>
-                    </div>
-
-                    <!-- Dark Charcoal Box -->
-                    <div
-                        class="summary-box bg-[#292929] p-6 sm:p-8 rounded-3xl shadow-xl shadow-neutral-900/10 flex flex-col justify-between relative overflow-hidden">
-                        <div class="absolute -right-10 -top-10 w-32 h-32 bg-white/5 rounded-full blur-2xl"></div>
-                        <div class="flex justify-between items-start mb-6 relative z-10">
-                            <div class="p-3 bg-white/10 rounded-2xl backdrop-blur-sm">
-                                <svg class="w-5 h-5 text-[#f7d060]" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-                                </svg>
-                            </div>
-                            <span id="progressText"
-                                class="text-[10px] font-bold text-[#f7d060] bg-[#f7d060]/10 px-2 py-1 rounded-lg">0%
-                                Done</span>
-                        </div>
-                        <div class="relative z-10">
-                            <p class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1">Net
-                                Difference</p>
-                            <h3 id="kpiVariance" class="text-3xl sm:text-4xl font-light text-white">0</h3>
-                        </div>
-                    </div>
-                </div>
+            <div id="dashboardArea" class="hidden space-y-4">
 
                 <!-- Tools Row: Search | Filter Pills | Action Buttons — all on one line -->
                 <div class="flex flex-col lg:flex-row items-center gap-3 mb-4">
@@ -899,7 +881,7 @@
 
             document.getElementById('uploadText').innerText = `Processing ${file.name}...`;
 
-            Papa.parse(file, {
+            window.ExcelUploadHelper.parseWithPapa(file, {
                 header: true,
                 skipEmptyLines: true,
                 transformHeader: function (h) { return h.trim().toLowerCase(); },
@@ -909,7 +891,7 @@
                 },
                 error: function (err) {
                     console.error("Error parsing CSV: ", err);
-                    alert("Error parsing CSV file. Please check the format.");
+                    alert("Error parsing file. Please check the format.");
                     document.getElementById('uploadText').innerText = "Upload Stock CSV";
                 }
             });
@@ -942,6 +924,7 @@
 
             aggregatedData = {};
             sites.clear();
+            const scaleSamples = [];
 
             // O(n) pass
             for (let i = 0; i < data.length; i++) {
@@ -955,10 +938,16 @@
 
                 const site = (row[keys.site] || 'UNKNOWN').trim().toUpperCase();
                 const category = (row[keys.category] || 'UNKNOWN').trim().toUpperCase();
-                const qtyStr = String(row[keys.qty] || '0').replace(/,/g, '');
-                const qty = parseFloat(qtyStr) || 0;
+                const parsedQty = window.QtyScaleHelper
+                    ? window.QtyScaleHelper.parseQtyNumber(row[keys.qty])
+                    : { hasExplicitQty: String(row[keys.qty] || '').trim() !== '', rawQty: parseFloat(String(row[keys.qty] || '0').replace(/,/g, '')) || 0 };
+                const qty = parsedQty.hasExplicitQty ? parsedQty.rawQty : 0;
 
                 if (site === '' || category === '') continue;
+
+                if (parsedQty.hasExplicitQty && qty > 0) {
+                    scaleSamples.push({ rawQty: qty, hasExplicitQty: true, isPiece: false });
+                }
 
                 sites.add(site);
                 const uniqueKey = `${site}__|__${category}`;
@@ -969,6 +958,7 @@
                         site: site,
                         category: category,
                         itemSer: itemSerDesc,
+                        rawSystemQty: 0,
                         systemQty: 0,
                         physicalQty: null,
                         advStock: null,
@@ -978,8 +968,12 @@
                         remarks: ""
                     };
                 }
+                aggregatedData[uniqueKey].rawSystemQty += qty;
                 aggregatedData[uniqueKey].systemQty += qty;
             }
+
+            window._gcScaleSamples = scaleSamples;
+            applyGcQtyScale(false);
 
             populateSiteDropdown();
             
@@ -1004,8 +998,36 @@
             }
 
             applyFilter();
+            const kpiStrip = document.getElementById('kpiSummaryStrip');
+            if (kpiStrip) kpiStrip.classList.remove('hidden');
             document.getElementById('dashboardArea').classList.remove('hidden');
             const emptyEl = document.getElementById('emptyUploadState'); if (emptyEl) emptyEl.style.display = 'none';
+        }
+
+        function applyGcQtyScale(shouldRefresh = true) {
+            const scalePref = document.getElementById('qtyScaleSelect')?.value || 'auto';
+            const samples = window._gcScaleSamples || [];
+            const scale = window.QtyScaleHelper
+                ? window.QtyScaleHelper.detectScaleFactor(samples, scalePref)
+                : 1;
+            for (const key in aggregatedData) {
+                const item = aggregatedData[key];
+                if (item.rawSystemQty === undefined) item.rawSystemQty = item.systemQty;
+                item.systemQty = window.QtyScaleHelper
+                    ? window.QtyScaleHelper.applyScale(item.rawSystemQty, scale)
+                    : item.rawSystemQty * scale;
+                if (item.finalQty !== null) {
+                    item.variance = item.finalQty - item.systemQty;
+                }
+            }
+            if (window.QtyScaleHelper) {
+                window.QtyScaleHelper.updateBadge(document.getElementById('qtyScaleActiveBadge'), scale, scalePref, Object.keys(aggregatedData).length > 0);
+            }
+            if (shouldRefresh) applyFilter();
+        }
+
+        function reapplyGcQtyScale() {
+            applyGcQtyScale(true);
         }
 
         function populateSiteDropdown() {

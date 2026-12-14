@@ -11,6 +11,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="assets/theme.js"></script>
     <script src="assets/iam.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="assets/excelUpload.js"></script>
     <script src="assets/tailoringParser.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
@@ -669,10 +671,10 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-end gap-4">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <div
                             class="flex items-center bg-white px-4 py-2 rounded-2xl border border-neutral-100 shadow-sm">
-                            <input type="file" id="csv-upload" accept=".csv" class="text-xs font-bold text-neutral-500">
+                            <input type="file" id="csv-upload" accept=".csv,.xlsx,.xls" class="text-xs font-bold text-neutral-500">
                         </div>
                         <button onclick="clearTailoringData()"
                             class="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-2xl text-xs font-bold transition shadow-sm border border-red-100">
@@ -869,12 +871,37 @@
         // Init theme on load
         loadTheme();
 
+        let allOrders = [];
         let trials = [];
         let deliveries = [];
         let ordersSortAsc = true;
         let ordersUpcomingOnly = false;
         let searchTerm = "";
         let orderToRemove = null;
+
+        function isClosedOrCancelledStatus(status) {
+            const upper = String(status || '').trim().toUpperCase();
+            return ['CLOSED', 'CLOSE', 'C', 'CANCEL', 'CANCELLED', 'CANCELED', 'X'].includes(upper);
+        }
+
+        function isReleasedOrder(order) {
+            if (!order || isClosedOrCancelledStatus(order.status)) return false;
+            const orderUpper = String(order.status || '').trim().toUpperCase();
+            if (orderUpper && !['RELEASED', 'REALEASED', 'ACTIVE', 'R'].includes(orderUpper)) {
+                return false;
+            }
+            if (Array.isArray(order.items) && order.items.length > 0) {
+                return order.items.some(it => !isClosedOrCancelledStatus(it.woStatus || order.status));
+            }
+            return true;
+        }
+
+        function getOrderTargetDateStr(order) {
+            if (!order) return '';
+            if (order.trailDate && order.trailDate !== 'null') return order.trailDate;
+            if (order.deliveryDate && order.deliveryDate !== 'null') return order.deliveryDate;
+            return order.bookedDate || '';
+        }
 
         function getCustomerLookupFromPO() {
             return (window.TailoringCSVParser && typeof window.TailoringCSVParser.getCustomerLookupFromPO === 'function')
@@ -901,14 +928,15 @@
                             o.customerName = customerLookup[o.orderNo.toLowerCase()];
                         }
                     });
-                    trials = processedOrders.filter(o => o.trailDate && o.trailDate !== 'null');
-                    deliveries = processedOrders.filter(o => o.deliveryDate && o.deliveryDate !== 'null');
+                    allOrders = processedOrders.filter(isReleasedOrder);
+                    trials = allOrders.filter(o => o.trailDate && o.trailDate !== 'null');
+                    deliveries = allOrders.filter(o => o.deliveryDate && o.deliveryDate !== 'null');
                     renderLists();
                     updateWoFilterCounts();
                     renderWoFilteredOrders();
-                    document.getElementById('sync-status').textContent = `Loaded ${processedOrders.length} active orders from storage.`;
+                    document.getElementById('sync-status').textContent = `Loaded ${allOrders.length} active orders from storage.`;
                     const mobileStatus = document.getElementById('sync-status-mobile');
-                    if (mobileStatus) mobileStatus.textContent = `Loaded ${processedOrders.length} active orders from storage.`;
+                    if (mobileStatus) mobileStatus.textContent = `Loaded ${allOrders.length} active orders from storage.`;
                 } else {
                     updateWoFilterCounts();
                     renderWoFilteredOrders();
@@ -925,6 +953,7 @@
                 localStorage.removeItem('raw_csv_tailoring_timestamp');
                 const uploadInput = document.getElementById('csv-upload');
                 if (uploadInput) uploadInput.value = '';
+                allOrders = [];
                 trials = [];
                 deliveries = [];
                 renderLists();
@@ -937,24 +966,13 @@
             }
         }
 
-        // Call load immediately
-        loadTailoringOrders();
-
         function parseDate(str) {
-            if (!str || str.toLowerCase() === 'null') return null;
-            const parts = str.split('-');
-            if (parts.length === 3) {
-                if (parts[1].length === 3) {
-                    const months = { 'jan': 0, 'feb': 1, 'mar': 2, 'apr': 3, 'may': 4, 'jun': 5, 'jul': 6, 'aug': 7, 'sep': 8, 'oct': 9, 'nov': 10, 'dec': 11 };
-                    const day = parseInt(parts[0]);
-                    const month = months[parts[1].toLowerCase()];
-                    let year = parseInt(parts[2]);
-                    if (year < 100) year += 2000;
-                    return new Date(year, month, day);
-                }
-                return new Date(str);
+            if (window.TailoringCSVParser && typeof window.TailoringCSVParser.parseDate === 'function') {
+                return window.TailoringCSVParser.parseDate(str);
             }
-            return new Date(str);
+            if (!str || String(str).toLowerCase() === 'null') return null;
+            const d = new Date(str);
+            return isNaN(d.getTime()) ? null : d;
         }
 
         function formatDate(dateStr) {
@@ -998,9 +1016,7 @@
         document.getElementById('csv-upload').addEventListener('change', function (e) {
             const file = e.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                const csvText = event.target.result;
+            window.ExcelUploadHelper.readFileAsCSV(file, (csvText) => {
                 try {
                     localStorage.setItem('raw_csv_tailoring', csvText);
                     localStorage.setItem('raw_csv_tailoring_timestamp', new Date().toISOString());
@@ -1008,8 +1024,9 @@
                     console.warn('Could not cache raw tailoring CSV:', err);
                 }
                 processCSV(csvText);
-            };
-            reader.readAsText(file);
+            }, (err) => {
+                alert(err && err.message ? err.message : 'Failed to read uploaded file.');
+            });
         });
 
         function processCSV(csvText) {
@@ -1018,17 +1035,18 @@
                 : [];
             if (!processedOrders.length && (!csvText || csvText.split(/\r?\n/).length < 2)) return;
 
-            trials = processedOrders.filter(o => o.trailDate && o.trailDate !== 'null');
-            deliveries = processedOrders.filter(o => o.deliveryDate && o.deliveryDate !== 'null');
+            allOrders = processedOrders.filter(isReleasedOrder);
+            trials = allOrders.filter(o => o.trailDate && o.trailDate !== 'null');
+            deliveries = allOrders.filter(o => o.deliveryDate && o.deliveryDate !== 'null');
 
             localStorage.setItem('tailoring_orders', JSON.stringify(processedOrders));
 
             renderLists();
             updateWoFilterCounts();
             renderWoFilteredOrders();
-            document.getElementById('sync-status').textContent = `Imported ${processedOrders.length} active orders successfully.`;
+            document.getElementById('sync-status').textContent = `Imported ${allOrders.length} active orders successfully.`;
             const mobileStatus = document.getElementById('sync-status-mobile');
-            if (mobileStatus) mobileStatus.textContent = `Imported ${processedOrders.length} active orders successfully.`;
+            if (mobileStatus) mobileStatus.textContent = `Imported ${allOrders.length} active orders successfully.`;
         }
 
         function toggleSort() {
@@ -1189,7 +1207,7 @@
                         </div>
                         <div>
                             <p class="text-[9px] text-neutral-400 font-extrabold uppercase tracking-wider">Target Date</p>
-                            <p class="text-sm font-bold text-[#242424] mt-0.5">${formatDate(order.trailDate)}</p>
+                            <p class="text-sm font-bold text-[#242424] mt-0.5">${formatDate(getOrderTargetDateStr(order))}</p>
                         </div>
                     </div>
                 </div>
@@ -1271,7 +1289,7 @@
             const woStatusUpper = woStatus.toUpperCase();
 
             // Strict exclusion: Ignore CLOSED and CANCEL entries
-            if (['CLOSED', 'C', 'CANCEL', 'CANCELLED', 'CANCELED'].includes(woStatusUpper)) {
+            if (isClosedOrCancelledStatus(woStatusUpper)) {
                 return false;
             }
 
@@ -1482,27 +1500,35 @@
             const today = new Date();
             today.setHours(0, 0, 0, 0);
 
-            const field = 'trailDate';
-            const data = trials;
-
-            let filtered = [...data];
-            if (searchTerm) filtered = filtered.filter(o => o.orderNo.toLowerCase().includes(searchTerm) || (o.customerName && o.customerName.toLowerCase().includes(searchTerm)));
-            if (ordersUpcomingOnly) filtered = filtered.filter(o => { const d = parseDate(o[field]); return d && d >= today; });
+            let filtered = allOrders.filter(isReleasedOrder);
+            if (searchTerm) {
+                filtered = filtered.filter(o =>
+                    o.orderNo.toLowerCase().includes(searchTerm) ||
+                    (o.customerName && o.customerName.toLowerCase().includes(searchTerm)) ||
+                    (o.items && o.items.some(it => (it.woNo && it.woNo.toLowerCase().includes(searchTerm)) || (it.product && it.product.toLowerCase().includes(searchTerm))))
+                );
+            }
+            if (ordersUpcomingOnly) {
+                filtered = filtered.filter(o => {
+                    const d = parseDate(getOrderTargetDateStr(o));
+                    return d && d >= today;
+                });
+            }
 
             filtered.sort((a, b) => {
-                const dateA = parseDate(a[field]) || 0;
-                const dateB = parseDate(b[field]) || 0;
+                const dateA = parseDate(getOrderTargetDateStr(a)) || 0;
+                const dateB = parseDate(getOrderTargetDateStr(b)) || 0;
                 return ordersSortAsc ? (dateA - dateB) : (dateB - dateA);
             });
 
             document.getElementById('orders-count').textContent = filtered.length;
 
-            const getHTML = (data, targetField) => {
-                const isDeliveryView = targetField === 'deliveryDate';
+            const getHTML = (data) => {
                 if (data.length === 0) return [`<div class="py-16 text-center text-neutral-400 font-extrabold tracking-widest uppercase text-xs opacity-60">${searchTerm ? 'No Search Matches' : 'Zero Orders'}</div>`];
 
                 return data.map((item) => {
-                    const urgencyClass = getUrgencyClass(item[targetField]);
+                    const targetDateStr = getOrderTargetDateStr(item);
+                    const urgencyClass = getUrgencyClass(targetDateStr);
                     const borderLeftColor = urgencyClass.includes('urgent') ? 'border-l-red-500' : (urgencyClass.includes('upcoming') ? 'border-l-amber-500' : 'border-l-emerald-500');
                     const dotColor = urgencyClass.includes('urgent') ? 'bg-red-500' : (urgencyClass.includes('upcoming') ? 'bg-amber-500' : 'bg-emerald-500');
 
@@ -1523,7 +1549,7 @@
                             <div class="mb-5 bg-neutral-50/50 p-4 rounded-2xl border border-neutral-100">
                                 <p class="info-label mb-3">Items Categorized</p>
                                 <div class="space-y-2">
-                                    ${item.items.map(it => `
+                                    ${item.items.map((it, idx) => `
                                         <div class="flex items-center justify-between product-row shadow-sm">
                                             <div class="flex items-center gap-3">
                                                 <span class="product-name-highlight">${it.product}</span>
@@ -1531,7 +1557,7 @@
                                             </div>
                                             <div class="flex items-center gap-3">
                                                 <span class="text-[10px] font-extrabold text-neutral-400 uppercase">Qty: ${it.qty}</span>
-                                                <button onclick="showTrackingPanel('${item.orderNo}', ${item.items.indexOf(it)})" class="item-badge cursor-pointer hover:scale-105 hover:shadow-md transition-all ${getBadgeClass(it.product)}">Track</button>
+                                                <button onclick="showTrackingPanel('${item.orderNo}', ${idx})" class="item-badge cursor-pointer hover:scale-105 hover:shadow-md transition-all ${getBadgeClass(it.product)}">Track</button>
                                             </div>
                                         </div>
                                     `).join('')}
@@ -1539,12 +1565,15 @@
                             </div>
 
                             <!-- Dates Grid -->
-                            <div class="grid ${isDeliveryView ? 'grid-cols-2' : 'grid-cols-3'} gap-4 mb-4">
+                            <div class="grid grid-cols-3 gap-4 mb-4">
                                 <div class="text-center bg-neutral-50 py-3 rounded-xl border border-neutral-100">
                                     <p class="info-label">Booked</p>
                                     <p class="info-value">${formatDate(item.bookedDate)}</p>
                                 </div>
-                                ${!isDeliveryView ? `<div class="text-center bg-neutral-50 py-3 rounded-xl border border-neutral-100"><p class="info-label">Trial Date</p><p class="info-value">${formatDate(item.trailDate)}</p></div>` : ''}
+                                <div class="text-center bg-neutral-50 py-3 rounded-xl border border-neutral-100">
+                                    <p class="info-label">Trial Date</p>
+                                    <p class="info-value">${formatDate(item.trailDate)}</p>
+                                </div>
                                 <div class="text-center bg-neutral-50 py-3 rounded-xl border border-neutral-100">
                                     <p class="info-label">Delivery Date</p>
                                     <p class="info-value ${urgencyClass}">${formatDate(item.deliveryDate)}</p>
@@ -1555,7 +1584,7 @@
                             <div class="flex items-center justify-between pt-4 border-t border-neutral-100">
                                 <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-neutral-100 shadow-sm">
                                     <div class="w-2.5 h-2.5 rounded-full ${dotColor}"></div>
-                                    <span class="text-[10px] font-extrabold uppercase tracking-widest ${urgencyClass}">Target: ${formatDate(item[targetField])}</span>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-widest ${urgencyClass}">Target: ${formatDate(targetDateStr)}</span>
                                 </div>
                                 <button onclick="promptRemoveOrder('${item.orderNo}')" class="text-neutral-300 hover:text-red-500 transition-colors p-2 bg-neutral-50 hover:bg-red-50 rounded-full" title="Hide Order">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
@@ -1566,7 +1595,7 @@
                 `});
             };
 
-            ordersList.innerHTML = getHTML(filtered, field).join('');
+            ordersList.innerHTML = getHTML(filtered).join('');
         }
 
         function copyWhatsAppReport() {
@@ -1638,6 +1667,7 @@
 
         document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
             if (orderToRemove) {
+                allOrders = allOrders.filter(o => o.orderNo !== orderToRemove);
                 trials = trials.filter(t => t.orderNo !== orderToRemove);
                 deliveries = deliveries.filter(d => d.orderNo !== orderToRemove);
                 renderLists();
@@ -1663,6 +1693,7 @@
 
         setInterval(updateClock, 1000);
         updateClock();
+        loadTailoringOrders();
         renderLists();
         updateWoFilterCounts();
         renderWoFilteredOrders();

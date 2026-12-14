@@ -391,7 +391,7 @@
 
         <!-- Bottom Items -->
         <div class="flex flex-col gap-1.5 pt-3 border-t border-white/10">
-            <button class="sidebar-nav-item" onclick="if(typeof showToast==='function') showToast('Settings console', 'info')">
+            <button class="sidebar-nav-item" onclick="navigateTo('settings')">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -525,7 +525,7 @@
                         </button>
                     </div>
 
-                    <!-- Right: Strict Series Toggle & Grouping Mode -->
+                    <!-- Right: Strict Series Toggle, Qty Scale & Grouping Mode -->
                     <div class="flex flex-wrap items-center gap-3">
                         <!-- Strict itemser_description Toggle -->
                         <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50/80 border border-amber-200/70 cursor-pointer select-none">
@@ -533,6 +533,18 @@
                             <span class="text-[11px] font-extrabold text-[#242424] dark:text-neutral-200">Only FABRIC &amp; Tailoring</span>
                             <span id="excludedRowsBadge" class="hidden px-1.5 py-0.5 rounded-md bg-white text-[9px] font-extrabold text-amber-800 border border-amber-200">0 skipped</span>
                         </label>
+
+                        <!-- Qty Scale Override -->
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">Qty Scale:</span>
+                            <select id="qtyScaleSelect" onchange="rebuildPivot()" class="bg-white border border-neutral-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#242424] focus:outline-none focus:border-[#f4c74a]">
+                                <option value="auto" selected>Auto</option>
+                                <option value="1">1x (Raw)</option>
+                                <option value="100">100x</option>
+                                <option value="1000">1000x</option>
+                            </select>
+                            <span id="qtyScaleActiveBadge" class="hidden px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold whitespace-nowrap">Auto x100</span>
+                        </div>
 
                         <!-- Pivot Grouping Mode -->
                         <div class="flex items-center gap-2">
@@ -604,7 +616,7 @@
                                         <th class="py-2.5 px-2">DO NO</th>
                                         <th class="py-2.5 px-2">PO NO</th>
                                         <th class="py-2.5 px-2">FABRIC QTY</th>
-                                        <th class="py-2.5 px-2.5">PRODUCT</th>
+                                        <th class="py-2.5 px-2.5 min-w-[220px]">PRODUCT</th>
                                         <th class="py-2.5 px-2">TAILORING QTY</th>
                                         <th class="py-2.5 px-2.5">ORDER STATUS</th>
                                     </tr>
@@ -632,8 +644,8 @@
                                 <span class="text-cyan-300">CWH: <strong id="tradCountCwh" class="text-white">0</strong></span>
                                 <span class="text-violet-300">VENDOR: <strong id="tradCountVendor" class="text-white">0</strong></span>
                                 <span class="text-indigo-300">OFS: <strong id="tradCountOfs" class="text-white">0</strong></span>
-                                <span class="text-amber-300">Fabric Qty: <strong id="tradSumFabQty" class="text-white">0</strong></span>
-                                <span class="text-[#f4c74a]">Tailoring Qty: <strong id="tradSumTlrQty" class="text-[#f4c74a]">0</strong></span>
+                                <span class="text-amber-300">Fabric Qty: <strong id="tradSumFabQty" class="text-white">0.00</strong></span>
+                                <span class="text-[#f4c74a]">Tailoring Qty: <strong id="tradSumTlrQty" class="text-[#f4c74a]">0.00</strong></span>
                             </div>
                         </div>
                     </div>
@@ -747,11 +759,11 @@
                         <div class="bg-[#242424] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs">
                             <span id="tableShowingCount" class="font-bold text-neutral-300">Showing 0 visits</span>
                             <div class="flex flex-wrap items-center gap-4 sm:gap-6 font-bold">
-                                <span class="text-amber-300">Fabric Qty: <strong id="footerFabricQtySum" class="text-white">0</strong></span>
-                                <span class="text-indigo-300">Tailoring Qty: <strong id="footerTailoringQtySum" class="text-white">0</strong></span>
-                                <span class="text-neutral-300">Fabric ₹: <strong id="footerFabricValSum" class="text-white">₹0</strong></span>
-                                <span class="text-neutral-300">Tailoring ₹: <strong id="footerTailoringValSum" class="text-white">₹0</strong></span>
-                                <span class="text-[#f4c74a]">Grand Total: <strong id="footerGrandTotalSum" class="text-[#f4c74a]">₹0</strong></span>
+                                <span class="text-amber-300">Fabric Qty: <strong id="footerFabricQtySum" class="text-white">0.00</strong></span>
+                                <span class="text-indigo-300">Tailoring Qty: <strong id="footerTailoringQtySum" class="text-white">0.00</strong></span>
+                                <span class="text-neutral-300">Fabric ₹: <strong id="footerFabricValSum" class="text-white">₹0.00</strong></span>
+                                <span class="text-neutral-300">Tailoring ₹: <strong id="footerTailoringValSum" class="text-white">₹0.00</strong></span>
+                                <span class="text-[#f4c74a]">Grand Total: <strong id="footerGrandTotalSum" class="text-[#f4c74a]">₹0.00</strong></span>
                             </div>
                         </div>
                     </div>
@@ -909,6 +921,7 @@
         let columnMap = {};
         let activeQuickFilter = 'all';
         let activeDrawerGroupId = null;
+        let activeQtyScaleFactor = 1;
 
         // Standard dropdown options for the Traditional SmartSheet view
         const TRADITIONAL_STATUS_OPTIONS = [
@@ -1011,13 +1024,12 @@
 
         function formatINR(num) {
             const val = Number(num) || 0;
-            return '₹' + Math.round(val).toLocaleString('en-IN');
+            return '₹' + val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
         function formatQty(num) {
             const val = Number(num) || 0;
-            if (Math.abs(val - Math.round(val)) < 0.001) return String(Math.round(val));
-            return val.toFixed(2).replace(/\.?0+$/, '');
+            return val.toFixed(2);
         }
 
         function parseNumberSafe(val) {
@@ -1169,7 +1181,7 @@
             }, 3000);
         }
 
-        function copyTextSafe(text) {
+        function copyTextSafe(text, toastMessage = 'Copied WhatsApp summary to clipboard!') {
             try {
                 const ta = document.createElement('textarea');
                 ta.value = text;
@@ -1181,7 +1193,7 @@
                 const ok = document.execCommand('copy');
                 document.body.removeChild(ta);
                 if (ok) {
-                    showToast('Copied WhatsApp summary to clipboard!');
+                    showToast(toastMessage);
                     return;
                 }
             } catch (e) {
@@ -1189,9 +1201,15 @@
             }
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text)
-                    .then(() => showToast('Copied WhatsApp summary to clipboard!'))
+                    .then(() => showToast(toastMessage))
                     .catch(() => showToast('Unable to copy to clipboard', 'error'));
             }
+        }
+
+        function copyTailoringOrderNo(orderNo) {
+            const cleanNo = String(orderNo || '').trim();
+            if (!cleanNo || cleanNo === '-') return;
+            copyTextSafe(cleanNo, `Copied ${cleanNo} to clipboard!`);
         }
 
         /* =========================================================================
@@ -1333,9 +1351,52 @@
             return strictSeriesOnly ? 'excluded' : 'other';
         }
 
+        function detectQtyScaleFactor(rows, modePref) {
+            if (modePref === '1' || modePref === '100' || modePref === '1000') {
+                return Number(modePref);
+            }
+            const explicitRows = rows.filter(r => r.hasExplicitQty && r.rawQty > 0);
+            if (!explicitRows.length) return 1;
+
+            const tailoringRows = explicitRows.filter(r => r.classification === 'tailoring');
+            if (tailoringRows.length > 0) {
+                const sub001 = tailoringRows.filter(r => {
+                    const scaled = r.rawQty * 1000;
+                    return r.rawQty < 0.01 && Math.round(scaled) >= 1 && Math.abs(scaled - Math.round(scaled)) < 0.05;
+                }).length;
+                if (sub001 / tailoringRows.length >= 0.8) return 1000;
+
+                const sub025 = tailoringRows.filter(r => {
+                    const scaled = r.rawQty * 100;
+                    return r.rawQty < 0.25 && Math.round(scaled) >= 1 && Math.abs(scaled - Math.round(scaled)) < 0.05;
+                }).length;
+                if (sub025 / tailoringRows.length >= 0.8) return 100;
+
+                return 1;
+            }
+
+            // Fallback check for Fabric-only datasets
+            const fabricRows = explicitRows.filter(r => r.classification === 'fabric');
+            const targetRows = fabricRows.length > 0 ? fabricRows : explicitRows;
+            const sub001Fab = targetRows.filter(r => {
+                const scaled = r.rawQty * 1000;
+                return r.rawQty < 0.01 && scaled >= 0.25 && Math.abs(scaled * 100 - Math.round(scaled * 100)) < 0.1;
+            }).length;
+            if (sub001Fab / targetRows.length >= 0.8) return 1000;
+
+            const sub025Fab = targetRows.filter(r => {
+                const scaled = r.rawQty * 100;
+                return r.rawQty < 0.25 && scaled >= 0.25 && Math.abs(scaled * 100 - Math.round(scaled * 100)) < 0.1;
+            }).length;
+            if (sub025Fab / targetRows.length >= 0.8) return 100;
+
+            return 1;
+        }
+
         function rebuildPivot() {
             const strictSeriesOnly = document.getElementById('strictSeriesToggle')?.checked ?? true;
             const groupMode = document.getElementById('groupModeSelect')?.value || 'customer_date';
+            const scalePref = document.getElementById('qtyScaleSelect')?.value || 'auto';
 
             classifiedRows = [];
             let excludedRowsCount = 0;
@@ -1356,7 +1417,8 @@
                 const barcode = getFieldVal(raw, 'barcode');
                 const articleNo = getFieldVal(raw, 'articleNo');
                 const rawQtyStr = getFieldVal(raw, 'qty');
-                const qty = rawQtyStr !== '' ? parseNumberSafe(rawQtyStr) : 1;
+                const hasExplicitQty = rawQtyStr !== '';
+                const rawQty = hasExplicitQty ? parseNumberSafe(rawQtyStr) : 1;
                 const unit = getFieldVal(raw, 'unit');
                 const amount = parseNumberSafe(getFieldVal(raw, 'amount'));
                 const orderDateRaw = getFieldVal(raw, 'orderDate');
@@ -1385,7 +1447,9 @@
                     itemCode,
                     barcode,
                     articleNo,
-                    qty,
+                    rawQty,
+                    hasExplicitQty,
+                    qty: rawQty,
                     unit,
                     amount,
                     orderDateRaw,
@@ -1410,6 +1474,24 @@
                 }
                 classifiedRows.push(rec);
             });
+
+            // Auto-detect or apply manual quantity scaling (resolves 1/100 and 1/1000 ERP exports)
+            activeQtyScaleFactor = detectQtyScaleFactor(classifiedRows, scalePref);
+            classifiedRows.forEach(rec => {
+                rec.qty = rec.hasExplicitQty
+                    ? Number((rec.rawQty * activeQtyScaleFactor).toFixed(4))
+                    : 1;
+            });
+
+            const scaleBadge = document.getElementById('qtyScaleActiveBadge');
+            if (scaleBadge) {
+                if (classifiedRows.length > 0 && (activeQtyScaleFactor > 1 || scalePref !== 'auto')) {
+                    scaleBadge.textContent = scalePref === 'auto' ? `Auto x${activeQtyScaleFactor}` : `Manual x${activeQtyScaleFactor}`;
+                    scaleBadge.classList.remove('hidden');
+                } else {
+                    scaleBadge.classList.add('hidden');
+                }
+            }
 
             // Display skipped non-FABRIC/Tailoring count badge
             const skippedBadge = document.getElementById('excludedRowsBadge');
@@ -1964,6 +2046,7 @@
             tbody.innerHTML = filtered.map(r => {
                 const encKey = encodeURIComponent(r.rowKey);
                 const encGroupId = encodeURIComponent(r.groupId);
+                const encOrderNo = encodeURIComponent(r.tailoringOrderNo || '');
                 const hasBooking = r.bookingDate && r.bookingDate !== '-';
                 const statusStyle = getTraditionalStatusStyle(r.orderStatus);
 
@@ -1973,7 +2056,7 @@
                 return `
                     \x3Ctr class="hover:bg-amber-50/40 dark:hover:bg-neutral-800/50 transition-colors">
                         \x3Ctd class="py-2 px-2.5 whitespace-nowrap ${hasBooking ? 'trad-date-cell' : 'bg-white text-neutral-400'}">${escapeHTML(r.bookingDate)}\x3C/td>
-                        \x3Ctd class="py-2 px-2.5 whitespace-nowrap font-extrabold text-[#d92d20] cursor-pointer hover:underline" title="Click to inspect Customer 360°${r.fabricOrderNo ? ' · Fabric SO: ' + escapeHTML(r.fabricOrderNo) : ''}" onclick="openCustomerDrawer(decodeURIComponent('${encGroupId}'))">
+                        \x3Ctd class="py-2 px-2.5 whitespace-nowrap font-extrabold text-[#d92d20] cursor-copy select-none hover:opacity-80" title="Click to copy ${escapeHTML(r.tailoringOrderNo)}${r.fabricOrderNo ? ' · Fabric SO: ' + escapeHTML(r.fabricOrderNo) : ''}" onclick="copyTailoringOrderNo(decodeURIComponent('${encOrderNo}'))">
                             ${escapeHTML(r.tailoringOrderNo)}
                         \x3C/td>
                         \x3Ctd class="py-2 px-3.5 whitespace-nowrap font-extrabold text-[#111827] dark:text-white trad-freeze-divider cursor-pointer hover:underline" onclick="openCustomerDrawer(decodeURIComponent('${encGroupId}'))">
@@ -1985,7 +2068,7 @@
                         \x3Ctd class="py-2 px-2 whitespace-nowrap font-bold text-[#111827] dark:text-neutral-200">${escapeHTML(r.doNo)}\x3C/td>
                         \x3Ctd class="py-2 px-2 whitespace-nowrap font-bold text-[#111827] dark:text-neutral-200">${escapeHTML(r.poNo)}\x3C/td>
                         \x3Ctd class="py-2 px-2 whitespace-nowrap font-extrabold text-[#111827] dark:text-neutral-200">${escapeHTML(r.fabricQty)}\x3C/td>
-                        \x3Ctd class="py-1 px-1.5 whitespace-nowrap min-w-[110px]">
+                        \x3Ctd class="py-1 px-1.5 whitespace-nowrap min-w-[220px]">
                             \x3Cselect onchange="updateTraditionalRowField('${encKey}', 'product', this.value)" class="trad-inline-select text-[11px] text-center text-[#111827] py-1 px-1">
                                 ${prodOpts}
                             \x3C/select>
@@ -2042,9 +2125,9 @@
                 r.articleNo,
                 r.doNo,
                 r.poNo,
-                r.fabricQty === '-' ? '-' : Number(r.fabricQtyNum),
+                r.fabricQty === '-' ? '-' : Number((Number(r.fabricQtyNum) || 0).toFixed(2)),
                 r.product,
-                r.tailoringQty === '-' ? '-' : Number(r.tailoringQtyNum),
+                r.tailoringQty === '-' ? '-' : Number((Number(r.tailoringQtyNum) || 0).toFixed(2)),
                 r.orderStatus
             ]);
             return { headers, dataRows, count: filtered.length };
@@ -2057,7 +2140,10 @@
                 return;
             }
             const tsv = [headers, ...dataRows]
-                .map(row => row.map(v => String(v ?? '').replace(/\t|\r|\n/g, ' ')).join('\t'))
+                .map(row => row.map(v => {
+                    const str = typeof v === 'number' ? v.toFixed(2) : String(v ?? '');
+                    return str.replace(/\t|\r|\n/g, ' ');
+                }).join('\t'))
                 .join('\n');
             try {
                 const ta = document.createElement('textarea');
@@ -2083,6 +2169,21 @@
             }
         }
 
+        function applyWorksheetNumberFormats(ws, colFormats, startRow = 1) {
+            if (!ws || !ws['!ref'] || typeof XLSX === 'undefined') return;
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let r = startRow; r <= range.e.r; r++) {
+                Object.entries(colFormats).forEach(([colIdxStr, numFmt]) => {
+                    const c = Number(colIdxStr);
+                    const cellAddr = XLSX.utils.encode_cell({ r, c });
+                    const cell = ws[cellAddr];
+                    if (cell && cell.t === 'n') {
+                        cell.z = numFmt;
+                    }
+                });
+            }
+        }
+
         function exportTraditionalSheetExcel() {
             const { headers, dataRows, count } = getTraditionalSheetExportData();
             if (!count) {
@@ -2102,6 +2203,7 @@
                 const aoa = [headers, ...dataRows];
                 const ws = XLSX.utils.aoa_to_sheet(aoa);
                 ws['!cols'] = computeAutoColWidths(aoa);
+                applyWorksheetNumberFormats(ws, { 8: '0.00', 10: '0.00' }, 1);
                 const lastCol = XLSX.utils.encode_col(headers.length - 1);
                 ws['!autofilter'] = { ref: `A1:${lastCol}${aoa.length}` };
                 XLSX.utils.book_append_sheet(wb, ws, 'Traditional SmartSheet');
@@ -2864,26 +2966,32 @@
             const g = pivotGroups.find(item => item.id === activeDrawerGroupId);
             if (!g) return;
 
+            const customerName = g.customerName || '-';
+            const tailoringNos = g.tailoringSOs && g.tailoringSOs.size
+                ? Array.from(g.tailoringSOs).join(', ')
+                : '-';
+            const doNumbers = g.transferOrders && g.transferOrders.size
+                ? Array.from(g.transferOrders).join(', ')
+                : '-';
+
+            const garmentItems = (g.garments && g.garments.length)
+                ? g.garments.map(t => `${t.itemName}${t.qty !== undefined && t.qty !== null ? ` (Qty: ${formatQty(t.qty)})` : ''}`)
+                : [];
+
             const lines = [
-                `*Order Summary — ${g.customerName}*`,
-                g.phone ? `Phone: ${g.phone}` : '',
-                g.orderDateLabel ? `Order Date: ${g.orderDateLabel}` : '',
-                `Pairing: ${g.matchLabel}`,
-                g.fabricSOs.size ? `Fabric SO: ${Array.from(g.fabricSOs).join(', ')}` : '',
-                g.tailoringSOs.size ? `Tailoring SO: ${Array.from(g.tailoringSOs).join(', ')}` : '',
-                g.transferOrders.size ? `DO (tranfer_order): ${Array.from(g.transferOrders).join(', ')}` : '',
-                g.purchaseOrders.size ? `PO (purc_order): ${Array.from(g.purchaseOrders).join(', ')}` : '',
-                g.fabricFulfillMethods.size ? `Fabric Source: ${Array.from(g.fabricFulfillMethods).join(', ')}` : '',
-                g.hasPendingFabricDoc ? `Pending DO/PO: ${g.pendingFabricSOs.map(p => `${p.orderNo} (${p.methods.join('/')})`).join(', ')}` : '',
-                '',
-                g.fabrics.length ? `*Fabrics (Total Qty: ${formatQty(g.totalFabricQty)}):*` : '',
-                ...g.fabrics.map(f => `- ${f.itemName} | Qty: ${formatQty(f.qty)}${f.fulfillMethod ? ` [${f.fulfillMethod}]` : ''}`),
-                '',
-                g.garments.length ? `*Tailoring Garments (Total Qty: ${formatQty(g.totalGarmentQty)}):*` : '',
-                ...g.garments.map(t => `- ${t.itemName} | Qty: ${formatQty(t.qty)}${t.status ? ` (${t.status})` : ''}`),
-                '',
-                `Total Value: ${formatINR(g.totalValue)}`
-            ].filter((line, idx, arr) => line !== '' || (idx > 0 && arr[idx - 1] !== ''));
+                `Customer Name : ${customerName}`,
+                `Tailoring No: ${tailoringNos}`,
+                `DO Number : ${doNumbers}`
+            ];
+
+            if (garmentItems.length === 1) {
+                lines.push(`Item Stitching : ${garmentItems[0]}`);
+            } else if (garmentItems.length > 1) {
+                lines.push('Item Stitching :');
+                garmentItems.forEach(item => lines.push(`- ${item}`));
+            } else {
+                lines.push('Item Stitching : -');
+            }
 
             copyTextSafe(lines.join('\n'));
         }
@@ -2959,7 +3067,12 @@
 
         function exportFallbackXLS(headers, rows, fileBaseName) {
             const thead = `\x3Ctr>${headers.map(h => `\x3Cth style="background:#242424;color:#f4c74a;font-weight:bold;border:1px solid #d4d4d4;padding:6px;">${escapeHTML(h)}\x3C/th>`).join('')}\x3C/tr>`;
-            const tbody = rows.map(r => `\x3Ctr>${r.map(c => `\x3Ctd style="border:1px solid #e5e5e5;padding:5px;mso-number-format:'\\@';">${escapeHTML(c)}\x3C/td>`).join('')}\x3C/tr>`).join('');
+            const tbody = rows.map(r => `\x3Ctr>${r.map(c => {
+                if (typeof c === 'number' && Number.isFinite(c)) {
+                    return `\x3Ctd style="border:1px solid #e5e5e5;padding:5px;mso-number-format:'0\\.00';">${c.toFixed(2)}\x3C/td>`;
+                }
+                return `\x3Ctd style="border:1px solid #e5e5e5;padding:5px;mso-number-format:'\\@';">${escapeHTML(c)}\x3C/td>`;
+            }).join('')}\x3C/tr>`).join('');
             const html = `\x3Chtml xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">\x3Chead>\x3Cmeta charset="UTF-8">\x3C/head>\x3Cbody>\x3Ctable>\x3Cthead>${thead}\x3C/thead>\x3Ctbody>${tbody}\x3C/tbody>\x3C/table>\x3C/body>\x3C/html>`;
             const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
@@ -3019,15 +3132,15 @@
                 g.pendingFabricSOs.map(p => `${p.orderNo} (${p.methods.join('/')})`).join(' | '),
                 Array.from(g.sameDayAllocatableTailoringSOs).join(' | '),
                 g.fabrics.map(f => `${f.itemName} (Qty:${formatQty(f.qty)}${f.fulfillMethod ? ', ' + f.fulfillMethod : ''})`).join(' ; '),
-                Number(g.totalFabricQty) || 0,
+                Number((Number(g.totalFabricQty) || 0).toFixed(2)),
                 g.garments.map(t => `${t.itemName} (Qty:${formatQty(t.qty)})`).join(' ; '),
-                Number(g.totalGarmentQty) || 0,
+                Number((Number(g.totalGarmentQty) || 0).toFixed(2)),
                 g.primaryStatus,
                 g.earliestTrialDate ? formatDateShort(g.earliestTrialDate) : '',
                 g.earliestDeliveryDate ? formatDateShort(g.earliestDeliveryDate) : '',
-                Math.round(g.fabricValue),
-                Math.round(g.tailoringValue),
-                Math.round(g.totalValue)
+                Number((Number(g.fabricValue) || 0).toFixed(2)),
+                Number((Number(g.tailoringValue) || 0).toFixed(2)),
+                Number((Number(g.totalValue) || 0).toFixed(2))
             ]);
 
             try {
@@ -3045,6 +3158,7 @@
                     const tradAOA = [tradExport.headers, ...tradExport.dataRows];
                     const wsTrad = XLSX.utils.aoa_to_sheet(tradAOA);
                     wsTrad['!cols'] = computeAutoColWidths(tradAOA);
+                    applyWorksheetNumberFormats(wsTrad, { 8: '0.00', 10: '0.00' }, 1);
                     const lastTradCol = XLSX.utils.encode_col(tradExport.headers.length - 1);
                     wsTrad['!autofilter'] = { ref: `A1:${lastTradCol}${tradAOA.length}` };
                     XLSX.utils.book_append_sheet(wb, wsTrad, 'Traditional SmartSheet');
@@ -3054,6 +3168,7 @@
                 const pivotAOA = [pivotHeaders, ...pivotDataRows];
                 const wsPivot = XLSX.utils.aoa_to_sheet(pivotAOA);
                 wsPivot['!cols'] = computeAutoColWidths(pivotAOA);
+                applyWorksheetNumberFormats(wsPivot, { 12: '0.00', 14: '0.00', 18: '#,##0.00', 19: '#,##0.00', 20: '#,##0.00' }, 1);
                 const lastPivotCol = XLSX.utils.encode_col(pivotHeaders.length - 1);
                 wsPivot['!autofilter'] = { ref: `A1:${lastPivotCol}${pivotAOA.length}` };
                 XLSX.utils.book_append_sheet(wb, wsPivot, 'Smart Pivot');
@@ -3094,12 +3209,12 @@
                             item.transferOrder,
                             item.purchaseOrder,
                             item.itemName,
-                            Number(item.qty) || 0,
+                            Number((Number(item.qty) || 0).toFixed(2)),
                             item.unit,
                             item.status,
                             item.trialDateObj ? formatDateShort(item.trialDateObj) : '',
                             item.deliveryDateObj ? formatDateShort(item.deliveryDateObj) : '',
-                            Math.round(item.amount)
+                            Number((Number(item.amount) || 0).toFixed(2))
                         ]);
                     });
                 });
@@ -3107,6 +3222,7 @@
                 const lineAOA = [lineHeaders, ...lineRows];
                 const wsLines = XLSX.utils.aoa_to_sheet(lineAOA);
                 wsLines['!cols'] = computeAutoColWidths(lineAOA);
+                applyWorksheetNumberFormats(wsLines, { 11: '0.00', 16: '#,##0.00' }, 1);
                 const lastLineCol = XLSX.utils.encode_col(lineHeaders.length - 1);
                 wsLines['!autofilter'] = { ref: `A1:${lastLineCol}${lineAOA.length}` };
                 XLSX.utils.book_append_sheet(wb, wsLines, 'Line Items');
@@ -3128,12 +3244,20 @@
                     ['Visits with Pending DO/PO (SWA/CWH/STR)', filtered.filter(g => g.hasPendingFabricDoc).length],
                     ['Total Fabric order_quantity', Number(sumFabQty.toFixed(2))],
                     ['Total Tailoring order_quantity', Number(sumTlrQty.toFixed(2))],
-                    ['Total Fabric Value (INR)', Math.round(sumFabVal)],
-                    ['Total Tailoring Value (INR)', Math.round(sumTlrVal)],
-                    ['Grand Total Value (INR)', Math.round(sumGrandVal)]
+                    ['Total Fabric Value (INR)', Number(sumFabVal.toFixed(2))],
+                    ['Total Tailoring Value (INR)', Number(sumTlrVal.toFixed(2))],
+                    ['Grand Total Value (INR)', Number(sumGrandVal.toFixed(2))]
                 ];
                 const wsSummary = XLSX.utils.aoa_to_sheet(summaryAOA);
                 wsSummary['!cols'] = [{ wch: 42 }, { wch: 24 }];
+                [7, 8].forEach(r => {
+                    const cAddr = XLSX.utils.encode_cell({ r, c: 1 });
+                    if (wsSummary[cAddr] && wsSummary[cAddr].t === 'n') wsSummary[cAddr].z = '0.00';
+                });
+                [9, 10, 11].forEach(r => {
+                    const cAddr = XLSX.utils.encode_cell({ r, c: 1 });
+                    if (wsSummary[cAddr] && wsSummary[cAddr].t === 'n') wsSummary[cAddr].z = '#,##0.00';
+                });
                 XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
 
                 XLSX.writeFile(wb, `${fileBaseName}.xlsx`);
@@ -3187,6 +3311,58 @@
             loadParsedDataset(parsed.headers, parsed.data, fileName, persist, text);
         }
 
+        function isExcelDateFormat(numFmt) {
+            if (!numFmt || typeof numFmt !== 'string') return false;
+            if (typeof XLSX !== 'undefined' && XLSX.SSF && typeof XLSX.SSF.is_date === 'function') {
+                if (XLSX.SSF.is_date(numFmt)) return true;
+            }
+            const stripped = numFmt
+                .replace(/"[^"]*"/g, '')
+                .replace(/\[[^\]]*\]/g, '')
+                .replace(/\\./g, '');
+            return /(yyyy|yy|mm|dd|mmm|ddd|h:|s|am\/pm)/i.test(stripped);
+        }
+
+        function extractWorksheetAOA(ws) {
+            if (!ws || !ws['!ref'] || typeof XLSX === 'undefined') {
+                return XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+            }
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            const aoa = [];
+            for (let r = range.s.r; r <= range.e.r; r++) {
+                const row = [];
+                for (let c = range.s.c; c <= range.e.c; c++) {
+                    const addr = XLSX.utils.encode_cell({ r, c });
+                    const cell = ws[addr];
+                    if (!cell || cell.t === 'z') {
+                        row.push('');
+                        continue;
+                    }
+                    if (cell.t === 'n') {
+                        const fmt = cell.z ? String(cell.z) : '';
+                        if (isExcelDateFormat(fmt)) {
+                            const formattedDate = cell.w !== undefined
+                                ? String(cell.w)
+                                : (XLSX.SSF && typeof XLSX.SSF.format === 'function' ? XLSX.SSF.format(fmt, cell.v) : String(cell.v));
+                            row.push(formattedDate);
+                        } else if (fmt.includes('%')) {
+                            row.push(cell.w !== undefined ? String(cell.w) : String(cell.v));
+                        } else if (typeof cell.v === 'number' && Number.isFinite(cell.v) && Math.abs(cell.v) < 1e15) {
+                            row.push(String(cell.v));
+                        } else {
+                            row.push(cell.w !== undefined ? String(cell.w) : String(cell.v ?? ''));
+                        }
+                    } else if (cell.t === 'd') {
+                        row.push(cell.w !== undefined ? String(cell.w) : (cell.v instanceof Date ? cell.v.toISOString().slice(0, 10) : String(cell.v ?? '')));
+                    } else {
+                        row.push(cell.w !== undefined ? String(cell.w) : String(cell.v ?? ''));
+                    }
+                }
+                aoa.push(row);
+            }
+            return aoa;
+        }
+
         function handleUploadedFile(file) {
             if (!file) return;
             const isExcel = /\.(xlsx|xls)$/i.test(file.name);
@@ -3199,10 +3375,10 @@
                             showToast('Excel parser library not available. Please upload CSV.', 'error');
                             return;
                         }
-                        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+                        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array', cellDates: false, cellNF: true });
                         const firstSheetName = wb.SheetNames[0];
                         const ws = wb.Sheets[firstSheetName];
-                        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+                        const aoa = extractWorksheetAOA(ws);
                         if (aoa.length < 2) {
                             showToast('Excel sheet appears empty.', 'error');
                             return;
@@ -3219,8 +3395,11 @@
                             data.push(obj);
                         }
 
-                        // Also generate CSV string to persist for syncing with reports
-                        const csvContent = XLSX.utils.sheet_to_csv(ws);
+                        // Build CSV string from extracted AOA to preserve unrounded precision when syncing/caching
+                        const csvContent = aoa.map(row => row.map(val => {
+                            const s = String(val ?? '');
+                            return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+                        }).join(',')).join('\n');
                         loadParsedDataset(headers, data, file.name, true, csvContent);
                     } else {
                         const rawText = ev.target.result;

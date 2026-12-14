@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: file: https:; connect-src 'self';">
     <meta name="description" content="Smart Business Dashboard — manage reports, tools, calendar and more.">
-    <title>Manager — Smart Business Dashboard</title>
+    <title>Smart Manager Dashboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="assets/normalize.css">
@@ -233,8 +233,17 @@
         }
 
         .tool-highlight {
-            border-color: #f4c74a;
-            box-shadow: 0 0 0 4px rgba(244, 199, 74, 0.15);
+            border-color: #f4c74a !important;
+            box-shadow: 0 0 0 4px rgba(244, 199, 74, 0.22), 0 12px 28px -8px rgba(244, 199, 74, 0.28) !important;
+            transform: translateY(-2px);
+        }
+
+        .quick-access-card[data-app-id="quotation"].tool-highlight {
+            box-shadow: 0 0 0 3px #1a1a1a, 0 12px 28px -8px rgba(26, 26, 26, 0.22) !important;
+        }
+
+        body.dark-mode .quick-access-card[data-app-id="quotation"].tool-highlight {
+            box-shadow: 0 0 0 3px #ffffff, 0 12px 28px -8px rgba(255, 255, 255, 0.25) !important;
         }
 
         /* Dark Theme Styles - Premium Obsidian/Zinc Aesthetic */
@@ -1039,6 +1048,50 @@
             scrollbar-color: rgba(255, 255, 255, 0.2) rgba(255, 255, 255, 0.05);
         }
 
+        /* Compact Dashboard Smart Notes Widget Styles */
+        .smart-note-prio-high {
+            background: rgba(244, 63, 94, 0.18);
+            color: #fda4af;
+            border-color: rgba(244, 63, 94, 0.35);
+        }
+        .smart-note-prio-medium {
+            background: rgba(59, 130, 246, 0.18);
+            color: #93c5fd;
+            border-color: rgba(59, 130, 246, 0.35);
+        }
+        .smart-note-prio-normal {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fcd34d;
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+        .smart-note-prio-low {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+        body.dark-mode .bento-card .smart-note-prio-high {
+            color: #fda4af !important;
+        }
+        body.dark-mode .bento-card .smart-note-prio-medium {
+            color: #93c5fd !important;
+        }
+        body.dark-mode .bento-card .smart-note-prio-normal {
+            color: #fcd34d !important;
+        }
+        body.dark-mode .bento-card .smart-note-prio-low {
+            color: #6ee7b7 !important;
+        }
+        body.dark-mode .bento-card .smart-note-add-icon {
+            stroke: #1a1a1a !important;
+            color: #1a1a1a !important;
+        }
+        body.dark-mode .bento-card .smart-note-title-active {
+            color: #ffffff !important;
+        }
+        body.dark-mode .bento-card .smart-note-title-done {
+            color: #9ca3af !important;
+        }
+
         /* Mobile: show action buttons on touch devices */
         @media (hover: none) {
             .action-btn {
@@ -1146,7 +1199,7 @@
         }
 
         .quick-access-card {
-            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.25s ease, filter 0.25s ease;
         }
 
         .quick-access-card:hover {
@@ -1807,7 +1860,7 @@
                 </svg>
                 <span class="nav-text text-[#f4c74a] font-bold">Access & Roles</span>
             </button>
-            <button class="sidebar-nav-item" onclick="showToast('Settings panel', 'info')">
+            <button class="sidebar-nav-item" onclick="navigateTo('settings')">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -1880,8 +1933,14 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
                     </div>
-                    <input type="text" id="topSearchBar" placeholder="Search anything..."
-                        class="w-full pl-10 pr-4 py-2 text-xs sm:text-sm font-medium bg-white rounded-full border border-neutral-200/80 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#f4c74a]/40 focus:border-[#f4c74a] transition text-[#1a1a1a] placeholder-neutral-400">
+                    <input type="text" id="topSearchBar" placeholder="Search anything..." autocomplete="off"
+                        class="w-full pl-10 pr-9 py-2 text-xs sm:text-sm font-medium bg-white rounded-full border border-neutral-200/80 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#f4c74a]/40 focus:border-[#f4c74a] transition text-[#1a1a1a] placeholder-neutral-400">
+                    <button type="button" id="topSearchClearBtn" onclick="clearTopSearch()" title="Clear search"
+                        class="hidden absolute inset-y-0 right-2.5 my-auto w-6 h-6 rounded-full flex items-center justify-center text-neutral-400 hover:text-[#1a1a1a] hover:bg-neutral-100 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
                 </div>
             </div>
 
@@ -1891,7 +1950,7 @@
                     <span id="live-clock" class="text-xs font-bold text-[#1a1a1a] tabular-nums tracking-tight">--:-- --</span>
                     <span id="live-date" class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">---</span>
                 </div>
-                <button class="w-9 h-9 rounded-full bg-white border border-neutral-200/80 shadow-xs flex items-center justify-center text-neutral-500 hover:text-[#1a1a1a] hover:bg-neutral-50 transition" title="Settings">
+                <button onclick="navigateTo('settings')" class="w-9 h-9 rounded-full bg-white border border-neutral-200/80 shadow-xs flex items-center justify-center text-neutral-500 hover:text-[#1a1a1a] hover:bg-neutral-50 transition" title="Settings">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -1933,13 +1992,12 @@
                         <h1 id="greeting-text" class="text-3xl font-light text-[#1a1a1a] tracking-tight mb-1">
                             Good Afternoon, <span class="font-extrabold text-[#1a1a1a]">Manager</span>
                         </h1>
-                        <p class="text-xs sm:text-sm text-neutral-500 font-medium">Here's what's happening with your business today.</p>
 
                         <!-- Status Indicators matching mockup -->
                         <div class="flex flex-wrap items-center gap-3 sm:gap-4 mt-3">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">TASKS</span>
-                                <div class="rounded-full bg-[#1a1a1a] text-white px-2.5 py-0.5 text-[10px] font-bold" id="tasks-percentage">0%</div>
+                            <div class="flex items-center gap-1.5 cursor-pointer" onclick="navigateTo('smartNotes')" title="Open Smart Notes">
+                                <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">NOTES</span>
+                                <div class="rounded-full bg-[#1a1a1a] text-white px-2.5 py-0.5 text-[10px] font-bold" id="notes-percentage">0%</div>
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">REPORTS</span>
@@ -1979,7 +2037,7 @@
                     </div>
                 </div>
 
-                <!-- Bento Row (3 Cards Side-by-Side: Barcode Routine, Store Routine, Daily Tasks) -->
+                <!-- Bento Row (3 Cards Side-by-Side: Barcode Routine, Store Routine, Smart Notes) -->
                 <div id="dashboardGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
 
                     <!-- CARD 1: Barcode Routine -->
@@ -2032,17 +2090,23 @@
                         </div>
                     </div>
 
-                    <!-- CARD 3: Daily Tasks -->
-                    <div class="bento-card bg-[#1b1c20] rounded-[2rem] p-6 flex flex-col justify-between shadow-xl shadow-neutral-900/10 relative overflow-hidden group min-h-[300px]">
-                        <div class="flex justify-between items-center mb-4 relative z-10">
-                            <h3 class="text-lg font-extrabold text-white">Daily Tasks</h3>
+                    <!-- CARD 3: Smart Notes -->
+                    <div class="bento-card bg-[#1b1c20] rounded-[2rem] p-6 flex flex-col justify-between shadow-xl shadow-neutral-900/10 relative overflow-hidden group min-h-[300px] max-h-[360px]">
+                        <div class="flex justify-between items-center mb-3.5 relative z-10 flex-shrink-0">
+                            <button type="button" onclick="navigateTo('smartNotes')" title="Open Smart Notes"
+                                class="group/notes-hdr flex items-center gap-1.5 text-left bg-transparent border-0 p-0 cursor-pointer">
+                                <h3 class="text-lg font-extrabold text-white group-hover/notes-hdr:text-[#f4c74a] transition-colors">Smart Notes</h3>
+                                <svg class="w-4 h-4 text-neutral-500 group-hover/notes-hdr:text-[#f4c74a] group-hover/notes-hdr:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </button>
                             <div class="flex items-center gap-3">
-                                <span class="text-sm font-semibold text-neutral-300">
-                                    <span id="completed-count">0</span><span class="text-neutral-500" id="total-count">/0</span>
+                                <span class="text-sm font-semibold text-neutral-300" title="Completed / Total Notes">
+                                    <span id="notes-completed-count">0</span><span class="text-neutral-500" id="notes-total-count">/0</span>
                                 </span>
-                                <button onclick="openAddTaskModal()" id="addTaskBtn" title="Add Task"
-                                    class="w-8 h-8 rounded-full bg-[#f4c74a] text-[#1a1a1a] flex items-center justify-center font-bold text-lg hover:scale-105 transition flex-shrink-0 shadow-md">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <button type="button" onclick="navigateTo('smartNotes', '?action=new')" id="addNoteBtn" title="Add Note in Smart Notes"
+                                    class="w-8 h-8 rounded-full bg-[#f4c74a] text-[#1a1a1a] flex items-center justify-center font-bold text-lg hover:scale-105 transition flex-shrink-0 shadow-md cursor-pointer">
+                                    <svg class="smart-note-add-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                                         <line x1="12" y1="5" x2="12" y2="19"/>
                                         <line x1="5" y1="12" x2="19" y2="12"/>
                                     </svg>
@@ -2050,17 +2114,20 @@
                             </div>
                         </div>
 
-                        <!-- Tasks container: When tasks exist, renders items; when 0, renders mockup empty state -->
-                        <div class="flex flex-col gap-3 relative z-10 overflow-y-auto tasks-scroll flex-1 my-auto" id="tasks-container">
-                            <!-- Injected via renderTasks() -->
+                        <!-- Compact Smart Notes container: synced live from smartNotes.html (excludes Cash Adjustments) -->
+                        <div class="flex flex-col gap-2 relative z-10 overflow-y-auto tasks-scroll flex-1 min-h-0 pr-0.5" id="smart-notes-container">
+                            <!-- Injected via renderDashboardSmartNotes() -->
                         </div>
                     </div>
 
                 </div>
 
                 <!-- ===== QUICK ACCESS SECTION ===== -->
-                <div class="mt-8 mb-4">
-                    <h2 class="text-base font-extrabold text-[#1a1a1a] mb-3.5">Quick Access</h2>
+                <div id="quickAccessSection" class="mt-8 mb-4">
+                    <div class="flex items-center justify-between gap-3 mb-3.5">
+                        <h2 class="text-base font-extrabold text-[#1a1a1a]">Quick Access</h2>
+                        <span id="quickAccessSearchStatus" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200"></span>
+                    </div>
                     <div id="quickAccessGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3.5 sm:gap-4" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
                         <!-- Rendered by renderDashboardApps() -->
                     </div>
@@ -2448,6 +2515,35 @@
                         </div>
                     </a>
 
+                    <!-- Cash Collections Ledger — Amber / Gold -->
+                    <a href="cashCollections.html" data-app-id="cashCollections" class="tc-card tc-amber group no-underline">
+                        <button class="pin-btn" id="pin-tools-cashCollections" onclick="togglePin(event,'cashCollections')"
+                            title="Pin / Unpin">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                            </svg>
+                        </button>
+                        <div class="tc-icon tc-bg-amber" style="background:#FEF3C7;">
+                            <svg class="w-6 h-6" style="color:#D97706;" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                        </div>
+                        <div class="tc-body">
+                            <div class="tc-title" style="color:#D97706;">Cash Collections Ledger</div>
+                            <div class="tc-desc">Bifurcate cash vs bank receipts &amp; EOD audit.</div>
+                        </div>
+                        <div class="tc-arrow">
+                            <svg class="w-3.5 h-3.5" style="color:#D97706;" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                    d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </div>
+                    </a>
+
                 </div>
 
 
@@ -2648,42 +2744,6 @@
                     </button>
                 </div>
             </form>
-        </div>
-    </div>
-
-    <!-- Task Management Modal -->
-    <div id="taskModal" class="hidden fixed inset-0 flex items-end sm:items-center justify-center z-50 modal-overlay">
-        <div class="modal-content bg-white rounded-2xl shadow-2xl w-full sm:max-w-md m-4">
-            <div class="p-6">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-bold" id="modalTitle">Add New Task</h3>
-                    <button onclick="closeTaskModal()" class="text-neutral-500 hover:text-neutral-700">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
-                </div>
-
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-semibold text-neutral-700 mb-2">Task Name</label>
-                        <input type="text" id="taskName" class="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#242424]" placeholder="Enter task name">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-neutral-700 mb-2">Time</label>
-                        <input type="time" id="taskTime" class="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#242424]">
-                    </div>
-                </div>
-
-                <div class="flex gap-3 mt-6">
-                    <button onclick="closeTaskModal()" class="flex-1 py-2 px-4 rounded-lg border border-neutral-300 text-neutral-700 font-semibold hover:bg-neutral-50 transition-colors">
-                        Cancel
-                    </button>
-                    <button onclick="saveTask()" class="flex-1 py-2 px-4 rounded-lg bg-[#242424] text-white font-semibold hover:bg-neutral-800 transition-colors">
-                        Save Task
-                    </button>
-                </div>
-            </div>
         </div>
     </div>
 <!-- Session Lock Modal -->
@@ -2956,7 +3016,7 @@
             if (input.type === 'password') {
                 input.type = 'text';
                 if (icon) {
-                    icon.innerHTML = '\x3Cpath stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />\x3C/path>';
+                    icon.innerHTML = '\x3Cpath stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />\x3C/path>';
                 }
             } else {
                 input.type = 'password';
@@ -3053,7 +3113,7 @@
         const PINNED_STORAGE_KEY = 'pinned_apps_v2';
 
         // All app IDs that can be pinned/unpinned
-        const ALL_APP_IDS = ['quotation', 'global-count', 'dsrmaker', 'knockoff', 'unconfirmed', 'poMaker', 'tailoring', 'size-stocks', 'allocation', 'smartNotes', 'smartSheet'];
+        const ALL_APP_IDS = ['quotation', 'global-count', 'dsrmaker', 'knockoff', 'unconfirmed', 'poMaker', 'tailoring', 'size-stocks', 'allocation', 'smartNotes', 'smartSheet', 'cashCollections'];
 
         // SVG icon paths for each app
         const APP_ICONS = {
@@ -3067,7 +3127,8 @@
             'size-stocks': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 6h18M3 14h18M3 18h18"/>`,
             'allocation': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>`,
             'smartNotes': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>`,
-            'smartSheet': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>`
+            'smartSheet': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>`,
+            'cashCollections': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>`
         };
 
         const APP_META = {
@@ -3081,7 +3142,8 @@
             'size-stocks': { label: 'Size Stocks', desc: 'Pivot stock report by size & site.', nav: 'size-stocks', bg: 'bg-white border border-neutral-200', accentColor: '#0891B2', iconColor: 'text-[#0891B2]', iconBg: 'bg-[#CFFAFE] border border-cyan-100', descColor: 'text-neutral-400' },
             'allocation': { label: 'Allocation Report', desc: 'Sales order allocated items.', nav: 'allocation', bg: 'bg-white border border-neutral-200', accentColor: '#D97706', iconColor: 'text-[#D97706]', iconBg: 'bg-[#FEF3C7] border border-amber-100', descColor: 'text-neutral-400' },
             'smartNotes': { label: 'Smart Notes', desc: 'Categorized business notes & reminders.', nav: 'smartNotes', bg: 'bg-white border border-neutral-200', accentColor: '#4F46E5', iconColor: 'text-[#4F46E5]', iconBg: 'bg-[#EEF2FF] border border-indigo-100', descColor: 'text-neutral-400' },
-            'smartSheet': { label: 'SmartSheet', desc: 'Fabric & tailoring pairing pivot.', nav: 'smartSheet', bg: 'bg-white border border-neutral-200', accentColor: '#059669', iconColor: 'text-[#059669]', iconBg: 'bg-[#ECFDF5] border border-green-100', descColor: 'text-neutral-400' }
+            'smartSheet': { label: 'SmartSheet', desc: 'Fabric & tailoring pairing pivot.', nav: 'smartSheet', bg: 'bg-white border border-neutral-200', accentColor: '#059669', iconColor: 'text-[#059669]', iconBg: 'bg-[#ECFDF5] border border-green-100', descColor: 'text-neutral-400' },
+            'cashCollections': { label: 'Cash Collections Ledger', desc: 'Bifurcate cash vs bank receipts.', nav: 'cashCollections', bg: 'bg-white border border-neutral-200', accentColor: '#D97706', iconColor: 'text-[#D97706]', iconBg: 'bg-[#FEF3C7] border border-amber-100', descColor: 'text-neutral-400' }
         };
 
         // ---- Storage helpers ----
@@ -3190,6 +3252,119 @@
                     }
                 });
             }
+
+            if (window.AppSettings && typeof window.AppSettings.applyToDOM === 'function') {
+                window.AppSettings.applyToDOM();
+            }
+            applyTopSearchFilter(undefined, false);
+        }
+
+        /** Highlight matching cards and dim non-matching ones; returns visible match count. */
+        function applyCardSearchHighlight(cards, query, getCardText) {
+            const q = String(query || '').toLowerCase().trim();
+            let matches = 0;
+            cards.forEach(card => {
+                if (card.getAttribute('data-app-disabled') === 'true') {
+                    card.classList.remove('tool-dimmed', 'tool-highlight');
+                    return;
+                }
+                if (!q) {
+                    card.classList.remove('tool-dimmed', 'tool-highlight');
+                    return;
+                }
+                const text = String(getCardText(card) || '').toLowerCase();
+                if (text.includes(q)) {
+                    card.classList.remove('tool-dimmed');
+                    card.classList.add('tool-highlight');
+                    matches++;
+                } else {
+                    card.classList.remove('tool-highlight');
+                    card.classList.add('tool-dimmed');
+                }
+            });
+            return matches;
+        }
+
+        function getQuickAccessCardSearchText(card) {
+            const titleEl = card.querySelector('h3');
+            const descEl = card.querySelector('p');
+            const appId = card.dataset ? (card.dataset.appId || '') : '';
+            const meta = APP_META[appId] || {};
+            return [
+                titleEl ? titleEl.textContent : '',
+                descEl ? descEl.textContent : '',
+                appId,
+                meta.label || '',
+                meta.desc || '',
+                meta.nav || ''
+            ].join(' ');
+        }
+
+        function getToolCardSearchText(tool) {
+            const titleEl = tool.querySelector('.tc-title');
+            const descEl = tool.querySelector('.tc-desc');
+            const appId = tool.dataset ? (tool.dataset.appId || '') : '';
+            return [
+                titleEl ? titleEl.textContent : '',
+                descEl ? descEl.textContent : '',
+                appId
+            ].join(' ');
+        }
+
+        function applyTopSearchFilter(rawQuery, shouldScroll = false) {
+            const topInput = document.getElementById('topSearchBar');
+            const query = rawQuery !== undefined ? String(rawQuery) : (topInput ? topInput.value : '');
+            const trimmed = query.trim();
+
+            const clearBtn = document.getElementById('topSearchClearBtn');
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', trimmed.length === 0);
+            }
+
+            const quickCards = document.querySelectorAll('#quickAccessGrid .quick-access-card');
+            const matchCount = applyCardSearchHighlight(quickCards, trimmed, getQuickAccessCardSearchText);
+
+            const statusBadge = document.getElementById('quickAccessSearchStatus');
+            if (statusBadge) {
+                if (!trimmed) {
+                    statusBadge.classList.add('hidden');
+                    statusBadge.textContent = '';
+                } else if (matchCount === 0) {
+                    statusBadge.classList.remove('hidden', 'bg-amber-100', 'text-amber-800', 'border-amber-200');
+                    statusBadge.classList.add('bg-neutral-100', 'text-neutral-500', 'border-neutral-200');
+                    statusBadge.textContent = `No tools match "${trimmed}"`;
+                } else {
+                    statusBadge.classList.remove('hidden', 'bg-neutral-100', 'text-neutral-500', 'border-neutral-200');
+                    statusBadge.classList.add('bg-amber-100', 'text-amber-800', 'border-amber-200');
+                    statusBadge.textContent = `${matchCount} tool${matchCount === 1 ? '' : 's'} highlighted`;
+                }
+            }
+
+            // Sync Tools grid highlight so topSearchBar works across both Dashboard and Tools views
+            const toolCards = document.querySelectorAll('#tools-grid .tc-card');
+            applyCardSearchHighlight(toolCards, trimmed, getToolCardSearchText);
+
+            if (shouldScroll && trimmed && matchCount > 0) {
+                const dashPanel = document.getElementById('dashboardPanel');
+                const quickSec = document.getElementById('quickAccessSection');
+                if (dashPanel && dashPanel.classList.contains('active') && quickSec) {
+                    const rect = quickSec.getBoundingClientRect();
+                    if (rect.top > window.innerHeight - 140 || rect.bottom < 0) {
+                        quickSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }
+            }
+
+            return matchCount;
+        }
+
+        function clearTopSearch() {
+            const topInput = document.getElementById('topSearchBar');
+            if (topInput) {
+                topInput.value = '';
+                topInput.focus();
+            }
+            applyTopSearchFilter('', false);
         }
 
         // ---- Tools panel pin state visual sync ----
@@ -3240,9 +3415,10 @@
         // --- 0. Utility Functions ---
 
         function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
             const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
+            div.textContent = String(str);
+            return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         function debounce(fn, delay) {
@@ -3630,7 +3806,7 @@
         }
 
 
-        function navigateTo(pageId) {
+        function navigateTo(pageId, queryStr = '') {
             const routes = {
                 'quotation': 'quotationMaker.html',
                 'global-count': 'gcMaker.html',
@@ -3647,184 +3823,234 @@
                 'Pending_PO': 'Pending_PO.html',
                 'target': 'target.html',
                 'notifications': 'notifications.html',
-                'smartSheet': 'SmartSheet.html'
+                'smartSheet': 'SmartSheet.html',
+                'cashCollections': 'cashCollections.html',
+                'settings': 'settings.html'
             };
+
+            if (window.AppSettings && typeof window.AppSettings.isAppEnabled === 'function' && !window.AppSettings.isAppEnabled(pageId)) {
+                showToast('This app is disabled in Settings.', 'warning');
+                return;
+            }
 
             if (routes[pageId]) {
                 document.body.classList.add('page-exit');
                 setTimeout(() => {
-                    window.location.href = routes[pageId];
+                    window.location.href = routes[pageId] + (queryStr || '');
                 }, 250);
             } else {
                 showToast(`${pageId.charAt(0).toUpperCase() + pageId.slice(1).replace(/-/g, ' ')} — coming soon`, 'info');
             }
         }
 
-        // --- 3. Task Management ---
-        let tasks = [];
-        let editingTaskIndex = -1;
+        // --- 3. Smart Notes Sync Widget (replaces traditional Daily Tasks; excludes Cash Adjustments) ---
+        const SMART_NOTES_STORAGE_KEY = 'smart_notes_data';
+        const SMART_NOTES_CLEANED_FLAG = 'smart_notes_cleaned_dummy_v2';
+        const SMART_NOTE_CATEGORY_LABELS = {
+            readymade: 'Readymade Follow-ups',
+            tailoring: 'Tailoring Notes',
+            store: 'Store Requirements',
+            dopo: 'DO or PO Followup Notes',
+            mail: 'Mail Followups Notes'
+        };
+        const SMART_NOTE_PRIORITY_STYLES = {
+            High: { label: 'High', badgeClass: 'smart-note-prio-high', barClass: 'bg-rose-500' },
+            Medium: { label: 'Medium', badgeClass: 'smart-note-prio-medium', barClass: 'bg-blue-500' },
+            Normal: { label: 'Normal', badgeClass: 'smart-note-prio-normal', barClass: 'bg-amber-400' },
+            Low: { label: 'Low', badgeClass: 'smart-note-prio-low', barClass: 'bg-emerald-500' }
+        };
+        const LEGACY_DUMMY_NOTE_PREFIXES = ['note-t-', 'note-c-', 'note-s-', 'note-d-', 'note-m-'];
 
-        // Load tasks from localStorage
-        function loadTasks() {
-            const saved = safeGetItem('dailyTasks');
-            if (saved) {
-                tasks = JSON.parse(saved);
-            } else {
-                // Initialize with default tasks
-                const isMonday = new Date().getDay() === 1;
-                tasks = [
-                    { name: 'Daily Briefing', time: '09:00', completed: false, icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' }
-                ];
-                if (isMonday) {
-                    tasks.push({ name: 'Global Stock-Sync', time: '10:30', completed: false, icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' });
-                    tasks.push({ name: 'Barcode Scanning', time: '16:30', completed: false, icon: 'M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1z' });
-                }
-                saveTasks();
+        let dashboardSmartNotes = [];
+        let smartNotesChannel = null;
+        let smartNotesSyncBound = false;
+
+        function isDummyLegacyNote(note) {
+            if (!note || !note.id) return false;
+            const idStr = String(note.id);
+            return LEGACY_DUMMY_NOTE_PREFIXES.some(prefix => idStr.startsWith(prefix));
+        }
+
+        function isCashAdjustmentNote(note) {
+            if (!note) return true;
+            return String(note.category || '').trim().toLowerCase() === 'cash';
+        }
+
+        function readStoredSmartNotesRaw() {
+            const raw = safeGetItem(SMART_NOTES_STORAGE_KEY);
+            if (!raw) return [];
+            try {
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                return parsed.filter(n => n && typeof n === 'object' && !isDummyLegacyNote(n));
+            } catch (e) {
+                console.warn('Failed to parse smart_notes_data', e);
+                return [];
             }
-            renderTasks();
         }
 
-        function saveTasks() {
-            safeSetItem('dailyTasks', JSON.stringify(tasks));
-            renderTasks();
+        function getVisibleSmartNotes() {
+            // Strictly exclude protected Cash Adjustments notes from dashboard views & counts
+            return readStoredSmartNotesRaw().filter(n => !isCashAdjustmentNote(n));
         }
 
-        function renderTasks() {
-            const container = document.getElementById('tasks-container');
+        function getSmartNotePriorityMeta(priority) {
+            const normalized = String(priority || 'Normal').trim().toLowerCase();
+            if (normalized === 'high') return SMART_NOTE_PRIORITY_STYLES.High;
+            if (normalized === 'medium') return SMART_NOTE_PRIORITY_STYLES.Medium;
+            if (normalized === 'low') return SMART_NOTE_PRIORITY_STYLES.Low;
+            return SMART_NOTE_PRIORITY_STYLES.Normal;
+        }
+
+        function loadDashboardSmartNotes() {
+            dashboardSmartNotes = getVisibleSmartNotes();
+            renderDashboardSmartNotes();
+        }
+
+        function renderDashboardSmartNotes() {
+            const container = document.getElementById('smart-notes-container');
             if (!container) return;
-            container.innerHTML = '';
 
-            const completed = tasks.filter(t => t.completed).length;
-            const total = tasks.length;
+            const notes = Array.isArray(dashboardSmartNotes) ? dashboardSmartNotes : [];
+            const completed = notes.filter(n => n.status === 'Completed').length;
+            const total = notes.length;
             const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
 
-            const completedEl = document.getElementById('completed-count');
-            const totalEl = document.getElementById('total-count');
-            const tasksPercentageEl = document.getElementById('tasks-percentage');
+            const completedEl = document.getElementById('notes-completed-count');
+            const totalEl = document.getElementById('notes-total-count');
+            const notesPercentageEl = document.getElementById('notes-percentage');
 
             if (completedEl) completedEl.textContent = completed;
             if (totalEl) totalEl.textContent = `/${total}`;
-            if (tasksPercentageEl) tasksPercentageEl.textContent = `${percentage}%`;
+            if (notesPercentageEl) notesPercentageEl.textContent = `${percentage}%`;
 
-            if (tasks.length === 0) {
+            if (notes.length === 0) {
                 container.innerHTML = `
                     <div class="flex flex-col items-center justify-center text-center py-6 my-auto">
                         <div class="relative mb-3">
-                            <svg class="w-16 h-16 text-neutral-600/80" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                            <svg class="w-14 h-14 text-neutral-600/80" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                             </svg>
                             <div class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#f4c74a] text-[#1a1a1a] flex items-center justify-center shadow-md">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                <svg class="smart-note-add-icon w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
                                 </svg>
                             </div>
                         </div>
-                        <h4 class="text-sm font-bold text-white mb-1">No tasks for today!</h4>
-                        <p class="text-xs text-neutral-400">Add a task to get started.</p>
+                        <h4 class="text-sm font-bold text-white mb-1">No smart notes yet!</h4>
+                        <p class="text-xs text-neutral-400">Add a note in Smart Notes to sync here.</p>
                     </div>
                 `;
                 return;
             }
 
-            tasks.forEach((task, index) => {
-                const isCompleted = task.completed;
-                const taskHTML = `
-                        <div class="task-item flex items-center gap-4 group/item ${isCompleted ? '' : 'bg-white/5 p-2 -ml-2 rounded-xl'} transition-colors task-item-hover">
-                        <div class="w-8 h-8 rounded-full ${isCompleted ? 'bg-white/10' : 'bg-white'} flex items-center justify-center flex-shrink-0 ${isCompleted ? 'text-white' : 'text-[#242424]'}">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${task.icon}"></path></svg>
+            // Show active (non-completed) notes first, then completed notes, keeping original recency order
+            const orderedNotes = [
+                ...notes.filter(n => n.status !== 'Completed'),
+                ...notes.filter(n => n.status === 'Completed')
+            ];
+
+            container.innerHTML = orderedNotes.map(note => {
+                const isCompleted = note.status === 'Completed';
+                const prioMeta = getSmartNotePriorityMeta(note.priority);
+                const barClass = isCompleted ? 'bg-emerald-500' : prioMeta.barClass;
+                const catLabel = SMART_NOTE_CATEGORY_LABELS[note.category] || (note.category || 'Note');
+                const noteIdAttr = escapeHtml(String(note.id || ''));
+                const titleClass = isCompleted
+                    ? 'smart-note-title-done text-neutral-400 line-through decoration-neutral-500'
+                    : 'smart-note-title-active text-white group-hover/note:text-[#f4c74a]';
+                const statusBadge = note.status && note.status !== 'Pending'
+                    ? `<span class="text-neutral-600">•</span><span class="truncate ${isCompleted ? 'text-emerald-400' : 'text-neutral-400'}">${escapeHtml(note.status)}</span>`
+                    : '';
+
+                return `
+                    <div onclick="openSmartNote(this.dataset.noteId)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSmartNote(this.dataset.noteId);}" data-note-id="${noteIdAttr}" role="button" tabindex="0"
+                        class="group/note flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border transition-all cursor-pointer ${isCompleted ? 'bg-white/[0.03] border-white/5 opacity-70' : 'bg-white/[0.07] hover:bg-white/[0.12] border-white/10 hover:border-[#f4c74a]/40'}"
+                        title="${escapeHtml(note.title || '')}">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <span class="w-1 h-6 rounded-full flex-shrink-0 ${barClass}"></span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold truncate transition-colors ${titleClass}">
+                                    ${escapeHtml(note.title || 'Untitled Note')}
+                                </div>
+                                <div class="flex items-center gap-1.5 mt-0.5 text-[10px] text-neutral-400 truncate">
+                                    <span class="truncate">${escapeHtml(catLabel)}</span>
+                                    ${statusBadge}
+                                </div>
+                            </div>
                         </div>
-                        <div class="flex-grow">
-                            <h4 class="text-xs font-bold ${isCompleted ? 'text-neutral-400 line-through decoration-neutral-500' : 'text-white'}">${escapeHtml(task.name)}</h4>
-                            <p class="text-[9px] ${isCompleted ? 'text-neutral-500' : 'text-[#f4c74a] font-bold'} mt-0.5">${task.time}</p>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <span class="${prioMeta.badgeClass} px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap">
+                                ${escapeHtml(prioMeta.label)}
+                            </span>
+                            <button type="button" onclick="toggleDashboardSmartNoteStatus(this.dataset.noteId, event)" data-note-id="${noteIdAttr}"
+                                title="${isCompleted ? 'Mark as Pending' : 'Mark as Completed'}"
+                                class="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer ${isCompleted ? 'bg-emerald-500/90 text-[#111827]' : 'border border-neutral-500 hover:border-[#f4c74a]'}">
+                                ${isCompleted ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+                            </button>
                         </div>
-                        <button onclick="toggleTask(${index})" class="w-5 h-5 rounded-full ${isCompleted ? 'bg-[#f4c74a] text-[#242424]' : 'border-2 border-neutral-500 group-hover:border-[#f4c74a]'} flex items-center justify-center transition-colors flex-shrink-0">
-                            ${isCompleted ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
-                        </button>
-                        <button onclick="editTask(${index})" class="action-btn w-5 h-5 flex items-center justify-center text-white hover:text-[#f4c74a] transition-colors flex-shrink-0" title="Edit">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                        </button>
-                        <button onclick="deleteTask(${index})" class="action-btn w-5 h-5 flex items-center justify-center text-white hover:text-red-400 transition-colors flex-shrink-0" title="Delete">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                        </button>
                     </div>
-                        `;
-                container.insertAdjacentHTML('beforeend', taskHTML);
-            });
+                `;
+            }).join('');
         }
 
-        function toggleTask(index) {
-            tasks[index].completed = !tasks[index].completed;
-            saveTasks();
-        }
-
-        function editTask(index) {
-            editingTaskIndex = index;
-            document.getElementById('modalTitle').textContent = 'Edit Task';
-            document.getElementById('taskName').value = tasks[index].name;
-            document.getElementById('taskTime').value = tasks[index].time;
-            document.getElementById('taskModal').classList.remove('hidden');
-        }
-
-        function deleteTask(index) {
-            const taskName = tasks[index] ? tasks[index].name : 'Task';
-            if (confirm('Delete this task?')) {
-                tasks.splice(index, 1);
-                saveTasks();
-                showToast(`"${taskName}" removed`, 'info', 2000);
-            }
-        }
-
-        function openAddTaskModal() {
-            editingTaskIndex = -1;
-            document.getElementById('modalTitle').textContent = 'Add New Task';
-            document.getElementById('taskName').value = '';
-            document.getElementById('taskTime').value = '';
-            document.getElementById('taskModal').classList.remove('hidden');
-        }
-
-        function closeTaskModal() {
-            document.getElementById('taskModal').classList.add('hidden');
-        }
-
-        function saveTask() {
-            const name = document.getElementById('taskName').value.trim();
-            const time = document.getElementById('taskTime').value;
-
-            if (!name) {
-                showToast('Please enter a task name', 'warning');
-                return;
-            }
-
-            if (!time) {
-                showToast('Please select a time', 'warning');
-                return;
-            }
-
-            const isEditing = editingTaskIndex >= 0;
-            if (isEditing) {
-                tasks[editingTaskIndex].name = name;
-                tasks[editingTaskIndex].time = time;
+        function openSmartNote(noteId) {
+            if (noteId) {
+                navigateTo('smartNotes', '?note=' + encodeURIComponent(noteId));
             } else {
-                tasks.push({
-                    name: name,
-                    time: time,
-                    completed: false,
-                    icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
-                });
+                navigateTo('smartNotes');
             }
-
-            saveTasks();
-            closeTaskModal();
-            showToast(isEditing ? 'Task updated' : 'Task added', 'success', 2000);
         }
 
-        // Close modal when clicking outside
-        document.addEventListener('click', function (event) {
-            const modal = document.getElementById('taskModal');
-            if (event.target === modal) {
-                closeTaskModal();
-            }
-        });
+        function broadcastSmartNotesSync() {
+            try {
+                if (smartNotesChannel) {
+                    smartNotesChannel.postMessage({ type: 'smart_notes_updated', at: Date.now() });
+                }
+            } catch (e) { /* Ignore cross-context broadcast errors */ }
+        }
+
+        function toggleDashboardSmartNoteStatus(noteId, event) {
+            if (event && event.stopPropagation) event.stopPropagation();
+            if (!noteId) return;
+
+            const allNotes = readStoredSmartNotesRaw();
+            const target = allNotes.find(n => String(n.id) === String(noteId));
+            if (!target || isCashAdjustmentNote(target)) return;
+
+            target.status = target.status === 'Completed' ? 'Pending' : 'Completed';
+            safeSetItem(SMART_NOTES_STORAGE_KEY, JSON.stringify(allNotes));
+            broadcastSmartNotesSync();
+            loadDashboardSmartNotes();
+        }
+
+        function initSmartNotesSyncListeners() {
+            if (smartNotesSyncBound) return;
+            smartNotesSyncBound = true;
+
+            window.addEventListener('storage', (e) => {
+                if (!e || e.key === null || e.key === SMART_NOTES_STORAGE_KEY || e.key === SMART_NOTES_CLEANED_FLAG) {
+                    loadDashboardSmartNotes();
+                }
+            });
+
+            window.addEventListener('focus', loadDashboardSmartNotes);
+            window.addEventListener('pageshow', loadDashboardSmartNotes);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) loadDashboardSmartNotes();
+            });
+
+            try {
+                if (typeof BroadcastChannel !== 'undefined') {
+                    smartNotesChannel = new BroadcastChannel('smart_notes_sync');
+                    smartNotesChannel.addEventListener('message', (e) => {
+                        if (e && e.data && e.data.type === 'smart_notes_updated') {
+                            loadDashboardSmartNotes();
+                        }
+                    });
+                }
+            } catch (e) { /* BroadcastChannel unsupported in this context */ }
+        }
 
 
 
@@ -3845,23 +4071,6 @@
                 e.preventDefault();
                 showToast('Page refresh is disabled to protect your data', 'warning');
                 return false;
-            }
-            // Escape closes modals
-            if (e.key === 'Escape') {
-                const modal = document.getElementById('taskModal');
-                if (modal && !modal.classList.contains('hidden')) {
-                    closeTaskModal();
-                }
-            }
-            // Enter submits task form when focused
-            if (e.key === 'Enter' && document.activeElement) {
-                const modal = document.getElementById('taskModal');
-                if (modal && !modal.classList.contains('hidden')) {
-                    if (document.activeElement.id === 'taskName' || document.activeElement.id === 'taskTime') {
-                        e.preventDefault();
-                        saveTask();
-                    }
-                }
             }
         });
 
@@ -3925,7 +4134,8 @@
                 'raw_csv_knockoffMaker',
                 'raw_csv_sizeStocks',
                 'raw_csv_allocation',
-                'raw_csv_smartSheet'
+                'raw_csv_smartSheet',
+                'raw_csv_cashCollections'
             ];
 
             let uploadedCount = 0;
@@ -3954,7 +4164,7 @@
             try { updateClock(); setInterval(updateClock, 60000); } catch (e) { console.warn(e); }
             try { renderStoreRoutine(); } catch (e) { console.warn(e); }
             try { renderBarcodeRoutine(); } catch (e) { console.warn(e); }
-            try { loadTasks(); } catch (e) { console.warn(e); }
+            try { loadDashboardSmartNotes(); initSmartNotesSyncListeners(); } catch (e) { console.warn(e); }
             try { updateReportsProgress(); } catch (e) { console.warn(e); }
             try { resetInactivityTimer(); } catch (e) { console.warn(e); }
             try { applyPinState(); } catch (e) { console.warn(e); }
@@ -3974,7 +4184,8 @@
                         'raw_csv_knockoffMaker',
                         'raw_csv_sizeStocks',
                         'raw_csv_allocation',
-                        'raw_csv_smartSheet'
+                        'raw_csv_smartSheet',
+                        'raw_csv_cashCollections'
                     ];
                     let completed = 0;
                     reportKeys.forEach(key => {
@@ -3999,33 +4210,37 @@
                 }
             } catch (e) { console.warn(e); }
 
+            // Top Search Bar ("Search anything...") -> highlight Quick Access & Tools cards
+            try {
+                const topSearch = document.getElementById('topSearchBar');
+                if (topSearch) {
+                    topSearch.addEventListener('input', (e) => {
+                        applyTopSearchFilter(e.target.value, true);
+                    });
+                    topSearch.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape') {
+                            e.preventDefault();
+                            clearTopSearch();
+                        } else if (e.key === 'Enter') {
+                            const matches = applyTopSearchFilter(topSearch.value, true);
+                            if (matches > 0) {
+                                const firstMatch = document.querySelector('#quickAccessGrid .quick-access-card.tool-highlight');
+                                if (firstMatch && typeof firstMatch.scrollIntoView === 'function') {
+                                    firstMatch.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (e) { console.warn(e); }
+
             // Tools Panel Search Logic
             try {
                 const searchInput = document.getElementById('toolSearchInput');
                 if (searchInput) {
                     searchInput.addEventListener('input', (e) => {
-                        const query = e.target.value.toLowerCase().trim();
                         const tools = document.querySelectorAll('#tools-grid .tc-card');
-
-                        tools.forEach(tool => {
-                            const titleEl = tool.querySelector('.tc-title');
-                            const descEl = tool.querySelector('.tc-desc');
-                            const title = titleEl ? titleEl.textContent.toLowerCase() : '';
-                            const desc = descEl ? descEl.textContent.toLowerCase() : '';
-
-                            if (query === '') {
-                                // Reset state
-                                tool.classList.remove('tool-dimmed', 'tool-highlight');
-                            } else if (title.includes(query) || desc.includes(query)) {
-                                // Highlight match
-                                tool.classList.remove('tool-dimmed');
-                                tool.classList.add('tool-highlight');
-                            } else {
-                                // Dim non-match
-                                tool.classList.remove('tool-highlight');
-                                tool.classList.add('tool-dimmed');
-                            }
-                        });
+                        applyCardSearchHighlight(tools, e.target.value, getToolCardSearchText);
                     });
                 }
             } catch (e) { console.warn(e); }

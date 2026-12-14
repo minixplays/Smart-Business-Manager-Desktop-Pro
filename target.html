@@ -15,6 +15,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="assets/theme.js"></script>
     <script src="assets/iam.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="assets/excelUpload.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
@@ -885,7 +887,7 @@
                     </div>
                     <div class="upload-zone rounded-2xl p-8 text-center cursor-pointer flex flex-col justify-center items-center gap-3"
                         id="dz-target" onclick="document.getElementById('fi-target').click()">
-                        <input type="file" id="fi-target" accept=".csv" class="hidden">
+                        <input type="file" id="fi-target" accept=".csv,.xlsx,.xls" class="hidden">
                         <div
                             class="w-12 h-12 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -905,9 +907,10 @@
 
                 <!-- Left Column: View Tabs & Cards -->
                 <div class="flex flex-col gap-4 w-full lg:w-auto flex-grow">
-                    <!-- View Tabs -->
-                    <div id="view-tabs-container"
-                        class="flex items-center gap-2 bg-white/60 backdrop-blur-md p-1 rounded-full border border-white shadow-sm w-fit">
+                    <!-- View Tabs & Qty Scale -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div id="view-tabs-container"
+                            class="flex items-center gap-2 bg-white/60 backdrop-blur-md p-1 rounded-full border border-white shadow-sm w-fit">
                         <button class="view-tab active-both" onclick="setView('both')" id="tab-both">Both</button>
                         <button class="view-tab" onclick="setView('store')" id="tab-store">
                             <span class="flex items-center gap-1">
@@ -929,6 +932,17 @@
                                 Staff
                             </span>
                         </button>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white/70 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white shadow-sm w-fit">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">Qty Scale:</span>
+                            <select id="qtyScaleSelect" onchange="window._tgt && window._tgt.reapplyQtyScale()" class="bg-transparent text-xs font-bold text-[#242424] focus:outline-none cursor-pointer">
+                                <option value="auto" selected>Auto</option>
+                                <option value="1">1x (Raw)</option>
+                                <option value="100">100x</option>
+                                <option value="1000">1000x</option>
+                            </select>
+                            <span id="qtyScaleActiveBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold whitespace-nowrap">Auto x100</span>
+                        </div>
                     </div>
 
                     <!-- Achievement Cards -->
@@ -946,8 +960,8 @@
                         <!-- Right Action Icons & Profile -->
                         <div class="flex items-center gap-2">
                             <!-- Settings -->
-                            <button
-                                class="w-10 h-10 rounded-full bg-white border border-neutral-100 flex items-center justify-center text-neutral-500 hover:text-[#242424] hover:bg-neutral-50 transition shadow-sm">
+                            <button onclick="window.location.href='settings.html'"
+                                class="w-10 h-10 rounded-full bg-white border border-neutral-100 flex items-center justify-center text-neutral-500 hover:text-[#242424] hover:bg-neutral-50 transition shadow-sm" title="Settings">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
@@ -1098,7 +1112,7 @@
                                 Export
                             </button>
                         </div>
-                        <input type="file" id="fi-update" accept=".csv" class="hidden"
+                        <input type="file" id="fi-update" accept=".csv,.xlsx,.xls" class="hidden"
                             onchange="window.saveTargets(); if(this.files[0]) processFile(this.files[0]); this.value='';" />
                         <button onclick="document.getElementById('fi-update').click()"
                             class="w-full flex items-center justify-center gap-2 bg-[#e0e7ff] text-[#4f46e5] px-4 py-3.5 rounded-[1.25rem] font-bold text-xs hover:bg-[#c7d2fe] transition-all">
@@ -1199,24 +1213,24 @@
 
                 dz.addEventListener('drop', e => {
                     const f = e.dataTransfer.files[0];
-                    if (f && f.name.endsWith('.csv')) processFile(f);
-                    else toast('error', 'Invalid File', 'Please upload a .csv file');
+                    if (f && window.ExcelUploadHelper.isTabularFile(f)) processFile(f);
+                    else toast('error', 'Invalid File', 'Please upload a .csv or .xlsx file');
                 });
                 fi.addEventListener('change', e => { if (e.target.files[0]) processFile(e.target.files[0]); });
             }
 
             function processFile(file) {
-                const r = new FileReader();
-                r.onload = function (e) {
-                    const rows = parseCSV(e.target.result);
+                window.ExcelUploadHelper.readFileAsCSV(file, function (csvText) {
+                    const rows = parseCSV(csvText);
                     if (validateData(rows)) {
                         rawData = rows;
                         saveRawToStorage();
                         buildStructure();
                         toast('success', 'Data Loaded', rawData.length + ' records parsed');
                     }
-                };
-                r.readAsText(file);
+                }, function (err) {
+                    toast('error', 'Read Failed', err && err.message ? err.message : 'Unable to parse file');
+                });
             }
 
             /* ── CSV Parser ────────────────────────────────────────── */
@@ -1279,6 +1293,20 @@
                 structure['Tailoring'] = new Set(['Tailoring coat', 'Tailoring Trousers', 'Tailoring Shirts', 'Tailoring w/coat', 'EMBROIDERY']);
                 structure['FABRIC'] = new Set(['SUITINGS', 'SHIRTINGS', 'SUITLENGTHS', 'COATLENGTHS']);
 
+                const scalePref = document.getElementById('qtyScaleSelect')?.value || 'auto';
+                const qtyCols = ['order_quantity', 'qty', 'quantity'];
+                const qtyColKey = rawData.length ? qtyCols.find(k => rawData[0][k] !== undefined) : null;
+                let qtyScaleFactor = 1;
+                if (qtyColKey && window.QtyScaleHelper) {
+                    const samples = rawData.map(r => window.QtyScaleHelper.parseQtyNumber(r[qtyColKey]));
+                    qtyScaleFactor = window.QtyScaleHelper.detectScaleFactor(samples, scalePref);
+                } else if (scalePref !== 'auto') {
+                    qtyScaleFactor = Number(scalePref) || 1;
+                }
+                if (window.QtyScaleHelper) {
+                    window.QtyScaleHelper.updateBadge(document.getElementById('qtyScaleActiveBadge'), qtyScaleFactor, scalePref, !!qtyColKey && rawData.length > 0);
+                }
+
                 rawData.forEach(r => {
                     let cat = (r['itemser_description'] || r['product category'] || 'Unknown').trim();
                     let type = (r['item_type'] || r['product type'] || '').trim();
@@ -1309,17 +1337,25 @@
                         type = ''; // Group all accessories as a single count
                     }
 
+                    let rowQty = 1;
+                    if (qtyColKey && window.QtyScaleHelper) {
+                        const pq = window.QtyScaleHelper.parseQtyNumber(r[qtyColKey]);
+                        rowQty = pq.hasExplicitQty ? window.QtyScaleHelper.applyScale(pq.rawQty, qtyScaleFactor) : 1;
+                    } else if (scalePref !== 'auto') {
+                        rowQty = qtyScaleFactor;
+                    }
+
                     if (!structure[cat]) structure[cat] = new Set();
                     if (type) structure[cat].add(type);
                     if (site) {
                         sSet.add(site);
                         const k = site + '||' + cat + '||' + type;
-                        actualStore[k] = (actualStore[k] || 0) + 1;
+                        actualStore[k] = Number(((actualStore[k] || 0) + rowQty).toFixed(2));
                     }
                     if (sp) {
                         stSet.add(sp);
                         const k = sp + '||' + cat + '||' + type;
-                        actualStaff[k] = (actualStaff[k] || 0) + 1;
+                        actualStaff[k] = Number(((actualStaff[k] || 0) + rowQty).toFixed(2));
                     }
                 });
 
@@ -1701,6 +1737,9 @@
 
             /* ── Input Handler ───────────────────────────────────── */
             window._tgt = {
+                reapplyQtyScale: function () {
+                    if (rawData && rawData.length) buildStructure();
+                },
                 onInput: function (el) {
                     const key = el.getAttribute('data-key');
                     const val = el.value;

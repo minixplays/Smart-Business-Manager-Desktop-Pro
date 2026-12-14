@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cash Collections Ledger – PNR Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="assets/normalize.css">
+    <link rel="stylesheet" href="assets/theme.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/theme.js"></script>
+    <script src="assets/iam.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="assets/excelUpload.js"></script>
+    <script src="assets/notifications.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #fdfbf7;
+            color: #242424;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body.dark-mode {
+            background: #0f1117;
+            color: #e4e4e7;
+        }
+
+        .glass-shell {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 30px 70px -20px rgba(36, 36, 36, 0.08);
+        }
+
+        body.dark-mode .glass-shell {
+            background: rgba(24, 27, 36, 0.85);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .bento-card {
+            background: #ffffff;
+            border: 1px solid rgba(229, 229, 229, 0.85);
+            box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.04);
+        }
+
+        body.dark-mode .bento-card {
+            background: #181b24;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .tab-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-btn.active {
+            background: #242424;
+            color: #f4c74a;
+            box-shadow: 0 6px 16px -4px rgba(36, 36, 36, 0.35);
+        }
+
+        body.dark-mode .tab-btn.active {
+            background: #f4c74a;
+            color: #181b24;
+        }
+
+        .filter-pill {
+            transition: all 0.18s ease;
+        }
+
+        .filter-pill.active {
+            background: #242424;
+            color: #f4c74a;
+            border-color: #242424;
+        }
+
+        body.dark-mode .filter-pill.active {
+            background: #f4c74a;
+            color: #181b24;
+            border-color: #f4c74a;
+        }
+
+        .ledger-table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .ledger-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 15;
+            background: #242424;
+            color: #ffffff;
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .ledger-table tbody td {
+            border-right: 1px solid #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        body.dark-mode .ledger-table tbody td {
+            border-color: rgba(255, 255, 255, 0.08);
+            color: #e4e4e7;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #242424;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            transform: translateY(16px);
+            opacity: 0;
+            transition: all 0.25s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <!-- Full-page Drag & Drop Overlay -->
+    <div id="dropOverlay" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm items-center justify-center p-6">
+        <div class="bg-white dark:bg-[#181b24] rounded-3xl p-10 max-w-md w-full text-center border-2 border-dashed border-[#f4c74a] shadow-2xl">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#242424] dark:text-white">Drop Cash Collections File</h3>
+            <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 mt-1.5">Supports .csv, .xlsx, and .xls receipts ledger exports</p>
+        </div>
+    </div>
+
+    <!-- Main Top Header -->
+    <header class="flex items-center justify-between px-4 sm:px-6 py-4 sticky top-0 z-30 backdrop-blur-md">
+        <div class="flex items-center gap-3">
+            <a href="index.html"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-[#181b24] border border-neutral-200/80 dark:border-neutral-700/60 shadow-xs text-xs font-extrabold text-[#242424] dark:text-neutral-200 hover:bg-neutral-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
+                </svg>
+                Dashboard
+            </a>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <div class="hidden sm:flex flex-col text-right">
+                <span id="live-clock" class="text-xs font-extrabold text-neutral-800 dark:text-white tracking-tight leading-none"></span>
+                <span id="live-date" class="text-[10px] font-bold text-neutral-400 tracking-wider mt-0.5"></span>
+            </div>
+            <button onclick="toggleTheme()"
+                class="theme-toggle w-9 h-9 rounded-xl bg-white dark:bg-[#181b24] border border-neutral-200/80 dark:border-neutral-700/60 shadow-xs flex items-center justify-center text-neutral-600 hover:text-black transition"
+                title="Toggle theme">
+                <svg class="sun-icon w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <svg class="moon-icon w-4 h-4 text-indigo-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="px-2 sm:px-4 pb-8 flex-1 w-full">
+        <div class="glass-shell rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-5">
+
+            <!-- Title & Upload Controls -->
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-5 border-b border-neutral-200/70 dark:border-neutral-700/60">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-[#242424] text-[#f4c74a] flex items-center justify-center shrink-0 shadow-lg shadow-black/15">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"
+                                d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-[#242424] dark:text-white">
+                                Cash Collections Ledger
+                            </h1>
+                            <span id="datasetSourceBadge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200"></span>
+                        </div>
+                        <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 mt-0.5">
+                            Bifurcate ERP receipts across Cash in Hand, Bank Accounts, Dates, Salespersons &amp; Customers
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <input type="file" id="collectionsFileInput" accept=".csv,.txt,.xlsx,.xls" class="hidden">
+                    <button onclick="document.getElementById('collectionsFileInput').click()"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#242424] hover:bg-black text-white text-xs font-extrabold shadow-md transition active:scale-95">
+                        <svg class="w-4 h-4 text-[#f4c74a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        Upload CSV / Excel
+                    </button>
+
+                    <button onclick="copyWhatsAppEODReport()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold shadow-xs transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        Copy EOD Report
+                    </button>
+
+                    <button onclick="exportCollectionsExcel()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Export Excel (.xlsx)
+                    </button>
+
+                    <button onclick="clearCollectionsData()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold shadow-xs transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        Clear Data
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <!-- Total Collected -->
+                <div class="bento-card rounded-2xl p-4 bg-[#242424] text-white border-none relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-[#f4c74a]/15 blur-xl"></div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-neutral-400">Total Collected (Amount)</p>
+                    <h2 id="kpiTotalCollected" class="text-2xl sm:text-3xl font-extrabold text-[#f4c74a] mt-1 tabular-nums">₹0.00</h2>
+                    <p id="kpiTotalReceipts" class="text-[11px] font-bold text-neutral-300 mt-2">0 receipts · 0 customers</p>
+                </div>
+
+                <!-- Cash in Hand -->
+                <div class="bento-card rounded-2xl p-4 border-l-4 border-l-amber-500">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[10px] font-extrabold uppercase tracking-widest text-amber-700">Cash in Hand</p>
+                        <span id="kpiCashPct" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">0.0%</span>
+                    </div>
+                    <h2 id="kpiCashTotal" class="text-2xl font-extrabold text-[#242424] dark:text-white mt-1 tabular-nums">₹0.00</h2>
+                    <p id="kpiCashMeta" class="text-[11px] font-semibold text-neutral-500 mt-2">0 cash receipts</p>
+                </div>
+
+                <!-- Bank / Digital Collections -->
+                <div class="bento-card rounded-2xl p-4 border-l-4 border-l-emerald-500">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-700">Bank / Electronic</p>
+                        <span id="kpiBankPct" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">0.0%</span>
+                    </div>
+                    <h2 id="kpiBankTotal" class="text-2xl font-extrabold text-[#242424] dark:text-white mt-1 tabular-nums">₹0.00</h2>
+                    <p id="kpiBankMeta" class="text-[11px] font-semibold text-neutral-500 mt-2">0 bank receipts</p>
+                </div>
+
+                <!-- Order Amount & Variance -->
+                <div class="bento-card rounded-2xl p-4 border-l-4 border-l-indigo-500">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-700">Order Total &amp; Diff</p>
+                        <span id="kpiVarianceBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">Diff: ₹0.00</span>
+                    </div>
+                    <h2 id="kpiOrderTotal" class="text-2xl font-extrabold text-[#242424] dark:text-white mt-1 tabular-nums">₹0.00</h2>
+                    <p id="kpiVarianceMeta" class="text-[11px] font-semibold text-neutral-500 mt-2">0 receipts with rounding diff</p>
+                </div>
+            </div>
+
+            <!-- Global Filter Bar -->
+            <div class="bento-card rounded-2xl p-3.5 space-y-3">
+                <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
+                    <div class="relative flex-1 min-w-[220px]">
+                        <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="text" id="searchInput" oninput="applyFilters()"
+                            placeholder="Search Customer, Sale Order, Tran Id, Bank, Salesperson, Instrument No..."
+                            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-700 text-xs font-semibold text-[#242424] dark:text-white placeholder-neutral-400 focus:outline-none focus:border-[#f4c74a]">
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="filterSite" onchange="applyFilters()" class="bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-xs font-bold text-[#242424] dark:text-neutral-200 focus:outline-none focus:border-[#f4c74a]">
+                            <option value="ALL">All Sites</option>
+                        </select>
+                        <select id="filterBankCode" onchange="applyFilters()" class="bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-xs font-bold text-[#242424] dark:text-neutral-200 focus:outline-none focus:border-[#f4c74a]">
+                            <option value="ALL">All Bank / Cash Accounts</option>
+                        </select>
+                        <select id="filterSalesPers" onchange="applyFilters()" class="bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-xs font-bold text-[#242424] dark:text-neutral-200 focus:outline-none focus:border-[#f4c74a]">
+                            <option value="ALL">All Salespersons</option>
+                        </select>
+                        <select id="filterDate" onchange="applyFilters()" class="bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-xs font-bold text-[#242424] dark:text-neutral-200 focus:outline-none focus:border-[#f4c74a]">
+                            <option value="ALL">All Dates</option>
+                        </select>
+                        <select id="sortOrder" onchange="applyFilters()" class="bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-xs font-bold text-[#242424] dark:text-neutral-200 focus:outline-none focus:border-[#f4c74a]">
+                            <option value="date_desc">Sort: Latest Date ↓</option>
+                            <option value="date_asc">Sort: Oldest Date ↑</option>
+                            <option value="amt_desc">Sort: Highest Amount</option>
+                            <option value="cust_asc">Sort: Customer A-Z</option>
+                        </select>
+                        <button onclick="resetFilters()" class="px-3 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs font-bold text-neutral-600 dark:text-neutral-300 transition">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Bifurcation Filter Pills + Navigation Tabs -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1 border-t border-neutral-100 dark:border-neutral-800">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button id="pill-ALL" onclick="setBucketFilter('ALL')" class="filter-pill active px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-neutral-200 bg-white text-neutral-700">All Receipts</button>
+                        <button id="pill-CASH" onclick="setBucketFilter('CASH')" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-amber-200 bg-amber-50/70 text-amber-900">Cash in Hand</button>
+                        <button id="pill-BANK" onclick="setBucketFilter('BANK')" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-emerald-200 bg-emerald-50/70 text-emerald-900">Bank / Electronic</button>
+                        <button id="pill-DIFF" onclick="setBucketFilter('DIFF')" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-indigo-200 bg-indigo-50/70 text-indigo-900">Amount Diff ≠ 0</button>
+                        <button id="pill-INSTRUMENT" onclick="setBucketFilter('INSTRUMENT')" class="filter-pill px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-cyan-200 bg-cyan-50/70 text-cyan-900">With Instrument No</button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 bg-neutral-100/80 dark:bg-neutral-900/70 p-1 rounded-xl">
+                        <button id="tabBtn-bifurcation" onclick="switchTab('bifurcation')" class="tab-btn active px-3.5 py-1.5 rounded-lg text-xs font-extrabold">Bifurcation Summary</button>
+                        <button id="tabBtn-ledger" onclick="switchTab('ledger')" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-neutral-600 dark:text-neutral-400">Collections Ledger</button>
+                        <button id="tabBtn-customers" onclick="switchTab('customers')" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-neutral-600 dark:text-neutral-400">Customer Groups</button>
+                        <button id="tabBtn-variance" onclick="switchTab('variance')" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-neutral-600 dark:text-neutral-400">Variance Audit</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State (Shown when no data loaded) -->
+            <div id="emptyState" class="bento-card rounded-3xl py-16 px-6 text-center space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-200/60">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-extrabold text-[#242424] dark:text-white">Upload Cash Collections CSV or Excel</h3>
+                    <p class="text-xs font-medium text-neutral-500 max-w-md mx-auto mt-1">
+                        Drop your receipt ledger export (with Series, Site Code, Cust Name, Sale Order, Order Amout, Tran Id, Tran Date, Amount, Bank Code, Bank Name, Rcp Mode) to automatically bifurcate Cash vs Bank, Dates, and Salespersons.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                    <button onclick="document.getElementById('collectionsFileInput').click()"
+                        class="px-5 py-2.5 rounded-xl bg-[#242424] text-[#f4c74a] text-xs font-extrabold hover:bg-black transition shadow-sm">
+                        Browse CSV / .xlsx File
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= TAB 1: BIFURCATION SUMMARY ================= -->
+            <section id="view-bifurcation" class="hidden space-y-5">
+                <!-- Cash vs Bank Account Split -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bento-card rounded-3xl p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-[#242424] dark:text-white">Cash in Hand Accounts</h3>
+                                <p class="text-[11px] font-semibold text-neutral-500">Click an account to inspect its receipts in Ledger</p>
+                            </div>
+                            <span id="cashAccountGroupTotal" class="text-sm font-extrabold text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">₹0.00</span>
+                        </div>
+                        <div id="cashAccountsList" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="bento-card rounded-3xl p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-[#242424] dark:text-white">Bank / Electronic Accounts</h3>
+                                <p class="text-[11px] font-semibold text-neutral-500">Grouped by Bank Code &amp; Account Name</p>
+                            </div>
+                            <span id="bankAccountGroupTotal" class="text-sm font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">₹0.00</span>
+                        </div>
+                        <div id="bankAccountsList" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- Date-wise Bifurcation Table -->
+                <div class="bento-card rounded-3xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-[#242424] dark:text-white">Date-Wise Cash vs Bank Bifurcation</h3>
+                            <p class="text-[11px] font-semibold text-neutral-500">Click any date row to drill down into that day's receipts</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-neutral-200 dark:border-neutral-700 text-[10px] font-extrabold uppercase tracking-wider text-neutral-500">
+                                    <th class="py-2.5 px-3">Tran Date</th>
+                                    <th class="py-2.5 px-3 text-right">Receipts</th>
+                                    <th class="py-2.5 px-3 text-right">Customers</th>
+                                    <th class="py-2.5 px-3 text-right text-amber-700">Cash Collected</th>
+                                    <th class="py-2.5 px-3 text-right text-emerald-700">Bank Collected</th>
+                                    <th class="py-2.5 px-3 text-right">Total Collected</th>
+                                    <th class="py-2.5 px-3 text-right">Order Amount</th>
+                                    <th class="py-2.5 px-3 text-right">Variance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dateBifurcationBody" class="divide-y divide-neutral-100 dark:divide-neutral-800 font-semibold"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Salesperson & Site Bifurcation -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bento-card rounded-3xl p-5">
+                        <h3 class="text-sm font-extrabold text-[#242424] dark:text-white mb-1">Salesperson (`Sales Pers`) Bifurcation</h3>
+                        <p class="text-[11px] font-semibold text-neutral-500 mb-4">Cash vs Bank collections handled per staff code</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-neutral-200 dark:border-neutral-700 text-[10px] font-extrabold uppercase tracking-wider text-neutral-500">
+                                        <th class="py-2 px-2.5">Sales Pers</th>
+                                        <th class="py-2 px-2.5 text-right">Rcpts</th>
+                                        <th class="py-2 px-2.5 text-right text-amber-700">Cash</th>
+                                        <th class="py-2 px-2.5 text-right text-emerald-700">Bank</th>
+                                        <th class="py-2 px-2.5 text-right">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="salesPersBifurcationBody" class="divide-y divide-neutral-100 dark:divide-neutral-800 font-semibold"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bento-card rounded-3xl p-5">
+                        <h3 class="text-sm font-extrabold text-[#242424] dark:text-white mb-1">Site &amp; Mode (`Site Code` · `Rcp Mode`)</h3>
+                        <p class="text-[11px] font-semibold text-neutral-500 mb-4">Collection summary by store location and receipt mode</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-neutral-200 dark:border-neutral-700 text-[10px] font-extrabold uppercase tracking-wider text-neutral-500">
+                                        <th class="py-2 px-2.5">Site / Store</th>
+                                        <th class="py-2 px-2.5">Rcp Mode</th>
+                                        <th class="py-2 px-2.5 text-right">Rcpts</th>
+                                        <th class="py-2 px-2.5 text-right text-amber-700">Cash</th>
+                                        <th class="py-2 px-2.5 text-right text-emerald-700">Bank</th>
+                                        <th class="py-2 px-2.5 text-right">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="siteModeBifurcationBody" class="divide-y divide-neutral-100 dark:divide-neutral-800 font-semibold"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 2: FULL COLLECTIONS LEDGER ================= -->
+            <section id="view-ledger" class="hidden space-y-3">
+                <div class="bento-card rounded-2xl sm:rounded-3xl overflow-hidden">
+                    <div class="overflow-x-auto max-h-[68vh]">
+                        <table class="ledger-table w-full text-left text-[11px] min-w-[1400px]">
+                            <thead>
+                                <tr class="text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap">
+                                    <th class="py-2.5 px-2.5">#</th>
+                                    <th class="py-2.5 px-2.5">Series</th>
+                                    <th class="py-2.5 px-2.5">Site Code</th>
+                                    <th class="py-2.5 px-2.5">Descr</th>
+                                    <th class="py-2.5 px-3">Cust Name</th>
+                                    <th class="py-2.5 px-2.5">Sale Order</th>
+                                    <th class="py-2.5 px-2.5 text-right">Order Amount</th>
+                                    <th class="py-2.5 px-2.5">Tran Id</th>
+                                    <th class="py-2.5 px-2.5">Tran Date</th>
+                                    <th class="py-2.5 px-2.5">Instrument No</th>
+                                    <th class="py-2.5 px-2.5">Instrument Date</th>
+                                    <th class="py-2.5 px-2.5 text-right">Amount</th>
+                                    <th class="py-2.5 px-2.5 text-right">Diff</th>
+                                    <th class="py-2.5 px-2.5">Channel</th>
+                                    <th class="py-2.5 px-2.5">Bank Code</th>
+                                    <th class="py-2.5 px-2.5">Sales Pers</th>
+                                    <th class="py-2.5 px-3">Bank Name</th>
+                                    <th class="py-2.5 px-2.5">Rcp Mode</th>
+                                    <th class="py-2.5 px-2.5">Confirmation Date</th>
+                                    <th class="py-2.5 px-2.5">Confirmation Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ledgerTableBody" class="bg-white dark:bg-[#181b24] font-semibold text-[#1f2937]"></tbody>
+                        </table>
+                    </div>
+                    <div class="bg-[#242424] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-4 text-xs">
+                        <span id="ledgerFooterCount" class="font-bold text-neutral-300">Showing 0 receipts</span>
+                        <div class="flex flex-wrap items-center gap-4 sm:gap-6 font-bold">
+                            <span class="text-amber-300">Cash: <strong id="ledgerFooterCash" class="text-white">₹0.00</strong></span>
+                            <span class="text-emerald-300">Bank: <strong id="ledgerFooterBank" class="text-white">₹0.00</strong></span>
+                            <span class="text-neutral-300">Order Total: <strong id="ledgerFooterOrderAmt" class="text-white">₹0.00</strong></span>
+                            <span class="text-[#f4c74a]">Total Collected: <strong id="ledgerFooterCollected" class="text-[#f4c74a]">₹0.00</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 3: CUSTOMER GROUPS ================= -->
+            <section id="view-customers" class="hidden space-y-4">
+                <div id="customerGroupsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- ================= TAB 4: VARIANCE & ROUNDING AUDIT ================= -->
+            <section id="view-variance" class="hidden space-y-4">
+                <div class="bento-card rounded-3xl p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-[#242424] dark:text-white">Order Amount vs Collected Amount Audit</h3>
+                            <p class="text-[11px] font-semibold text-neutral-500">Receipts where Collected Amount differs from ERP Order Amount</p>
+                        </div>
+                        <span id="varianceNetTotal" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-extrabold">Net Diff: ₹0.00</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-neutral-200 dark:border-neutral-700 text-[10px] font-extrabold uppercase tracking-wider text-neutral-500">
+                                    <th class="py-2.5 px-3">Tran Date</th>
+                                    <th class="py-2.5 px-3">Tran Id</th>
+                                    <th class="py-2.5 px-3">Sale Order</th>
+                                    <th class="py-2.5 px-3">Cust Name</th>
+                                    <th class="py-2.5 px-3">Bank Code</th>
+                                    <th class="py-2.5 px-3 text-right">Order Amount</th>
+                                    <th class="py-2.5 px-3 text-right">Collected Amount</th>
+                                    <th class="py-2.5 px-3 text-right">Variance (Collected - Order)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="varianceAuditBody" class="divide-y divide-neutral-100 dark:divide-neutral-800 font-semibold"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        const STORAGE_KEY = 'raw_csv_cashCollections';
+        const STORAGE_TS_KEY = 'raw_csv_cashCollections_timestamp';
+        const STORAGE_NAME_KEY = 'raw_csv_cashCollections_filename';
+
+        let rawCollections = [];
+        let filteredCollections = [];
+        let activeBucket = 'ALL';
+        let currentTab = 'bifurcation';
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatINR(num) {
+            const val = Number(num) || 0;
+            return '₹' + val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatSignedINR(num) {
+            const val = Number(num) || 0;
+            if (Math.abs(val) < 0.0005) return '₹0.00';
+            const sign = val > 0 ? '+' : '-';
+            return sign + '₹' + Math.abs(val).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.add('show'));
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function parseCSVText(text) {
+            const cleanText = String(text || '').replace(/^\uFEFF/, '');
+            const rows = [];
+            let row = [];
+            let val = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < cleanText.length; i++) {
+                const ch = cleanText[i];
+                const next = cleanText[i + 1];
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') { val += '"'; i++; }
+                    else if (ch === '"') inQuotes = false;
+                    else val += ch;
+                } else {
+                    if (ch === '"') inQuotes = true;
+                    else if (ch === ',') { row.push(val.trim()); val = ''; }
+                    else if (ch === '\r' && next === '\n') {
+                        row.push(val.trim());
+                        if (row.some(c => c !== '')) rows.push(row);
+                        row = []; val = ''; i++;
+                    } else if (ch === '\n' || ch === '\r') {
+                        row.push(val.trim());
+                        if (row.some(c => c !== '')) rows.push(row);
+                        row = []; val = '';
+                    } else {
+                        val += ch;
+                    }
+                }
+            }
+            if (val.length > 0 || row.length > 0) {
+                row.push(val.trim());
+                if (row.some(c => c !== '')) rows.push(row);
+            }
+            if (rows.length < 2) return { headers: [], data: [] };
+            const headers = rows[0].map((h, i) => h || `Column_${i + 1}`);
+            const data = [];
+            for (let r = 1; r < rows.length; r++) {
+                const obj = {};
+                headers.forEach((h, cIdx) => {
+                    obj[h] = rows[r][cIdx] !== undefined ? rows[r][cIdx] : '';
+                });
+                data.push(obj);
+            }
+            return { headers, data };
+        }
+
+        function parseDateDMY(str) {
+            if (!str) return null;
+            const s = String(str).trim().split(' ')[0];
+            const parts = s.split(/[-/]/);
+            if (parts.length === 3) {
+                const months = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+                if (isNaN(parts[1])) {
+                    const m = months[parts[1].slice(0, 3).toLowerCase()];
+                    let y = parseInt(parts[2], 10);
+                    if (y < 100) y += 2000;
+                    if (m !== undefined) return new Date(y, m, parseInt(parts[0], 10));
+                }
+                if (parts[0].length === 4) {
+                    return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                }
+                let y = parseInt(parts[2], 10);
+                if (y < 100) y += 2000;
+                return new Date(y, parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+            }
+            const d = new Date(s);
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        function classifyCollectionBucket(bankCode, bankName, rcpMode) {
+            const pool = `${bankCode} ${bankName} ${rcpMode}`.toUpperCase();
+            if (pool.includes('CASH')) return 'CASH';
+            return 'BANK';
+        }
+
+        function parseCollectionsCSV(csvText) {
+            const { headers, data } = parseCSVText(csvText);
+            if (!headers.length || !data.length) return [];
+
+            const findCol = (aliases) => {
+                const normAliases = aliases.map(a => a.toLowerCase().replace(/[^a-z0-9]/g, ''));
+                for (const a of normAliases) {
+                    const exact = headers.find(h => h.toLowerCase().replace(/[^a-z0-9]/g, '') === a);
+                    if (exact) return exact;
+                }
+                for (const a of normAliases) {
+                    const part = headers.find(h => h.toLowerCase().replace(/[^a-z0-9]/g, '').includes(a));
+                    if (part) return part;
+                }
+                return null;
+            };
+
+            const cols = {
+                series: findCol(['series']),
+                siteCode: findCol(['site code', 'site_code', 'site']),
+                descr: findCol(['descr', 'description', 'store name', 'branch', 'location']),
+                custName: findCol(['cust name', 'customer name', 'customer', 'party name']),
+                saleOrder: findCol(['sale order', 'sales order', 'order no', 'so no']),
+                orderAmount: findCol(['order amout', 'order amount', 'order_amount', 'ord amt']),
+                tranId: findCol(['tran id', 'tran_id', 'transaction id', 'receipt no', 'rcp no']),
+                tranDate: findCol(['tran date', 'tran_date', 'receipt date', 'date']),
+                instrumentNo: findCol(['instrument no', 'instrument_no', 'cheque no', 'ref no']),
+                instrumentDate: findCol(['instrument date', 'instrument_date']),
+                amount: findCol(['amount', 'collected amount', 'rcp amount', 'receipt amount']),
+                bankCode: findCol(['bank code', 'bank_code']),
+                salesPers: findCol(['sales pers', 'salesperson', 'sales_pers', 'staff']),
+                bankName: findCol(['bank name', 'bank_name', 'account name']),
+                rcpMode: findCol(['rcp mode', 'rcp_mode', 'mode', 'payment mode']),
+                confDate: findCol(['confirmation date', 'conf date']),
+                confTime: findCol(['confirmation time', 'conf time'])
+            };
+
+            const parseNum = (v) => {
+                const s = String(v ?? '').replace(/[₹$,\s]/g, '').trim();
+                const n = parseFloat(s);
+                return isNaN(n) ? 0 : n;
+            };
+
+            return data.map((row, idx) => {
+                const bankCode = cols.bankCode ? String(row[cols.bankCode] || '').trim() : '';
+                const bankName = cols.bankName ? String(row[cols.bankName] || '').trim() : '';
+                const rcpMode = cols.rcpMode ? String(row[cols.rcpMode] || '').trim() : '';
+                const tranDate = cols.tranDate ? String(row[cols.tranDate] || '').trim() : '';
+                const orderAmount = cols.orderAmount ? parseNum(row[cols.orderAmount]) : 0;
+                const amount = cols.amount ? parseNum(row[cols.amount]) : 0;
+                const variance = Number((amount - orderAmount).toFixed(4));
+                const bucket = classifyCollectionBucket(bankCode, bankName, rcpMode);
+
+                return {
+                    id: idx + 1,
+                    series: cols.series ? String(row[cols.series] || '').trim() : '',
+                    siteCode: cols.siteCode ? String(row[cols.siteCode] || '').trim() : '',
+                    descr: cols.descr ? String(row[cols.descr] || '').trim() : '',
+                    custName: (cols.custName ? String(row[cols.custName] || '').trim() : '') || 'WALK-IN CUSTOMER',
+                    saleOrder: cols.saleOrder ? String(row[cols.saleOrder] || '').trim() : '',
+                    orderAmount,
+                    tranId: cols.tranId ? String(row[cols.tranId] || '').trim() : '',
+                    tranDate,
+                    tranDateObj: parseDateDMY(tranDate),
+                    instrumentNo: cols.instrumentNo ? String(row[cols.instrumentNo] || '').trim() : '',
+                    instrumentDate: cols.instrumentDate ? String(row[cols.instrumentDate] || '').trim() : '',
+                    amount,
+                    variance,
+                    bankCode: bankCode || (bucket === 'CASH' ? 'CASH' : 'BANK'),
+                    salesPers: cols.salesPers ? String(row[cols.salesPers] || '').trim() : '',
+                    bankName: bankName || bankCode || 'Unspecified Account',
+                    rcpMode: rcpMode || '-',
+                    confDate: cols.confDate ? String(row[cols.confDate] || '').trim() : '',
+                    confTime: cols.confTime ? String(row[cols.confTime] || '').trim() : '',
+                    bucket
+                };
+            });
+        }
+
+        function loadCSVDataset(csvText, fileName, persist = true) {
+            const records = parseCollectionsCSV(csvText);
+            if (!records.length) {
+                showToast('No valid collection rows found in file.');
+                return;
+            }
+            rawCollections = records;
+
+            if (persist) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, csvText);
+                    localStorage.setItem(STORAGE_TS_KEY, new Date().toISOString());
+                    localStorage.setItem(STORAGE_NAME_KEY, fileName);
+                } catch (err) {
+                    console.warn('Could not cache Cash Collections CSV:', err);
+                }
+            }
+
+            const badge = document.getElementById('datasetSourceBadge');
+            if (badge) {
+                badge.textContent = fileName;
+                badge.classList.remove('hidden');
+            }
+
+            populateFilterDropdowns();
+            applyFilters();
+            document.getElementById('emptyState').classList.add('hidden');
+            switchTab(currentTab);
+            showToast(`Loaded ${records.length} receipt records from ${fileName}`);
+        }
+
+        function populateFilterDropdowns() {
+            const setOpts = (id, allLabel, values) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const current = el.value;
+                el.innerHTML = `\x3Coption value="ALL">${escapeHTML(allLabel)}\x3C/option>` +
+                    values.map(v => `\x3Coption value="${escapeHTML(v)}">${escapeHTML(v)}\x3C/option>`).join('');
+                if (values.includes(current)) el.value = current;
+            };
+
+            const sites = [...new Set(rawCollections.map(r => r.siteCode ? (r.descr ? `${r.siteCode} · ${r.descr}` : r.siteCode) : r.descr).filter(Boolean))].sort();
+            const banks = [...new Set(rawCollections.map(r => r.bankCode).filter(Boolean))].sort();
+            const staff = [...new Set(rawCollections.map(r => r.salesPers).filter(Boolean))].sort();
+            const dates = [...new Set(rawCollections.map(r => r.tranDate).filter(Boolean))].sort((a, b) => {
+                const da = parseDateDMY(a), db = parseDateDMY(b);
+                return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+            });
+
+            setOpts('filterSite', 'All Sites', sites);
+            setOpts('filterBankCode', 'All Bank / Cash Accounts', banks);
+            setOpts('filterSalesPers', 'All Salespersons', staff);
+            setOpts('filterDate', 'All Dates', dates);
+        }
+
+        function setBucketFilter(bucket) {
+            activeBucket = bucket;
+            document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+            const activeEl = document.getElementById(`pill-${bucket}`);
+            if (activeEl) activeEl.classList.add('active');
+            applyFilters();
+        }
+
+        function filterByAccount(bankCode) {
+            const el = document.getElementById('filterBankCode');
+            if (el) el.value = bankCode;
+            switchTab('ledger');
+            applyFilters();
+        }
+
+        function filterByDate(dateStr) {
+            const el = document.getElementById('filterDate');
+            if (el) el.value = dateStr;
+            switchTab('ledger');
+            applyFilters();
+        }
+
+        function filterBySalesPers(sp) {
+            const el = document.getElementById('filterSalesPers');
+            if (el) el.value = sp;
+            switchTab('ledger');
+            applyFilters();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterSite').value = 'ALL';
+            document.getElementById('filterBankCode').value = 'ALL';
+            document.getElementById('filterSalesPers').value = 'ALL';
+            document.getElementById('filterDate').value = 'ALL';
+            document.getElementById('sortOrder').value = 'date_desc';
+            setBucketFilter('ALL');
+        }
+
+        function applyFilters() {
+            const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            const siteFilter = document.getElementById('filterSite')?.value || 'ALL';
+            const bankFilter = document.getElementById('filterBankCode')?.value || 'ALL';
+            const spFilter = document.getElementById('filterSalesPers')?.value || 'ALL';
+            const dateFilter = document.getElementById('filterDate')?.value || 'ALL';
+            const sortOrder = document.getElementById('sortOrder')?.value || 'date_desc';
+
+            filteredCollections = rawCollections.filter(r => {
+                if (activeBucket === 'CASH' && r.bucket !== 'CASH') return false;
+                if (activeBucket === 'BANK' && r.bucket !== 'BANK') return false;
+                if (activeBucket === 'DIFF' && Math.abs(r.variance) < 0.0005) return false;
+                if (activeBucket === 'INSTRUMENT' && !r.instrumentNo) return false;
+
+                const siteLabel = r.siteCode ? (r.descr ? `${r.siteCode} · ${r.descr}` : r.siteCode) : r.descr;
+                if (siteFilter !== 'ALL' && siteLabel !== siteFilter) return false;
+                if (bankFilter !== 'ALL' && r.bankCode !== bankFilter) return false;
+                if (spFilter !== 'ALL' && r.salesPers !== spFilter) return false;
+                if (dateFilter !== 'ALL' && r.tranDate !== dateFilter) return false;
+
+                if (q) {
+                    const haystack = [
+                        r.series, r.siteCode, r.descr, r.custName, r.saleOrder,
+                        r.tranId, r.tranDate, r.instrumentNo, r.bankCode,
+                        r.salesPers, r.bankName, r.rcpMode
+                    ].join(' ').toLowerCase();
+                    if (!haystack.includes(q)) return false;
+                }
+                return true;
+            });
+
+            filteredCollections.sort((a, b) => {
+                if (sortOrder === 'date_desc') {
+                    return ((b.tranDateObj ? b.tranDateObj.getTime() : 0) - (a.tranDateObj ? a.tranDateObj.getTime() : 0)) || (a.id - b.id);
+                }
+                if (sortOrder === 'date_asc') {
+                    return ((a.tranDateObj ? a.tranDateObj.getTime() : 0) - (b.tranDateObj ? b.tranDateObj.getTime() : 0)) || (a.id - b.id);
+                }
+                if (sortOrder === 'amt_desc') {
+                    return b.amount - a.amount;
+                }
+                if (sortOrder === 'cust_asc') {
+                    return a.custName.localeCompare(b.custName);
+                }
+                return 0;
+            });
+
+            renderAllViews();
+        }
+
+        function switchTab(tabKey) {
+            currentTab = tabKey;
+            ['bifurcation', 'ledger', 'customers', 'variance'].forEach(k => {
+                const view = document.getElementById(`view-${k}`);
+                const btn = document.getElementById(`tabBtn-${k}`);
+                if (!view || !btn) return;
+                if (rawCollections.length === 0) {
+                    view.classList.add('hidden');
+                } else if (k === tabKey) {
+                    view.classList.remove('hidden');
+                } else {
+                    view.classList.add('hidden');
+                }
+                btn.classList.toggle('active', k === tabKey);
+                if (k !== tabKey) {
+                    btn.classList.add('text-neutral-600', 'dark:text-neutral-400');
+                } else {
+                    btn.classList.remove('text-neutral-600', 'dark:text-neutral-400');
+                }
+            });
+        }
+
+        function renderAllViews() {
+            updateKPIs();
+            renderBifurcationView();
+            renderLedgerTable();
+            renderCustomerGroups();
+            renderVarianceAudit();
+        }
+
+        function updateKPIs() {
+            const totalCollected = filteredCollections.reduce((s, r) => s + r.amount, 0);
+            const totalOrderAmt = filteredCollections.reduce((s, r) => s + r.orderAmount, 0);
+            const cashRows = filteredCollections.filter(r => r.bucket === 'CASH');
+            const bankRows = filteredCollections.filter(r => r.bucket === 'BANK');
+            const cashTotal = cashRows.reduce((s, r) => s + r.amount, 0);
+            const bankTotal = bankRows.reduce((s, r) => s + r.amount, 0);
+            const varianceRows = filteredCollections.filter(r => Math.abs(r.variance) >= 0.0005);
+            const netVariance = totalCollected - totalOrderAmt;
+            const uniqueCusts = new Set(filteredCollections.map(r => r.custName.toUpperCase())).size;
+
+            const cashPct = totalCollected > 0 ? ((cashTotal / totalCollected) * 100).toFixed(1) : '0.0';
+            const bankPct = totalCollected > 0 ? ((bankTotal / totalCollected) * 100).toFixed(1) : '0.0';
+
+            document.getElementById('kpiTotalCollected').textContent = formatINR(totalCollected);
+            document.getElementById('kpiTotalReceipts').textContent = `${filteredCollections.length} receipt(s) · ${uniqueCusts} customer(s)`;
+            document.getElementById('kpiCashTotal').textContent = formatINR(cashTotal);
+            document.getElementById('kpiCashPct').textContent = `${cashPct}%`;
+            document.getElementById('kpiCashMeta').textContent = `${cashRows.length} cash receipt(s)`;
+            document.getElementById('kpiBankTotal').textContent = formatINR(bankTotal);
+            document.getElementById('kpiBankPct').textContent = `${bankPct}%`;
+            document.getElementById('kpiBankMeta').textContent = `${bankRows.length} bank receipt(s)`;
+            document.getElementById('kpiOrderTotal').textContent = formatINR(totalOrderAmt);
+            document.getElementById('kpiVarianceBadge').textContent = `Diff: ${formatSignedINR(netVariance)}`;
+            document.getElementById('kpiVarianceMeta').textContent = `${varianceRows.length} receipt(s) with rounding diff`;
+        }
+
+        function renderBifurcationView() {
+            const totalCollected = filteredCollections.reduce((s, r) => s + r.amount, 0) || 1;
+
+            // Group by Bank Code / Bank Name split into Cash vs Bank
+            const buildAccountMap = (rows) => {
+                const map = new Map();
+                rows.forEach(r => {
+                    const key = `${r.bankCode}__${r.bankName}`;
+                    if (!map.has(key)) {
+                        map.set(key, { bankCode: r.bankCode, bankName: r.bankName, count: 0, amount: 0, custs: new Set() });
+                    }
+                    const g = map.get(key);
+                    g.count++;
+                    g.amount += r.amount;
+                    g.custs.add(r.custName.toUpperCase());
+                });
+                return Array.from(map.values()).sort((a, b) => b.amount - a.amount);
+            };
+
+            const cashGroups = buildAccountMap(filteredCollections.filter(r => r.bucket === 'CASH'));
+            const bankGroups = buildAccountMap(filteredCollections.filter(r => r.bucket === 'BANK'));
+
+            const renderAccountCards = (groups, barColorClass, emptyMsg) => {
+                if (!groups.length) return `\x3Cp class="text-xs text-neutral-400 font-semibold py-6 text-center">${escapeHTML(emptyMsg)}\x3C/p>`;
+                return groups.map(g => {
+                    const pct = Math.min(100, Math.round((g.amount / totalCollected) * 100));
+                    return `
+                        \x3Cdiv onclick="filterByAccount('${escapeHTML(g.bankCode).replace(/'/g, "\\'")}')"
+                            class="p-3.5 rounded-2xl bg-neutral-50 dark:bg-neutral-900/50 border border-neutral-200/70 dark:border-neutral-700/60 hover:border-[#f4c74a] cursor-pointer transition">
+                            \x3Cdiv class="flex items-start justify-between gap-2 mb-1.5">
+                                \x3Cdiv>
+                                    \x3Cspan class="inline-block px-2 py-0.5 rounded-md bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-[10px] font-extrabold text-[#242424] dark:text-white">${escapeHTML(g.bankCode)}\x3C/span>
+                                    \x3Cp class="text-xs font-bold text-neutral-600 dark:text-neutral-300 mt-1">${escapeHTML(g.bankName)}\x3C/p>
+                                \x3C/div>
+                                \x3Cdiv class="text-right">
+                                    \x3Cp class="text-sm font-extrabold text-[#242424] dark:text-white tabular-nums">${escapeHTML(formatINR(g.amount))}\x3C/p>
+                                    \x3Cp class="text-[10px] font-bold text-neutral-400">${g.count} rcpts · ${g.custs.size} cust (${pct}%)\x3C/p>
+                                \x3C/div>
+                            \x3C/div>
+                            \x3Cdiv class="w-full h-1.5 bg-neutral-200/70 dark:bg-neutral-800 rounded-full overflow-hidden">
+                                \x3Cdiv class="h-full ${barColorClass} rounded-full" style="width:${pct}%">\x3C/div>
+                            \x3C/div>
+                        \x3C/div>`;
+                }).join('');
+            };
+
+            const cashSum = cashGroups.reduce((s, g) => s + g.amount, 0);
+            const bankSum = bankGroups.reduce((s, g) => s + g.amount, 0);
+            document.getElementById('cashAccountGroupTotal').textContent = formatINR(cashSum);
+            document.getElementById('bankAccountGroupTotal').textContent = formatINR(bankSum);
+            document.getElementById('cashAccountsList').innerHTML = renderAccountCards(cashGroups, 'bg-amber-500', 'No Cash in Hand receipts in current filter.');
+            document.getElementById('bankAccountsList').innerHTML = renderAccountCards(bankGroups, 'bg-emerald-500', 'No Bank / Electronic receipts in current filter.');
+
+            // Date-wise bifurcation
+            const dateMap = new Map();
+            filteredCollections.forEach(r => {
+                const key = r.tranDate || 'Unknown Date';
+                if (!dateMap.has(key)) {
+                    dateMap.set(key, { tranDate: key, dateObj: r.tranDateObj, count: 0, custs: new Set(), cash: 0, bank: 0, total: 0, orderAmt: 0 });
+                }
+                const d = dateMap.get(key);
+                d.count++;
+                d.custs.add(r.custName.toUpperCase());
+                if (r.bucket === 'CASH') d.cash += r.amount;
+                else d.bank += r.amount;
+                d.total += r.amount;
+                d.orderAmt += r.orderAmount;
+            });
+
+            const dateRows = Array.from(dateMap.values()).sort((a, b) => (b.dateObj ? b.dateObj.getTime() : 0) - (a.dateObj ? a.dateObj.getTime() : 0));
+            const dateBody = document.getElementById('dateBifurcationBody');
+            dateBody.innerHTML = !dateRows.length
+                ? '\x3Ctr>\x3Ctd colspan="8" class="py-8 text-center text-neutral-400">No date rows matching filter.\x3C/td>\x3C/tr>'
+                : dateRows.map(d => {
+                    const diff = d.total - d.orderAmt;
+                    return `
+                        \x3Ctr onclick="filterByDate('${escapeHTML(d.tranDate).replace(/'/g, "\\'")}')" class="hover:bg-amber-50/50 dark:hover:bg-neutral-800/60 cursor-pointer transition">
+                            \x3Ctd class="py-2.5 px-3 font-extrabold text-[#242424] dark:text-white whitespace-nowrap">${escapeHTML(d.tranDate)}\x3C/td>
+                            \x3Ctd class="py-2.5 px-3 text-right">${d.count}\x3C/td>
+                            \x3Ctd class="py-2.5 px-3 text-right">${d.custs.size}\x3C/td>
+                            \x3Ctd class="py-2.5 px-3 text-right text-amber-700 dark:text-amber-400 tabular-nums">${escapeHTML(formatINR(d.cash))}\x3C/td>
+                            \x3Ctd class="py-2.5 px-3 text-right text-emerald-700 dark:text-emerald-400 tabular-nums">${escapeHTML(formatINR(d.bank))}\x3C/td>
+                            \x3Ctd class="py-2.5 px-3 text-right font-extrabold text-[#242424] dark:text-white tabular-nums">${escapeHTML(formatINR(d.total))}\x3C/td>
+                            \x3Ctd class="py-2.5 px-3 text-right text-neutral-500 tabular-nums">${escapeHTML(formatINR(d.orderAmt))}\x3C/td>
+                            \x3Ctd class="py-2.5 px-3 text-right ${Math.abs(diff) >= 0.0005 ? 'text-indigo-600 font-extrabold' : 'text-neutral-400'} tabular-nums">${escapeHTML(formatSignedINR(diff))}\x3C/td>
+                        \x3C/tr>`;
+                }).join('');
+
+            // Salesperson bifurcation
+            const spMap = new Map();
+            filteredCollections.forEach(r => {
+                const key = r.salesPers || 'Unassigned';
+                if (!spMap.has(key)) spMap.set(key, { sp: key, count: 0, cash: 0, bank: 0, total: 0 });
+                const g = spMap.get(key);
+                g.count++;
+                if (r.bucket === 'CASH') g.cash += r.amount;
+                else g.bank += r.amount;
+                g.total += r.amount;
+            });
+            const spRows = Array.from(spMap.values()).sort((a, b) => b.total - a.total);
+            document.getElementById('salesPersBifurcationBody').innerHTML = !spRows.length
+                ? '\x3Ctr>\x3Ctd colspan="5" class="py-6 text-center text-neutral-400">No salesperson records.\x3C/td>\x3C/tr>'
+                : spRows.map(s => `
+                    \x3Ctr onclick="filterBySalesPers('${escapeHTML(s.sp).replace(/'/g, "\\'")}')" class="hover:bg-neutral-50 dark:hover:bg-neutral-800/60 cursor-pointer transition">
+                        \x3Ctd class="py-2 px-2.5 font-extrabold text-[#242424] dark:text-white">${escapeHTML(s.sp)}\x3C/td>
+                        \x3Ctd class="py-2 px-2.5 text-right">${s.count}\x3C/td>
+                        \x3Ctd class="py-2 px-2.5 text-right text-amber-700 dark:text-amber-400 tabular-nums">${escapeHTML(formatINR(s.cash))}\x3C/td>
+                        \x3Ctd class="py-2 px-2.5 text-right text-emerald-700 dark:text-emerald-400 tabular-nums">${escapeHTML(formatINR(s.bank))}\x3C/td>
+                        \x3Ctd class="py-2 px-2.5 text-right font-extrabold tabular-nums">${escapeHTML(formatINR(s.total))}\x3C/td>
+                    \x3C/tr>`).join('');
+
+            // Site + Mode bifurcation
+            const smMap = new Map();
+            filteredCollections.forEach(r => {
+                const siteLabel = r.siteCode ? (r.descr ? `${r.siteCode} · ${r.descr}` : r.siteCode) : (r.descr || 'Default Site');
+                const key = `${siteLabel}__${r.rcpMode}`;
+                if (!smMap.has(key)) smMap.set(key, { siteLabel, mode: r.rcpMode, count: 0, cash: 0, bank: 0, total: 0 });
+                const g = smMap.get(key);
+                g.count++;
+                if (r.bucket === 'CASH') g.cash += r.amount;
+                else g.bank += r.amount;
+                g.total += r.amount;
+            });
+            const smRows = Array.from(smMap.values()).sort((a, b) => b.total - a.total);
+            document.getElementById('siteModeBifurcationBody').innerHTML = !smRows.length
+                ? '\x3Ctr>\x3Ctd colspan="6" class="py-6 text-center text-neutral-400">No site records.\x3C/td>\x3C/tr>'
+                : smRows.map(m => `
+                    \x3Ctr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/60 transition">
+                        \x3Ctd class="py-2 px-2.5 font-extrabold text-[#242424] dark:text-white">${escapeHTML(m.siteLabel)}\x3C/td>
+                        \x3Ctd class="py-2 px-2.5">\x3Cspan class="px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-[10px] font-bold">${escapeHTML(m.mode)}\x3C/span>\x3C/td>
+                        \x3Ctd class="py-2 px-2.5 text-right">${m.count}\x3C/td>
+                        \x3Ctd class="py-2 px-2.5 text-right text-amber-700 dark:text-amber-400 tabular-nums">${escapeHTML(formatINR(m.cash))}\x3C/td>
+                        \x3Ctd class="py-2 px-2.5 text-right text-emerald-700 dark:text-emerald-400 tabular-nums">${escapeHTML(formatINR(m.bank))}\x3C/td>
+                        \x3Ctd class="py-2 px-2.5 text-right font-extrabold tabular-nums">${escapeHTML(formatINR(m.total))}\x3C/td>
+                    \x3C/tr>`).join('');
+        }
+
+        function renderLedgerTable() {
+            const tbody = document.getElementById('ledgerTableBody');
+            if (!tbody) return;
+
+            if (!filteredCollections.length) {
+                tbody.innerHTML = '\x3Ctr>\x3Ctd colspan="20" class="py-12 text-center text-xs font-bold text-neutral-400">No collection receipts match current filters.\x3C/td>\x3C/tr>';
+            } else {
+                tbody.innerHTML = filteredCollections.map((r, idx) => {
+                    const bucketBadge = r.bucket === 'CASH'
+                        ? '\x3Cspan class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold text-[10px] whitespace-nowrap">CASH\x3C/span>'
+                        : '\x3Cspan class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px] whitespace-nowrap">BANK\x3C/span>';
+                    const diffClass = Math.abs(r.variance) >= 0.0005 ? 'text-indigo-600 font-extrabold' : 'text-neutral-400';
+
+                    return `
+                        \x3Ctr class="hover:bg-amber-50/40 dark:hover:bg-neutral-800/50 transition-colors">
+                            \x3Ctd class="py-2 px-2.5 text-neutral-400">${idx + 1}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 whitespace-nowrap">${escapeHTML(r.series || '—')}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 font-bold whitespace-nowrap">${escapeHTML(r.siteCode || '—')}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 whitespace-nowrap">${escapeHTML(r.descr || '—')}\x3C/td>
+                            \x3Ctd class="py-2 px-3 font-extrabold text-[#242424] dark:text-white whitespace-nowrap">${escapeHTML(r.custName)}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 font-bold text-rose-600 whitespace-nowrap">${escapeHTML(r.saleOrder || '—')}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 text-right tabular-nums whitespace-nowrap">${escapeHTML(formatINR(r.orderAmount))}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 font-mono font-bold text-indigo-600 whitespace-nowrap">${escapeHTML(r.tranId || '—')}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 whitespace-nowrap">${escapeHTML(r.tranDate || '—')}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 whitespace-nowrap">${escapeHTML(r.instrumentNo || '—')}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 whitespace-nowrap">${escapeHTML(r.instrumentDate || '—')}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 text-right font-extrabold text-[#242424] dark:text-white tabular-nums whitespace-nowrap">${escapeHTML(formatINR(r.amount))}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 text-right ${diffClass} tabular-nums whitespace-nowrap">${escapeHTML(formatSignedINR(r.variance))}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5">${bucketBadge}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 font-extrabold whitespace-nowrap">${escapeHTML(r.bankCode)}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 font-mono whitespace-nowrap">${escapeHTML(r.salesPers || '—')}\x3C/td>
+                            \x3Ctd class="py-2 px-3 whitespace-nowrap">${escapeHTML(r.bankName)}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 whitespace-nowrap">${escapeHTML(r.rcpMode)}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 whitespace-nowrap">${escapeHTML(r.confDate || '—')}\x3C/td>
+                            \x3Ctd class="py-2 px-2.5 font-mono whitespace-nowrap">${escapeHTML(r.confTime || '—')}\x3C/td>
+                        \x3C/tr>`;
+                }).join('');
+            }
+
+            const cashSum = filteredCollections.filter(r => r.bucket === 'CASH').reduce((s, r) => s + r.amount, 0);
+            const bankSum = filteredCollections.filter(r => r.bucket === 'BANK').reduce((s, r) => s + r.amount, 0);
+            const ordSum = filteredCollections.reduce((s, r) => s + r.orderAmount, 0);
+            const colSum = filteredCollections.reduce((s, r) => s + r.amount, 0);
+
+            document.getElementById('ledgerFooterCount').textContent = `Showing ${filteredCollections.length} of ${rawCollections.length} receipts`;
+            document.getElementById('ledgerFooterCash').textContent = formatINR(cashSum);
+            document.getElementById('ledgerFooterBank').textContent = formatINR(bankSum);
+            document.getElementById('ledgerFooterOrderAmt').textContent = formatINR(ordSum);
+            document.getElementById('ledgerFooterCollected').textContent = formatINR(colSum);
+        }
+
+        function renderCustomerGroups() {
+            const grid = document.getElementById('customerGroupsGrid');
+            if (!grid) return;
+
+            const custMap = new Map();
+            filteredCollections.forEach(r => {
+                const key = r.custName.toUpperCase();
+                if (!custMap.has(key)) {
+                    custMap.set(key, { custName: r.custName, items: [], cash: 0, bank: 0, total: 0, orderAmt: 0 });
+                }
+                const c = custMap.get(key);
+                c.items.push(r);
+                if (r.bucket === 'CASH') c.cash += r.amount;
+                else c.bank += r.amount;
+                c.total += r.amount;
+                c.orderAmt += r.orderAmount;
+            });
+
+            const groups = Array.from(custMap.values()).sort((a, b) => b.total - a.total);
+            if (!groups.length) {
+                grid.innerHTML = '\x3Cdiv class="col-span-full bento-card rounded-3xl py-12 text-center text-xs font-bold text-neutral-400">No customers match current filter.\x3C/div>';
+                return;
+            }
+
+            grid.innerHTML = groups.map(g => `
+                \x3Cdiv class="bento-card rounded-2xl p-4 space-y-3">
+                    \x3Cdiv class="flex items-start justify-between gap-2 pb-2.5 border-b border-neutral-100 dark:border-neutral-800">
+                        \x3Cdiv>
+                            \x3Ch4 class="text-sm font-extrabold text-[#242424] dark:text-white">${escapeHTML(g.custName)}\x3C/h4>
+                            \x3Cp class="text-[10px] font-bold text-neutral-400 mt-0.5">${g.items.length} receipt(s) · Order Total: ${escapeHTML(formatINR(g.orderAmt))}\x3C/p>
+                        \x3C/div>
+                        \x3Cspan class="text-sm font-extrabold text-[#242424] dark:text-[#f4c74a] tabular-nums">${escapeHTML(formatINR(g.total))}\x3C/span>
+                    \x3C/div>
+                    \x3Cdiv class="flex items-center gap-2 text-[10px] font-extrabold">
+                        ${g.cash > 0 ? `\x3Cspan class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Cash: ${escapeHTML(formatINR(g.cash))}\x3C/span>` : ''}
+                        ${g.bank > 0 ? `\x3Cspan class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Bank: ${escapeHTML(formatINR(g.bank))}\x3C/span>` : ''}
+                    \x3C/div>
+                    \x3Cdiv class="space-y-1.5">
+                        ${g.items.map(it => `
+                            \x3Cdiv class="flex items-center justify-between text-[11px] bg-neutral-50 dark:bg-neutral-900/50 rounded-xl px-2.5 py-1.5">
+                                \x3Cdiv class="truncate pr-2">
+                                    \x3Cspan class="font-bold text-rose-600">${escapeHTML(it.saleOrder)}\x3C/span>
+                                    \x3Cspan class="text-neutral-400 mx-1">·\x3C/span>
+                                    \x3Cspan class="font-semibold text-neutral-600 dark:text-neutral-300">${escapeHTML(it.tranId)}\x3C/span>
+                                    \x3Cspan class="text-neutral-400 ml-1">(${escapeHTML(it.tranDate)})\x3C/span>
+                                \x3C/div>
+                                \x3Cdiv class="text-right shrink-0">
+                                    \x3Cspan class="font-extrabold text-[#242424] dark:text-white tabular-nums">${escapeHTML(formatINR(it.amount))}\x3C/span>
+                                    \x3Cspan class="ml-1 text-[9px] font-bold ${it.bucket === 'CASH' ? 'text-amber-700' : 'text-emerald-700'}">[${escapeHTML(it.bankCode)}]\x3C/span>
+                                \x3C/div>
+                            \x3C/div>`).join('')}
+                    \x3C/div>
+                \x3C/div>
+            `).join('');
+        }
+
+        function renderVarianceAudit() {
+            const tbody = document.getElementById('varianceAuditBody');
+            if (!tbody) return;
+            const diffs = filteredCollections.filter(r => Math.abs(r.variance) >= 0.0005);
+            const netDiff = diffs.reduce((s, r) => s + r.variance, 0);
+            document.getElementById('varianceNetTotal').textContent = `Net Diff: ${formatSignedINR(netDiff)}`;
+
+            tbody.innerHTML = !diffs.length
+                ? '\x3Ctr>\x3Ctd colspan="8" class="py-10 text-center text-neutral-400">All filtered receipts match Order Amount exactly (₹0.00 variance).\x3C/td>\x3C/tr>'
+                : diffs.map(r => `
+                    \x3Ctr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/60">
+                        \x3Ctd class="py-2.5 px-3">${escapeHTML(r.tranDate)}\x3C/td>
+                        \x3Ctd class="py-2.5 px-3 font-mono font-bold text-indigo-600">${escapeHTML(r.tranId)}\x3C/td>
+                        \x3Ctd class="py-2.5 px-3 font-bold text-rose-600">${escapeHTML(r.saleOrder)}\x3C/td>
+                        \x3Ctd class="py-2.5 px-3 font-extrabold text-[#242424] dark:text-white">${escapeHTML(r.custName)}\x3C/td>
+                        \x3Ctd class="py-2.5 px-3 font-bold">${escapeHTML(r.bankCode)}\x3C/td>
+                        \x3Ctd class="py-2.5 px-3 text-right tabular-nums">${escapeHTML(r.orderAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 3 }))}\x3C/td>
+                        \x3Ctd class="py-2.5 px-3 text-right font-extrabold tabular-nums">${escapeHTML(formatINR(r.amount))}\x3C/td>
+                        \x3Ctd class="py-2.5 px-3 text-right font-extrabold ${r.variance > 0 ? 'text-emerald-600' : 'text-rose-600'} tabular-nums">${escapeHTML(formatSignedINR(r.variance))}\x3C/td>
+                    \x3C/tr>`).join('');
+        }
+
+        function copyWhatsAppEODReport() {
+            if (!filteredCollections.length) {
+                showToast('No collections loaded to copy.');
+                return;
+            }
+            const total = filteredCollections.reduce((s, r) => s + r.amount, 0);
+            const cash = filteredCollections.filter(r => r.bucket === 'CASH').reduce((s, r) => s + r.amount, 0);
+            const bank = filteredCollections.filter(r => r.bucket === 'BANK').reduce((s, r) => s + r.amount, 0);
+
+            const bankMap = new Map();
+            filteredCollections.forEach(r => {
+                bankMap.set(r.bankCode, (bankMap.get(r.bankCode) || 0) + r.amount);
+            });
+            const accountLines = Array.from(bankMap.entries())
+                .sort((a, b) => b[1] - a[1])
+                .map(([code, amt]) => `• ${code}: ${formatINR(amt)}`)
+                .join('\n');
+
+            const dates = [...new Set(filteredCollections.map(r => r.tranDate).filter(Boolean))];
+            const dateLabel = dates.length === 1 ? dates[0] : `${dates[dates.length - 1] || ''} to ${dates[0] || ''}`;
+
+            const report = `*Cash Collections EOD Summary*\nPeriod: ${dateLabel}\nReceipts: ${filteredCollections.length}\n\n*Total Collected:* ${formatINR(total)}\n• Cash in Hand: ${formatINR(cash)}\n• Bank / Electronic: ${formatINR(bank)}\n\n*Account-Wise Bifurcation:*\n${accountLines}`;
+
+            const ta = document.createElement('textarea');
+            ta.value = report;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('EOD Collections report copied to clipboard!');
+        }
+
+        function exportCollectionsExcel() {
+            if (!filteredCollections.length) {
+                showToast('No collection records to export.');
+                return;
+            }
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            const fileName = `Cash_Collections_Ledger_${dateStamp}.xlsx`;
+
+            const ledgerHeaders = [
+                'Series', 'Site Code', 'Descr', 'Cust Name', 'Sale Order', 'Order Amount',
+                'Tran Id', 'Tran Date', 'Instrument No', 'Instrument Date', 'Collected Amount',
+                'Variance', 'Channel Bucket', 'Bank Code', 'Sales Pers', 'Bank Name',
+                'Rcp Mode', 'Confirmation Date', 'Confirmation Time'
+            ];
+            const ledgerRows = filteredCollections.map(r => [
+                r.series, r.siteCode, r.descr, r.custName, r.saleOrder, Number(r.orderAmount.toFixed(2)),
+                r.tranId, r.tranDate, r.instrumentNo, r.instrumentDate, Number(r.amount.toFixed(2)),
+                Number(r.variance.toFixed(2)), r.bucket, r.bankCode, r.salesPers, r.bankName,
+                r.rcpMode, r.confDate, r.confTime
+            ]);
+
+            if (typeof XLSX === 'undefined') {
+                const csv = window.ExcelUploadHelper.aoaToCSV([ledgerHeaders, ...ledgerRows]);
+                const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `Cash_Collections_Ledger_${dateStamp}.csv`;
+                a.click();
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+            const applyCurFmt = (ws, cols, startRow = 1) => {
+                if (!ws || !ws['!ref']) return;
+                const range = XLSX.utils.decode_range(ws['!ref']);
+                for (let r = startRow; r <= range.e.r; r++) {
+                    cols.forEach(c => {
+                        const cell = ws[XLSX.utils.encode_cell({ r, c })];
+                        if (cell && cell.t === 'n') cell.z = '#,##0.00';
+                    });
+                }
+            };
+
+            const ledgerAOA = [ledgerHeaders, ...ledgerRows];
+            const wsLedger = XLSX.utils.aoa_to_sheet(ledgerAOA);
+            applyCurFmt(wsLedger, [5, 10, 11], 1);
+            wsLedger['!cols'] = ledgerHeaders.map((_, idx) => ({ wch: idx === 3 || idx === 15 ? 28 : 16 }));
+            XLSX.utils.book_append_sheet(wb, wsLedger, 'Collections Ledger');
+
+            // Account Split Sheet
+            const accMap = new Map();
+            filteredCollections.forEach(r => {
+                const k = `${r.bucket}__${r.bankCode}__${r.bankName}`;
+                if (!accMap.has(k)) accMap.set(k, { bucket: r.bucket, bankCode: r.bankCode, bankName: r.bankName, count: 0, orderAmt: 0, amount: 0 });
+                const g = accMap.get(k);
+                g.count++;
+                g.orderAmt += r.orderAmount;
+                g.amount += r.amount;
+            });
+            const accAOA = [
+                ['Channel Bucket', 'Bank Code', 'Bank Name', 'Receipts', 'Order Amount', 'Collected Amount'],
+                ...Array.from(accMap.values()).map(g => [g.bucket, g.bankCode, g.bankName, g.count, Number(g.orderAmt.toFixed(2)), Number(g.amount.toFixed(2))])
+            ];
+            const wsSplit = XLSX.utils.aoa_to_sheet(accAOA);
+            applyCurFmt(wsSplit, [4, 5], 1);
+            wsSplit['!cols'] = [{ wch: 16 }, { wch: 16 }, { wch: 32 }, { wch: 12 }, { wch: 18 }, { wch: 18 }];
+            XLSX.utils.book_append_sheet(wb, wsSplit, 'Cash vs Bank Split');
+
+            // Date-wise Sheet
+            const dtMap = new Map();
+            filteredCollections.forEach(r => {
+                const k = r.tranDate || 'Unknown';
+                if (!dtMap.has(k)) dtMap.set(k, { date: k, count: 0, cash: 0, bank: 0, total: 0 });
+                const g = dtMap.get(k);
+                g.count++;
+                if (r.bucket === 'CASH') g.cash += r.amount;
+                else g.bank += r.amount;
+                g.total += r.amount;
+            });
+            const dtAOA = [
+                ['Tran Date', 'Receipts', 'Cash Collected', 'Bank Collected', 'Total Collected'],
+                ...Array.from(dtMap.values()).map(g => [g.date, g.count, Number(g.cash.toFixed(2)), Number(g.bank.toFixed(2)), Number(g.total.toFixed(2))])
+            ];
+            const wsDate = XLSX.utils.aoa_to_sheet(dtAOA);
+            applyCurFmt(wsDate, [2, 3, 4], 1);
+            wsDate['!cols'] = [{ wch: 16 }, { wch: 12 }, { wch: 18 }, { wch: 18 }, { wch: 18 }];
+            XLSX.utils.book_append_sheet(wb, wsDate, 'Date-Wise Split');
+
+            XLSX.writeFile(wb, fileName);
+            showToast(`Exported ${filteredCollections.length} rows to ${fileName}`);
+        }
+
+        function clearCollectionsData() {
+            if (!rawCollections.length) return;
+            if (!confirm('Clear all loaded Cash Collections data?')) return;
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(STORAGE_TS_KEY);
+            localStorage.removeItem(STORAGE_NAME_KEY);
+            rawCollections = [];
+            filteredCollections = [];
+            const badge = document.getElementById('datasetSourceBadge');
+            if (badge) badge.classList.add('hidden');
+            document.getElementById('emptyState').classList.remove('hidden');
+            updateKPIs();
+            switchTab(currentTab);
+            showToast('Cash Collections data cleared.');
+        }
+
+        function handleFileUpload(file) {
+            if (!file) return;
+            if (!window.ExcelUploadHelper || !window.ExcelUploadHelper.isTabularFile(file)) {
+                showToast('Please select a valid CSV or Excel (.xlsx / .xls) file.');
+                return;
+            }
+            window.ExcelUploadHelper.readFileAsCSV(file, (csvText) => {
+                loadCSVDataset(csvText, file.name, true);
+            }, (err) => {
+                showToast(err && err.message ? err.message : 'Failed to parse file.');
+            });
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const c = document.getElementById('live-clock');
+            const d = document.getElementById('live-date');
+            if (c) c.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+            if (d) d.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase();
+        }
+
+        const fileInputEl = document.getElementById('collectionsFileInput');
+        if (fileInputEl) {
+            fileInputEl.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) handleFileUpload(e.target.files[0]);
+                e.target.value = '';
+            });
+        }
+
+        let dragCount = 0;
+        const dropOverlay = document.getElementById('dropOverlay');
+        window.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            dragCount++;
+            if (dropOverlay) { dropOverlay.classList.remove('hidden'); dropOverlay.classList.add('flex'); }
+        });
+        window.addEventListener('dragover', (e) => e.preventDefault());
+        window.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dragCount = Math.max(0, dragCount - 1);
+            if (dragCount === 0 && dropOverlay) { dropOverlay.classList.add('hidden'); dropOverlay.classList.remove('flex'); }
+        });
+        window.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dragCount = 0;
+            if (dropOverlay) { dropOverlay.classList.add('hidden'); dropOverlay.classList.remove('flex'); }
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+                handleFileUpload(e.dataTransfer.files[0]);
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateClock();
+            setInterval(updateClock, 1000);
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved && saved.trim()) {
+                const name = localStorage.getItem(STORAGE_NAME_KEY) || 'Synced Collections';
+                loadCSVDataset(saved, name, false);
+            }
+        });
+    </script>
+</body>
+
+</html>

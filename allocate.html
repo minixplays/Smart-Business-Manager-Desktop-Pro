@@ -12,6 +12,8 @@
     <script src="assets/theme.js"></script>
     <script src="assets/iam.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="assets/excelUpload.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
@@ -296,6 +298,19 @@
             color: #94a3b8 !important;
         }
 
+        body.dark-mode table tfoot tr,
+        html.dark-mode table tfoot tr {
+            background: #141720 !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            color: #94a3b8 !important;
+        }
+
+        body.dark-mode #tableTotalQtyAllocated,
+        html.dark-mode #tableTotalQtyAllocated {
+            background: rgba(16, 185, 129, 0.14) !important;
+            color: #34d399 !important;
+        }
+
         body.dark-mode table tbody tr,
         html.dark-mode table tbody tr {
             background: #181a24 !important;
@@ -426,7 +441,7 @@
 
         <!-- Bottom Items -->
         <div class="flex flex-col gap-1.5 pt-3 border-t border-white/10">
-            <button class="sidebar-nav-item" onclick="showToast('Settings panel', 'info')">
+            <button class="sidebar-nav-item" onclick="navigateTo('settings')">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -486,7 +501,7 @@
             <!-- Right: Upload CSV, Clock & Action Buttons -->
             <div class="flex items-center gap-2.5">
                 <!-- Dropzone Pill Button -->
-                <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleFileSelect(event)">
+                <input type="file" id="csvFileInput" accept=".csv,.xlsx,.xls" class="hidden" onchange="handleFileSelect(event)">
                 <label for="csvFileInput" id="dropZone"
                     class="upload-zone flex items-center justify-center px-4 py-2 rounded-full bg-[#f4c74a] hover:bg-[#e5be4f] text-[#1a1a1a] cursor-pointer transition text-xs font-bold shadow-xs gap-2 flex-shrink-0" title="Upload Allocation CSV">
                     <svg class="w-4 h-4 text-[#1a1a1a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -501,7 +516,7 @@
                     <span id="live-clock" class="text-xs font-bold text-[#1a1a1a] tabular-nums tracking-tight">--:-- --</span>
                     <span id="live-date" class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">---</span>
                 </div>
-                <button class="w-9 h-9 rounded-full bg-white border border-neutral-200/80 shadow-xs flex items-center justify-center text-neutral-500 hover:text-[#1a1a1a] hover:bg-neutral-50 transition" title="Settings" onclick="showToast('Settings panel', 'info')">
+                <button class="w-9 h-9 rounded-full bg-white border border-neutral-200/80 shadow-xs flex items-center justify-center text-neutral-500 hover:text-[#1a1a1a] hover:bg-neutral-50 transition" title="Settings" onclick="navigateTo('settings')">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -537,17 +552,17 @@
             <div class="gc-card rounded-[2.5rem] sm:rounded-[3rem] p-4 sm:p-8 md:p-12 border border-neutral-200/60">
 
                 <!-- Header Section -->
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-5">
                     <div>
-                        <div class="flex items-center gap-3 mb-2">
-                            <span class="px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase bg-amber-500/10 text-amber-600 border border-amber-500/20">
+                        <div class="flex items-center gap-3 mb-1.5">
+                            <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-widest uppercase bg-amber-500/10 text-amber-600 border border-amber-500/20">
                                 Sales Order Reconciliation
                             </span>
                         </div>
-                        <h1 class="text-3xl sm:text-5xl font-light text-[#1a1a1a] tracking-tight mb-2">
+                        <h1 class="text-2xl sm:text-3xl font-light text-[#1a1a1a] tracking-tight mb-1">
                             Allocation <span class="font-bold">Report</span>
                         </h1>
-                        <p class="text-neutral-500 font-medium text-sm sm:text-base">Displaying allocated items in sales orders with lot & location tracking.</p>
+                        <p class="text-neutral-500 font-medium text-xs sm:text-sm">Displaying allocated items in sales orders with lot & location tracking.</p>
                     </div>
 
                     <!-- Top Action Controls -->
@@ -705,6 +720,18 @@
                                 </select>
                             </div>
 
+                            <!-- Qty Scale Filter -->
+                            <div class="flex items-center gap-2 bg-neutral-50/70 border border-neutral-200/80 px-3.5 py-2 rounded-2xl">
+                                <span class="text-[10px] font-extrabold uppercase tracking-widest text-neutral-400">Qty Scale:</span>
+                                <select id="qtyScaleSelect" onchange="reapplyQtyScale()" class="bg-transparent border-none text-xs font-bold text-[#1a1a1a] cursor-pointer focus:ring-0 p-0 pr-5">
+                                    <option value="auto" selected>Auto</option>
+                                    <option value="1">1x (Raw)</option>
+                                    <option value="100">100x</option>
+                                    <option value="1000">1000x</option>
+                                </select>
+                                <span id="qtyScaleActiveBadge" class="hidden px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold whitespace-nowrap">Auto x100</span>
+                            </div>
+
                             <!-- Reset Filters -->
                             <button onclick="resetFilters()" class="text-xs font-semibold text-neutral-400 hover:text-neutral-700 underline px-2 py-1 transition">
                                 Reset
@@ -760,6 +787,17 @@
                                 <tbody id="dataTableBody" class="divide-y divide-neutral-50/80">
                                     <!-- Rows populated dynamically -->
                                 </tbody>
+                                <tfoot id="dataTableFooter" class="hidden sticky bottom-0 z-10 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.04)]">
+                                    <tr class="bg-[#f9f9f9] border-t border-neutral-200/80 text-[10px] font-bold text-neutral-500 uppercase tracking-widest">
+                                        <td colspan="8" class="py-3.5 px-4 text-right rounded-bl-2xl">
+                                            Total Qty Allocated
+                                        </td>
+                                        <td id="tableTotalQtyAllocated" class="py-3.5 px-3 text-xs sm:text-sm font-extrabold text-emerald-700 text-right font-mono whitespace-nowrap bg-emerald-50/80">
+                                            0.00
+                                        </td>
+                                        <td class="py-3.5 px-4 rounded-br-2xl"></td>
+                                    </tr>
+                                </tfoot>
                             </table>
 
                             <div id="noResultsState" class="hidden py-16 flex flex-col items-center justify-center text-center">
@@ -907,9 +945,7 @@
 
             document.getElementById('uploadText').innerText = `Loading ${file.name}...`;
 
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const csvText = e.target.result;
+            window.ExcelUploadHelper.readFileAsCSV(file, function (csvText) {
                 try {
                     localStorage.setItem(STORAGE_KEY, csvText);
                 } catch (err) {
@@ -932,8 +968,10 @@
                         document.getElementById('uploadText').innerText = "Upload Allocation CSV";
                     }
                 });
-            };
-            reader.readAsText(file);
+            }, function (err) {
+                alert("Error reading file: " + (err && err.message ? err.message : err));
+                document.getElementById('uploadText').innerText = "Upload Allocation CSV";
+            });
         }
 
         function resolveCol(keys, candidates) {
@@ -985,7 +1023,9 @@
                 const refSer          = (row[COL.refSer] || '').trim();
                 const refId           = (row[COL.refId] || '').trim();
                 const qtyRaw          = row[COL.qtyAllocated];
-                const qtyAllocated    = parseFloat(qtyRaw) || 0;
+                const parsedQty       = window.QtyScaleHelper
+                    ? window.QtyScaleHelper.parseQtyNumber(qtyRaw)
+                    : { hasExplicitQty: String(qtyRaw || '').trim() !== '', rawQty: parseFloat(qtyRaw) || 0 };
 
                 // Composite stable key for local remarks association
                 const _rowKey = `${siteCode}|${itemCode}|${lotNo}|${lotSl}|${refSer}|${refId}`;
@@ -1007,17 +1047,45 @@
                     lotSl,
                     refSer,
                     refId,
-                    qtyAllocated,
+                    rawQtyAllocated: parsedQty.hasExplicitQty ? parsedQty.rawQty : 0,
+                    hasExplicitQty: parsedQty.hasExplicitQty,
+                    qtyAllocated: parsedQty.hasExplicitQty ? parsedQty.rawQty : 0,
                     remarks: initialRemark
                 };
             });
 
+            applyQtyScaleToRows();
             populateFilterDropdowns();
             applyFilters();
 
             document.getElementById('emptyUploadState').classList.add('hidden');
             document.getElementById('dashboardArea').classList.remove('hidden');
             updateRemarksCount();
+        }
+
+        function applyQtyScaleToRows() {
+            const scalePref = document.getElementById('qtyScaleSelect')?.value || 'auto';
+            const samples = allRows.map(r => ({
+                rawQty: r.rawQtyAllocated,
+                hasExplicitQty: r.hasExplicitQty,
+                isPiece: false
+            }));
+            const scale = window.QtyScaleHelper
+                ? window.QtyScaleHelper.detectScaleFactor(samples, scalePref)
+                : 1;
+            allRows.forEach(r => {
+                r.qtyAllocated = r.hasExplicitQty
+                    ? (window.QtyScaleHelper ? window.QtyScaleHelper.applyScale(r.rawQtyAllocated, scale) : r.rawQtyAllocated * scale)
+                    : 0;
+            });
+            if (window.QtyScaleHelper) {
+                window.QtyScaleHelper.updateBadge(document.getElementById('qtyScaleActiveBadge'), scale, scalePref, allRows.length > 0);
+            }
+        }
+
+        function reapplyQtyScale() {
+            applyQtyScaleToRows();
+            applyFilters();
         }
 
         function getDefaultSiteValue() {
@@ -1096,16 +1164,24 @@
             applyFilters();
         }
 
+        function formatQtyValue(val) {
+            return (parseFloat(val) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
         function updateKPIs() {
             const totalRecords = filteredRows.length;
             const totalQty = filteredRows.reduce((sum, r) => sum + (parseFloat(r.qtyAllocated) || 0), 0);
             const distinctSites = new Set(filteredRows.map(r => r.siteCode).filter(Boolean)).size;
             const distinctOrders = new Set(filteredRows.map(r => r.refId).filter(Boolean)).size;
+            const formattedTotalQty = formatQtyValue(totalQty);
 
             document.getElementById('kpiTotalRecords').innerText = totalRecords.toLocaleString();
-            document.getElementById('kpiTotalQty').innerText = totalQty.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+            document.getElementById('kpiTotalQty').innerText = formattedTotalQty;
             document.getElementById('kpiTotalSites').innerText = distinctSites;
             document.getElementById('kpiTotalOrders').innerText = distinctOrders;
+
+            const footerTotalEl = document.getElementById('tableTotalQtyAllocated');
+            if (footerTotalEl) footerTotalEl.innerText = formattedTotalQty;
 
             updateRemarksCount();
         }
@@ -1159,6 +1235,7 @@
 
         function renderTable() {
             const tbody = document.getElementById('dataTableBody');
+            const tfoot = document.getElementById('dataTableFooter');
             const noResultsState = document.getElementById('noResultsState');
             const recordCountText = document.getElementById('recordCountText');
             const recordCountPill = document.getElementById('recordCountPill');
@@ -1169,8 +1246,10 @@
 
             if (filteredRows.length === 0) {
                 noResultsState.classList.remove('hidden');
+                if (tfoot) tfoot.classList.add('hidden');
             } else {
                 noResultsState.classList.add('hidden');
+                if (tfoot) tfoot.classList.remove('hidden');
 
                 const fragment = document.createDocumentFragment();
 
@@ -1194,9 +1273,9 @@
                         <td class="py-3.5 px-3 text-xs font-mono text-neutral-600 whitespace-nowrap">${escapeHtml(row.lotSl || '—')}</td>
                         <td class="py-3.5 px-3 text-xs font-semibold text-neutral-500 whitespace-nowrap">${escapeHtml(row.refSer || '—')}</td>
                         <td class="py-3.5 px-3 text-xs font-bold text-indigo-600 whitespace-nowrap">${escapeHtml(row.refId || '—')}</td>
-                        <td class="py-3.5 px-3 text-xs font-bold text-emerald-600 text-right font-mono whitespace-nowrap bg-emerald-50/30">
-                            ${row.qtyAllocated.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
-                        </td>
+                        \x3Ctd class="py-3.5 px-3 text-xs font-bold text-emerald-600 text-right font-mono whitespace-nowrap bg-emerald-50/30">
+                            ${formatQtyValue(row.qtyAllocated)}
+                        \x3C/td>
                         <td class="py-2.5 px-4">
                             <input type="text"
                                 data-key="${safeRowKey}"
@@ -1240,7 +1319,7 @@
                     row.lotSl,
                     row.refSer,
                     row.refId,
-                    row.qtyAllocated,
+                    Number(row.qtyAllocated || 0).toFixed(2),
                     remarkVal
                 ];
                 csvRows.push(values.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));

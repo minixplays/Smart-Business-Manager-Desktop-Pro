@@ -15,6 +15,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="assets/theme.js"></script>
     <script src="assets/iam.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="assets/excelUpload.js"></script>
     <script src="assets/tailoringParser.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
@@ -712,7 +714,7 @@
 
         <!-- Bottom Items -->
         <div class="flex flex-col gap-1.5 pt-3 border-t border-white/10">
-            <button class="sidebar-nav-item" onclick="showToast('Settings panel', 'info')">
+            <button class="sidebar-nav-item" onclick="navigateTo('settings')">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -771,7 +773,7 @@
 
             <!-- Right: Upload CSV, Clock & Action Buttons -->
             <div class="flex items-center gap-2.5">
-                <input type="file" id="calendarCsvInput" accept=".csv" class="hidden" onchange="handleCalendarFileSelect(event)">
+                <input type="file" id="calendarCsvInput" accept=".csv,.xlsx,.xls" class="hidden" onchange="handleCalendarFileSelect(event)">
                 <label for="calendarCsvInput" id="calendarUploadBtn"
                     class="flex items-center justify-center px-3.5 py-2 rounded-full bg-[#f4c74a] hover:bg-[#e5be4f] text-[#1a1a1a] cursor-pointer transition text-xs font-bold shadow-xs gap-1.5 flex-shrink-0"
                     title="Upload Calendar CSV">
@@ -790,7 +792,7 @@
                     <span id="live-clock" class="text-xs font-bold text-[#1a1a1a] tabular-nums tracking-tight">--:-- --</span>
                     <span id="live-date" class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">---</span>
                 </div>
-                <button class="w-9 h-9 rounded-full bg-white border border-neutral-200/80 shadow-xs flex items-center justify-center text-neutral-500 hover:text-[#1a1a1a] hover:bg-neutral-50 transition" title="Settings">
+                <button onclick="navigateTo('settings')" class="w-9 h-9 rounded-full bg-white border border-neutral-200/80 shadow-xs flex items-center justify-center text-neutral-500 hover:text-[#1a1a1a] hover:bg-neutral-50 transition" title="Settings">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -1262,13 +1264,15 @@
         function handleCalendarFileSelect(event) {
             const file = event.target.files[0];
             if (!file) return;
-            if (!file.name.toLowerCase().endsWith('.csv')) {
-                showToast('Please select a valid CSV file.', 'warning');
+            if (!window.ExcelUploadHelper || !window.ExcelUploadHelper.isTabularFile(file)) {
+                showToast('Please select a valid CSV or Excel (.xlsx / .xls) file.', 'warning');
                 return;
             }
-            const reader = new FileReader();
-            reader.onload = (e) => processCalendarCSV(e.target.result, file.name);
-            reader.readAsText(file);
+            window.ExcelUploadHelper.readFileAsCSV(file, (csvText) => {
+                processCalendarCSV(csvText, file.name);
+            }, (err) => {
+                showToast(err && err.message ? err.message : 'Failed to parse file.', 'error');
+            });
         }
 
         function clearCalendarData() {
@@ -1710,16 +1714,16 @@
             document.getElementById('trackerStages').innerHTML = html;
 
             document.getElementById('trackerFooter').innerHTML = `
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-[9px] font-extrabold text-neutral-400 uppercase tracking-widest mb-1">WO Number</p>
-                        <p class="text-xs font-extrabold text-[#242424]">${item.woNo || '—'}</p>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-[9px] font-extrabold text-neutral-400 uppercase tracking-widest mb-1">Raw Status</p>
-                        <span class="text-[9px] font-extrabold px-2.5 py-1 bg-[#242424] text-[#f4c74a] rounded-md uppercase tracking-wider">${status || 'NOT SET'}</span>
-                    </div>
-                </div>
+                \x3Cdiv class="flex items-center justify-between">
+                    \x3Cdiv>
+                        \x3Cp class="text-[9px] font-extrabold text-neutral-400 uppercase tracking-widest mb-1">WO Number\x3C/p>
+                        \x3Cp class="text-xs font-extrabold text-[#242424]">${item.woNo || '—'}\x3C/p>
+                    \x3C/div>
+                    \x3Cdiv class="text-right">
+                        \x3Cp class="text-[9px] font-extrabold text-neutral-400 uppercase tracking-widest mb-1">Raw Status\x3C/p>
+                        \x3Cspan class="text-[9px] font-extrabold px-2.5 py-1 bg-[#242424] text-[#f4c74a] rounded-md uppercase tracking-wider">${status || 'NOT SET'}\x3C/span>
+                    \x3C/div>
+                \x3C/div>
             `;
         }
 
@@ -1762,20 +1766,12 @@
         const eventsData = {};
 
         function parseTailoringDate(str) {
-            if (!str || str.toLowerCase() === 'null') return null;
-            const parts = str.split('-');
-            if (parts.length === 3) {
-                if (parts[1].length === 3) {
-                    const months = { 'jan': 0, 'feb': 1, 'mar': 2, 'apr': 3, 'may': 4, 'jun': 5, 'jul': 6, 'aug': 7, 'sep': 8, 'oct': 9, 'nov': 10, 'dec': 11 };
-                    const day = parseInt(parts[0]);
-                    const month = months[parts[1].toLowerCase()];
-                    let year = parseInt(parts[2]);
-                    if (year < 100) year += 2000;
-                    return new Date(year, month, day);
-                }
-                return new Date(str);
+            if (window.TailoringCSVParser && typeof window.TailoringCSVParser.parseDate === 'function') {
+                return window.TailoringCSVParser.parseDate(str);
             }
-            return new Date(str);
+            if (!str || String(str).toLowerCase() === 'null') return null;
+            const d = new Date(str);
+            return isNaN(d.getTime()) ? null : d;
         }
 
         function formatDateKey(year, month, day) {
