@@ -2718,6 +2718,14 @@
                 if (navTools) navTools.classList.add('active');
                 applyToolsPinState(); // sync pin buttons on tools page
             } else if (panelName === 'iam') {
+                const user = JSON.parse(localStorage.getItem('smart_dash_active_user') || '{}');
+                const perms = JSON.parse(localStorage.getItem('smart_dash_permissions') || '{}');
+                const canAccessIAM = user.roleKey === 'super_admin' || (perms.iam_console && perms.iam_console.canAccess);
+                if (!canAccessIAM) {
+                    showToast('Access Denied: You do not have permission for Role Management.', 'warning');
+                    switchPanel('dashboard');
+                    return;
+                }
                 const iamPanel = document.getElementById('iamPanel');
                 if (iamPanel) iamPanel.classList.add('active');
                 if (navIAM) navIAM.classList.add('active');
@@ -2769,18 +2777,19 @@
 
         async function loadIAMData() {
             const token = localStorage.getItem('smart_dash_session_token');
-            if (!token || !window.desktopAPI) return;
+            const api = window.desktopAPI || window.WebIAM;
+            if (!token || !api) return;
 
             try {
                 // 1. Fetch Users
-                if (typeof window.desktopAPI.getUsers === 'function') {
-                    const users = await window.desktopAPI.getUsers(token);
+                if (typeof api.getUsers === 'function') {
+                    const users = await api.getUsers(token);
                     renderUsersTable(users);
                 }
 
                 // 2. Fetch Roles & Apps
-                if (typeof window.desktopAPI.getRoles === 'function') {
-                    const roleData = await window.desktopAPI.getRoles(token);
+                if (typeof api.getRoles === 'function') {
+                    const roleData = await api.getRoles(token);
                     iamRolesCache = roleData.roles || [];
                     iamAppsCache = roleData.apps || [];
                     populateRoleSelector();
@@ -2801,9 +2810,11 @@
             }
 
             tbody.innerHTML = users.map(u => {
-                const initials = u.full_name ? u.full_name.split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase() : u.username.substring(0, 2).toUpperCase();
+                const displayName = u.fullName || u.full_name || u.username;
+                const initials = displayName ? displayName.split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase() : u.username.substring(0, 2).toUpperCase();
                 const lastLogin = u.last_login_at ? new Date(u.last_login_at).toLocaleString() : 'Never';
-                const statusBadge = u.is_active 
+                const roleName = u.roleName || u.role_name || 'Staff';
+                const statusBadge = (u.is_active || u.isActive) 
                     ? '\x3Cspan class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/20">Active\x3C/span>' 
                     : '\x3Cspan class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-neutral-100 text-neutral-500 border border-neutral-200 dark:bg-neutral-800 dark:text-neutral-400 dark:border-neutral-700">Disabled\x3C/span>';
                 return `
@@ -2812,14 +2823,14 @@
                             \x3Cdiv class="flex items-center gap-3">
                                 \x3Cdiv class="w-8 h-8 rounded-full bg-neutral-100 border border-neutral-200 text-neutral-800 dark:bg-neutral-800 dark:border-neutral-700 dark:text-white flex items-center justify-center font-bold text-xs flex-shrink-0">${initials}\x3C/div>
                                 \x3Cdiv class="min-w-0">
-                                    \x3Cdiv class="font-bold text-[#1a1a1a] dark:text-white truncate">${u.full_name || u.username}\x3C/div>
+                                    \x3Cdiv class="font-bold text-[#1a1a1a] dark:text-white truncate">${displayName}\x3C/div>
                                     \x3Cdiv class="text-[10px] text-neutral-400 dark:text-neutral-500 font-mono">@${u.username}\x3C/div>
                                 \x3C/div>
                             \x3C/div>
                         \x3C/td>
                         \x3Ctd class="py-3.5 px-5 text-neutral-600 dark:text-neutral-400 font-medium">${u.email || '—'}\x3C/td>
                         \x3Ctd class="py-3.5 px-5">
-                            \x3Cspan class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20">${u.role_name}\x3C/span>
+                            \x3Cspan class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20">${roleName}\x3C/span>
                         \x3C/td>
                         \x3Ctd class="py-3.5 px-5">${statusBadge}\x3C/td>
                         \x3Ctd class="py-3.5 px-5 text-neutral-500 dark:text-neutral-400 text-[11px] font-mono">${lastLogin}\x3C/td>
@@ -2833,9 +2844,9 @@
             const newRoleSelect = document.getElementById('newRoleSelect');
             if (!selector) return;
 
-            selector.innerHTML = iamRolesCache.map(r => `\x3Coption value="${r.id}">${r.roleName}\x3C/option>`).join('');
+            selector.innerHTML = iamRolesCache.map(r => `\x3Coption value="${r.id}">${r.roleName || r.role_name}\x3C/option>`).join('');
             if (newRoleSelect) {
-                newRoleSelect.innerHTML = iamRolesCache.map(r => `\x3Coption value="${r.id}">${r.roleName}\x3C/option>`).join('');
+                newRoleSelect.innerHTML = iamRolesCache.map(r => `\x3Coption value="${r.id}">${r.roleName || r.role_name}\x3C/option>`).join('');
             }
         }
 
@@ -2850,36 +2861,39 @@
             if (!role) return;
 
             currentEditingRoleId = role.id;
+            const isSys = !!(role.isSystemRole || role.is_system_role);
             if (badge) {
-                badge.textContent = role.isSystemRole ? 'Protected System Role' : 'Custom Role';
-                badge.className = role.isSystemRole
+                badge.textContent = isSys ? 'Protected System Role' : 'Custom Role';
+                badge.className = isSys
                     ? 'mt-4 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20'
                     : 'mt-4 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20';
             }
 
             const perms = role.permissions || {};
             tbody.innerHTML = iamAppsCache.map(app => {
-                const appPerm = perms[app.app_id] || { canAccess: false, canExport: false, canEdit: false };
-                const isSuperAdminRole = role.roleKey === 'super_admin';
+                const appId = app.app_id || app.appId;
+                const displayName = app.display_name || app.displayName;
+                const appPerm = perms[appId] || { canAccess: false, canExport: false, canEdit: false };
+                const isSuperAdminRole = (role.roleKey || role.role_key) === 'super_admin';
                 const disabledAttr = isSuperAdminRole ? 'disabled' : '';
 
                 return `
                     \x3Ctr class="hover:bg-neutral-50/80 dark:hover:bg-neutral-800/50 transition-colors">
                         \x3Ctd class="py-3.5 px-5 font-bold text-[#1a1a1a] dark:text-white">
-                            ${app.display_name}
-                            \x3Cspan class="text-[10px] font-mono font-normal text-neutral-400 dark:text-neutral-500 block">${app.app_id}\x3C/span>
+                            ${displayName}
+                            \x3Cspan class="text-[10px] font-mono font-normal text-neutral-400 dark:text-neutral-500 block">${appId}\x3C/span>
                         \x3C/td>
                         \x3Ctd class="py-3.5 px-5">
                             \x3Cspan class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">${app.category}\x3C/span>
                         \x3C/td>
                         \x3Ctd class="py-3.5 px-5 text-center">
-                            \x3Cinput type="checkbox" data-app="${app.app_id}" data-perm="canAccess" ${appPerm.canAccess ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 dark:border-neutral-600 dark:bg-neutral-800 cursor-pointer accent-[#f4c74a]">
+                            \x3Cinput type="checkbox" data-app="${appId}" data-perm="canAccess" ${appPerm.canAccess ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 dark:border-neutral-600 dark:bg-neutral-800 cursor-pointer accent-[#f4c74a]">
                         \x3C/td>
                         \x3Ctd class="py-3.5 px-5 text-center">
-                            \x3Cinput type="checkbox" data-app="${app.app_id}" data-perm="canExport" ${appPerm.canExport ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 dark:border-neutral-600 dark:bg-neutral-800 cursor-pointer accent-[#f4c74a]">
+                            \x3Cinput type="checkbox" data-app="${appId}" data-perm="canExport" ${appPerm.canExport ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 dark:border-neutral-600 dark:bg-neutral-800 cursor-pointer accent-[#f4c74a]">
                         \x3C/td>
                         \x3Ctd class="py-3.5 px-5 text-center">
-                            \x3Cinput type="checkbox" data-app="${app.app_id}" data-perm="canEdit" ${appPerm.canEdit ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 dark:border-neutral-600 dark:bg-neutral-800 cursor-pointer accent-[#f4c74a]">
+                            \x3Cinput type="checkbox" data-app="${appId}" data-perm="canEdit" ${appPerm.canEdit ? 'checked' : ''} ${disabledAttr} class="w-4 h-4 rounded text-amber-500 border-neutral-300 dark:border-neutral-600 dark:bg-neutral-800 cursor-pointer accent-[#f4c74a]">
                         \x3C/td>
                     \x3C/tr>
                 `;
@@ -2890,7 +2904,7 @@
             if (!currentEditingRoleId) return;
             const token = localStorage.getItem('smart_dash_session_token');
             const role = iamRolesCache.find(r => r.id === currentEditingRoleId);
-            if (role && role.roleKey === 'super_admin') {
+            if (role && (role.roleKey === 'super_admin' || role.role_key === 'super_admin')) {
                 showToast('Super Administrator permissions are immutable', 'warning');
                 return;
             }
@@ -2908,10 +2922,11 @@
             });
 
             try {
-                if (window.desktopAPI && typeof window.desktopAPI.saveRole === 'function') {
-                    await window.desktopAPI.saveRole(token, {
+                const api = window.desktopAPI || window.WebIAM;
+                if (api && typeof api.saveRole === 'function') {
+                    await api.saveRole(token, {
                         roleId: currentEditingRoleId,
-                        roleName: role.roleName,
+                        roleName: role.roleName || role.role_name,
                         description: role.description,
                         permissions: permissionsObj
                     });
@@ -2961,8 +2976,9 @@
             const password = document.getElementById('newPassword').value;
 
             try {
-                if (window.desktopAPI && typeof window.desktopAPI.createUser === 'function') {
-                    await window.desktopAPI.createUser(token, {
+                const api = window.desktopAPI || window.WebIAM;
+                if (api && typeof api.createUser === 'function') {
+                    await api.createUser(token, {
                         username,
                         fullName,
                         email,
@@ -2971,6 +2987,10 @@
                     });
                     showToast('User created successfully: ' + username, 'success');
                     closeAddUserModal();
+                    document.getElementById('newUsername').value = '';
+                    document.getElementById('newFullName').value = '';
+                    document.getElementById('newEmail').value = '';
+                    document.getElementById('newPassword').value = '';
                     await loadIAMData();
                 }
             } catch (err) {
@@ -2995,18 +3015,22 @@
             const description = document.getElementById('newRoleDesc').value.trim();
 
             try {
-                if (window.desktopAPI && typeof window.desktopAPI.saveRole === 'function') {
+                const api = window.desktopAPI || window.WebIAM;
+                if (api && typeof api.saveRole === 'function') {
                     const defaultPerms = {};
                     iamAppsCache.forEach(a => {
-                        defaultPerms[a.app_id] = { canAccess: false, canExport: false, canEdit: false };
+                        const id = a.app_id || a.appId;
+                        defaultPerms[id] = { canAccess: false, canExport: false, canEdit: false };
                     });
-                    await window.desktopAPI.saveRole(token, {
+                    await api.saveRole(token, {
                         roleName,
                         description,
                         permissions: defaultPerms
                     });
                     showToast('Custom role created: ' + roleName, 'success');
                     closeCreateRoleModal();
+                    document.getElementById('newRoleName').value = '';
+                    document.getElementById('newRoleDesc').value = '';
                     await loadIAMData();
                     switchIAMTab('roles');
                 }
@@ -3145,12 +3169,22 @@
 
             grid.innerHTML = '';
 
-            if (pinned.length === 0) {
+            const user = JSON.parse(localStorage.getItem('smart_dash_active_user') || '{}');
+            const perms = JSON.parse(localStorage.getItem('smart_dash_permissions') || '{}');
+            const isSuperAdmin = user.roleKey === 'super_admin';
+
+            const accessiblePinned = pinned.filter(id => {
+                if (isSuperAdmin) return true;
+                if (perms && perms[id] && perms[id].canAccess === false) return false;
+                return true;
+            });
+
+            if (accessiblePinned.length === 0) {
                 if (placeholder) placeholder.classList.remove('hidden');
             } else {
                 if (placeholder) placeholder.classList.add('hidden');
                 ALL_APP_IDS.forEach(id => {
-                    if (pinned.includes(id)) {
+                    if (accessiblePinned.includes(id)) {
                         const html = buildBentoCard(id);
                         grid.insertAdjacentHTML('beforeend', html);
                     }

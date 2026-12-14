@@ -57,17 +57,17 @@
         };
 
         const idx = {
-            orderNo: findHeader('Order No', ['order no', 'order_no', 'sale order']),
-            woNo: headersLower.findIndex(h => h === 'wo no' || h === 'work order no' || h === 'work order' || h === 'wo number'),
-            woOrderStatus: headersLower.indexOf('wo order status'),
-            status: findHeader('Wo Status', ['wo status', 'wo_status']),
+            orderNo: findHeader('Order No', ['order no', 'order_no', 'sale order', 'sales order', 'so no', 'so']),
+            woNo: headersLower.findIndex(h => h === 'wo no' || h === 'work order no' || h === 'work order' || h === 'wo number' || h === 'wo #'),
+            woOrderStatus: findHeader('Wo Order Status', ['wo order status', 'wo_order_status', 'work order status', 'wo order stage', 'work order stage']),
+            status: findHeader('Wo Status', ['wo status', 'wo_status', 'status']),
             deliveryDate: findHeader('Delivery Date', ['delivery date', 'delivery_date']),
             bookedDate: findHeader('Booked Date', ['booked date', 'booked_date']),
             trailDate: findHeader('Trail Date', ['trail date', 'trial date', 'trail_date', 'trial_date']),
-            product: findHeader('Product', ['product', 'item']),
+            product: findHeader('Product', ['product', 'item', 'item name', 'description']),
             qty: findHeader('Qty', ['qty', 'quantity']),
-            customerName: headersLower.findIndex(h => h.includes('customer name') || h.includes('customer') || h.includes('client name')),
-            orderKind: headersLower.findIndex(h => h.includes('order kind') || h === 'order type')
+            customerName: headersLower.findIndex(h => h.includes('customer name') || h.includes('customer') || h.includes('client name') || h === 'client'),
+            orderKind: headersLower.findIndex(h => h.includes('order kind') || h === 'order type' || h === 'kind')
         };
 
         const ordersMap = {};
@@ -78,8 +78,9 @@
             const clean = (val) => val ? val.trim().replace(/"/g, '') : '';
 
             const woStatus = idx.status > -1 ? clean(row[idx.status]) : '';
-            // Ignore CLOSED entries strictly
-            if (woStatus === 'CLOSED' || woStatus === 'C') continue;
+            const woStatusUpper = woStatus.toUpperCase().trim();
+            // Ignore CLOSED and CANCEL entries strictly per specification
+            if (['CLOSED', 'C', 'CANCEL', 'CANCELLED', 'CANCELED'].includes(woStatusUpper)) continue;
 
             const orderNo = (idx.orderNo > -1 ? clean(row[idx.orderNo]) : '') || 'NO-ID';
             const directCustomer = idx.customerName > -1 ? clean(row[idx.customerName]) : '';
@@ -101,6 +102,7 @@
                 product: idx.product > -1 ? clean(row[idx.product]) : '',
                 qty: (idx.qty > -1 ? clean(row[idx.qty]) : '') || '1',
                 woNo: idx.woNo > -1 ? clean(row[idx.woNo]) : '',
+                woStatus: woStatus || 'RELEASED',
                 woOrderStatus: idx.woOrderStatus > -1 ? clean(row[idx.woOrderStatus]) : '',
                 orderKind: idx.orderKind > -1 ? clean(row[idx.orderKind]) : ''
             });

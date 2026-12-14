@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell, ipcMain, dialog, session } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain, dialog, session, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const db = require('./services/db');
@@ -40,9 +40,9 @@ const stateFilePath = path.join(app.getPath('userData'), 'window-state.json');
 
 function loadWindowState() {
   const defaultState = {
-    width: 1440,
-    height: 900,
-    minWidth: 1024,
+    width: 1680,
+    height: 980,
+    minWidth: 1080,
     minHeight: 700,
     isMaximized: false
   };
@@ -50,7 +50,9 @@ function loadWindowState() {
   try {
     if (fs.existsSync(stateFilePath)) {
       const data = JSON.parse(fs.readFileSync(stateFilePath, 'utf8'));
-      return { ...defaultState, ...data };
+      const width = Math.max(defaultState.width, data.width || 0);
+      const height = Math.max(defaultState.height, data.height || 0);
+      return { ...defaultState, ...data, width, height };
     }
   } catch (err) {
     console.warn('Failed to load window state, using defaults:', err);
@@ -79,6 +81,18 @@ function saveWindowState() {
 async function createMainWindow() {
   const windowState = loadWindowState();
 
+  // Adapt to primary display work area if default bounds exceed display
+  let initialWidth = windowState.width;
+  let initialHeight = windowState.height;
+  try {
+    const primaryDisplay = screen.getPrimaryDisplay();
+    if (primaryDisplay && primaryDisplay.workAreaSize) {
+      const { width: maxW, height: maxH } = primaryDisplay.workAreaSize;
+      initialWidth = Math.min(initialWidth, maxW);
+      initialHeight = Math.min(initialHeight, maxH);
+    }
+  } catch (e) {}
+
   // Initialize SQLite Database & Ensure Default Admin Account
   try {
     await db.initDatabase();
@@ -90,8 +104,8 @@ async function createMainWindow() {
   mainWindow = new BrowserWindow({
     x: windowState.x,
     y: windowState.y,
-    width: windowState.width,
-    height: windowState.height,
+    width: initialWidth,
+    height: initialHeight,
     minWidth: windowState.minWidth,
     minHeight: windowState.minHeight,
     show: false, // Wait until ready-to-show for flicker-free load

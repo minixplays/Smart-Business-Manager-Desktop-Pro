@@ -454,8 +454,8 @@
         </header>
 
         <!-- Main Container -->
-        <main class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1580px] w-full mx-auto">
-            <div class="glass-shell rounded-[2rem] sm:rounded-[2.75rem] p-4 sm:p-6 lg:p-8 space-y-6">
+        <main class="p-2 sm:p-3.5 lg:p-4 space-y-5 w-full max-w-none">
+            <div class="glass-shell rounded-2xl sm:rounded-3xl p-3 sm:p-4 lg:p-5 space-y-5">
 
                 <!-- ================= TOP HEADER ================= -->
                 <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-5 border-b border-neutral-200/70">
@@ -590,23 +590,23 @@
                     </div>
 
                     <!-- Traditional SmartSheet Spreadsheet Grid -->
-                    <div class="bento-card rounded-3xl overflow-hidden border border-neutral-300">
-                        <div class="overflow-x-auto max-h-[68vh]">
-                            <table class="trad-sheet-table w-full text-center min-w-[1220px]">
+                    <div class="bento-card rounded-2xl sm:rounded-3xl overflow-hidden border border-neutral-300">
+                        <div class="overflow-x-auto max-h-[72vh]">
+                            <table class="trad-sheet-table w-full text-center min-w-[1100px]">
                                 <thead>
                                     <tr class="text-[11px] font-extrabold uppercase tracking-wide whitespace-nowrap">
-                                        <th class="py-3 px-3">BOOKING DATE</th>
-                                        <th class="py-3 px-3">TAILORING ORDER NO</th>
-                                        <th class="py-3 px-4 trad-freeze-divider">CUSTOMER NAME</th>
-                                        <th class="py-3 px-3">WAREHOUSE</th>
-                                        <th class="py-3 px-3">BARCODE</th>
-                                        <th class="py-3 px-4">ARTICLE NO</th>
-                                        <th class="py-3 px-3">DO NO</th>
-                                        <th class="py-3 px-3">PO NO</th>
-                                        <th class="py-3 px-3">FABRIC QTY</th>
-                                        <th class="py-3 px-3">PRODUCT</th>
-                                        <th class="py-3 px-3">TAILORING QTY</th>
-                                        <th class="py-3 px-3">ORDER STATUS</th>
+                                        <th class="py-2.5 px-2.5">BOOKING DATE</th>
+                                        <th class="py-2.5 px-2.5">TAILORING ORDER NO</th>
+                                        <th class="py-2.5 px-3.5 trad-freeze-divider">CUSTOMER NAME</th>
+                                        <th class="py-2.5 px-2">WAREHOUSE</th>
+                                        <th class="py-2.5 px-2.5">BARCODE</th>
+                                        <th class="py-2.5 px-3">ARTICLE NO</th>
+                                        <th class="py-2.5 px-2">DO NO</th>
+                                        <th class="py-2.5 px-2">PO NO</th>
+                                        <th class="py-2.5 px-2">FABRIC QTY</th>
+                                        <th class="py-2.5 px-2.5">PRODUCT</th>
+                                        <th class="py-2.5 px-2">TAILORING QTY</th>
+                                        <th class="py-2.5 px-2.5">ORDER STATUS</th>
                                     </tr>
                                 </thead>
                                 <tbody id="traditionalTableBody" class="bg-white text-[12px] font-bold text-[#111827]">
@@ -1972,26 +1972,26 @@
 
                 return `
                     \x3Ctr class="hover:bg-amber-50/40 dark:hover:bg-neutral-800/50 transition-colors">
-                        \x3Ctd class="py-2 px-3 whitespace-nowrap ${hasBooking ? 'trad-date-cell' : 'bg-white text-neutral-400'}">${escapeHTML(r.bookingDate)}\x3C/td>
-                        \x3Ctd class="py-2 px-3 whitespace-nowrap font-extrabold text-[#d92d20] cursor-pointer hover:underline" title="Click to inspect Customer 360°${r.fabricOrderNo ? ' · Fabric SO: ' + escapeHTML(r.fabricOrderNo) : ''}" onclick="openCustomerDrawer(decodeURIComponent('${encGroupId}'))">
+                        \x3Ctd class="py-2 px-2.5 whitespace-nowrap ${hasBooking ? 'trad-date-cell' : 'bg-white text-neutral-400'}">${escapeHTML(r.bookingDate)}\x3C/td>
+                        \x3Ctd class="py-2 px-2.5 whitespace-nowrap font-extrabold text-[#d92d20] cursor-pointer hover:underline" title="Click to inspect Customer 360°${r.fabricOrderNo ? ' · Fabric SO: ' + escapeHTML(r.fabricOrderNo) : ''}" onclick="openCustomerDrawer(decodeURIComponent('${encGroupId}'))">
                             ${escapeHTML(r.tailoringOrderNo)}
                         \x3C/td>
-                        \x3Ctd class="py-2 px-4 whitespace-nowrap font-extrabold text-[#111827] dark:text-white trad-freeze-divider cursor-pointer hover:underline" onclick="openCustomerDrawer(decodeURIComponent('${encGroupId}'))">
+                        \x3Ctd class="py-2 px-3.5 whitespace-nowrap font-extrabold text-[#111827] dark:text-white trad-freeze-divider cursor-pointer hover:underline" onclick="openCustomerDrawer(decodeURIComponent('${encGroupId}'))">
                             ${escapeHTML(r.customerName)}
                         \x3C/td>
-                        \x3Ctd class="py-2 px-3 whitespace-nowrap font-extrabold text-[#111827] dark:text-neutral-200">${escapeHTML(r.warehouse)}\x3C/td>
-                        \x3Ctd class="py-2 px-3 whitespace-nowrap font-bold text-[#111827] dark:text-neutral-200">${escapeHTML(r.barcode)}\x3C/td>
-                        \x3Ctd class="py-2 px-4 whitespace-nowrap font-bold text-[#111827] dark:text-neutral-200">${escapeHTML(r.articleNo)}\x3C/td>
-                        \x3Ctd class="py-2 px-3 whitespace-nowrap font-bold text-[#111827] dark:text-neutral-200">${escapeHTML(r.doNo)}\x3C/td>
-                        \x3Ctd class="py-2 px-3 whitespace-nowrap font-bold text-[#111827] dark:text-neutral-200">${escapeHTML(r.poNo)}\x3C/td>
-                        \x3Ctd class="py-2 px-3 whitespace-nowrap font-extrabold text-[#111827] dark:text-neutral-200">${escapeHTML(r.fabricQty)}\x3C/td>
-                        \x3Ctd class="py-1.5 px-2 whitespace-nowrap min-w-[130px]">
+                        \x3Ctd class="py-2 px-2 whitespace-nowrap font-extrabold text-[#111827] dark:text-neutral-200">${escapeHTML(r.warehouse)}\x3C/td>
+                        \x3Ctd class="py-2 px-2.5 whitespace-nowrap font-bold text-[#111827] dark:text-neutral-200">${escapeHTML(r.barcode)}\x3C/td>
+                        \x3Ctd class="py-2 px-3 whitespace-nowrap font-bold text-[#111827] dark:text-neutral-200">${escapeHTML(r.articleNo)}\x3C/td>
+                        \x3Ctd class="py-2 px-2 whitespace-nowrap font-bold text-[#111827] dark:text-neutral-200">${escapeHTML(r.doNo)}\x3C/td>
+                        \x3Ctd class="py-2 px-2 whitespace-nowrap font-bold text-[#111827] dark:text-neutral-200">${escapeHTML(r.poNo)}\x3C/td>
+                        \x3Ctd class="py-2 px-2 whitespace-nowrap font-extrabold text-[#111827] dark:text-neutral-200">${escapeHTML(r.fabricQty)}\x3C/td>
+                        \x3Ctd class="py-1 px-1.5 whitespace-nowrap min-w-[110px]">
                             \x3Cselect onchange="updateTraditionalRowField('${encKey}', 'product', this.value)" class="trad-inline-select text-[11px] text-center text-[#111827] py-1 px-1">
                                 ${prodOpts}
                             \x3C/select>
                         \x3C/td>
-                        \x3Ctd class="py-2 px-3 whitespace-nowrap font-extrabold text-[#111827] dark:text-neutral-200">${escapeHTML(r.tailoringQty)}\x3C/td>
-                        \x3Ctd class="py-1.5 px-2 whitespace-nowrap min-w-[165px] ${statusStyle}">
+                        \x3Ctd class="py-2 px-2 whitespace-nowrap font-extrabold text-[#111827] dark:text-neutral-200">${escapeHTML(r.tailoringQty)}\x3C/td>
+                        \x3Ctd class="py-1 px-1.5 whitespace-nowrap min-w-[130px] ${statusStyle}">
                             \x3Cselect onchange="updateTraditionalRowField('${encKey}', 'orderStatus', this.value)" class="trad-inline-select text-[11px] text-center py-1 px-1 uppercase tracking-wide ${statusStyle}">
                                 ${statOpts}
                             \x3C/select>

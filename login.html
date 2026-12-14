@@ -19,6 +19,7 @@
         }
     </script>
     <script src="assets/theme.js"></script>
+    <script src="assets/iam.js"></script>
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
@@ -223,8 +224,9 @@
             btnSpinner.classList.remove('hidden');
 
             try {
-                if (window.desktopAPI && typeof window.desktopAPI.login === 'function') {
-                    const res = await window.desktopAPI.login(username, password);
+                const api = window.desktopAPI || window.WebIAM;
+                if (api && typeof api.login === 'function') {
+                    const res = await api.login(username, password);
                     if (res && res.success) {
                         showAlert('Authentication successful. Redirecting...', false);
                         // Save session token locally for page persistence
@@ -240,7 +242,7 @@
                         showAlert((res && res.message) ? res.message : 'Invalid username or password.');
                     }
                 } else {
-                    showAlert('Desktop IAM service not detected. Running in offline sandbox.');
+                    showAlert('Authentication service initializing. Please try again.');
                 }
             } catch (err) {
                 showAlert('Error during authentication: ' + err.message);
@@ -254,9 +256,10 @@
         // On document load, check if existing session is already active
         document.addEventListener('DOMContentLoaded', async () => {
             const savedToken = localStorage.getItem('smart_dash_session_token');
-            if (savedToken && window.desktopAPI && typeof window.desktopAPI.validateSession === 'function') {
+            const api = window.desktopAPI || window.WebIAM;
+            if (savedToken && api && typeof api.validateSession === 'function') {
                 try {
-                    const validContext = await window.desktopAPI.validateSession(savedToken);
+                    const validContext = await api.validateSession(savedToken);
                     if (validContext && validContext.user) {
                         localStorage.setItem('smart_dash_active_user', JSON.stringify(validContext.user));
                         localStorage.setItem('smart_dash_permissions', JSON.stringify(validContext.permissions));
