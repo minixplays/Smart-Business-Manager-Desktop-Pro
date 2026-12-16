@@ -630,6 +630,424 @@
         .event-blue { background: #e0f2fe; color: #026aa2; border: 1px solid #b9e6fe; font-weight: 700; }
         .event-red { background: #fee4e2; color: #b42318; border: 1px solid #fecdca; font-weight: 700; }
 
+        /* ===== 7-DAY TAILORING & FITTINGS KANBAN BOARD ===== */
+        .kanban-placeholders-panel {
+            background: #131722;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .placeholder-chip {
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.18s ease, opacity 0.18s ease;
+        }
+        .placeholder-chip:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -6px rgba(0, 0, 0, 0.4);
+        }
+        .placeholder-chip:active {
+            cursor: grabbing;
+            transform: scale(0.97);
+        }
+        .kanban-grid-scroll::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .kanban-grid-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .kanban-grid-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .kanban-grid-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .kanban-cell {
+            min-height: 112px;
+            min-width: 0;
+            overflow: hidden;
+            border-right: 1px solid #cbd5e1;
+            transition: background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .kanban-cell:last-child,
+        .kanban-day-hdr-cell:last-child {
+            border-right: none;
+        }
+        .kanban-day-hdr-cell {
+            min-width: 0;
+            border-right: 1px solid #cbd5e1;
+        }
+        .kanban-row-divider {
+            border-bottom: 1px solid #cbd5e1;
+        }
+        .kanban-cell.kanban-drop-active {
+            background-color: rgba(242, 201, 76, 0.16) !important;
+            box-shadow: inset 0 0 0 2px #F2C94C;
+        }
+        .kanban-task-card {
+            cursor: grab;
+            min-width: 0;
+            width: 100%;
+            overflow: hidden;
+            box-sizing: border-box;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.18s ease;
+        }
+        .kanban-task-text {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .kanban-task-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.12);
+        }
+        .kanban-task-card:active {
+            cursor: grabbing;
+        }
+        .kanban-task-card.is-dragging {
+            opacity: 0.42;
+            transform: scale(0.98);
+        }
+        .kanban-task-card.search-dimmed {
+            opacity: 0.25;
+            filter: grayscale(65%);
+        }
+        .kanban-task-card.search-highlighted {
+            box-shadow: 0 0 0 2px #F2C94C, 0 8px 18px -4px rgba(242, 201, 76, 0.35);
+        }
+        .kanban-cell-add-btn {
+            opacity: 0;
+            transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .kanban-cell:hover .kanban-cell-add-btn,
+        .kanban-cell:focus-within .kanban-cell-add-btn,
+        .kanban-cell-add-always {
+            opacity: 1;
+        }
+        @media (hover: none) {
+            .kanban-cell-add-btn {
+                opacity: 0.85;
+            }
+        }
+        /* Category card & border tokens */
+        .kcat-TRIAL { background: #EFF6FF; border-left: 4px solid #3B82F6; border-color: #DBEAFE; border-left-color: #3B82F6; }
+        .kcat-DELIVERY { background: #F0FDF4; border-left: 4px solid #16A34A; border-color: #BBF7D0; border-left-color: #16A34A; }
+        .kcat-ALTERATION { background: #FEFCE8; border-left: 4px solid #F2C94C; border-color: #FEF08A; border-left-color: #F2C94C; }
+        .kcat-INSPECTION { background: #ECFEFF; border-left: 4px solid #06B6D4; border-color: #A5F3FC; border-left-color: #06B6D4; }
+        .kcat-MEASUREMENT { background: #F5F3FF; border-left: 4px solid #8B5CF6; border-color: #EDE9FE; border-left-color: #8B5CF6; }
+
+        /* Dark Mode Support for Kanban Board */
+        body.dark-mode .kanban-view-switcher,
+        html.dark-mode .kanban-view-switcher {
+            background: #141720 !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        body.dark-mode .kanban-view-switcher .pill-nav,
+        html.dark-mode .kanban-view-switcher .pill-nav {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .kanban-view-switcher .pill-nav:hover,
+        html.dark-mode .kanban-view-switcher .pill-nav:hover {
+            color: #f8fafc !important;
+        }
+        body.dark-mode .kanban-view-switcher .pill-nav-active,
+        html.dark-mode .kanban-view-switcher .pill-nav-active {
+            background: #1d2230 !important;
+            color: #F2C94C !important;
+            border: 1px solid rgba(242, 201, 76, 0.55) !important;
+            box-shadow: 0 0 12px rgba(242, 201, 76, 0.16) !important;
+        }
+        body.dark-mode .kanban-placeholders-panel,
+        html.dark-mode .kanban-placeholders-panel {
+            background: #0e1117 !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        body.dark-mode .placeholder-chip[data-category="TRIAL"],
+        html.dark-mode .placeholder-chip[data-category="TRIAL"] {
+            background: rgba(59, 130, 246, 0.14) !important;
+            border: 1px solid rgba(59, 130, 246, 0.45) !important;
+            color: #93c5fd !important;
+        }
+        body.dark-mode .placeholder-chip[data-category="DELIVERY"],
+        html.dark-mode .placeholder-chip[data-category="DELIVERY"] {
+            background: rgba(34, 197, 94, 0.14) !important;
+            border: 1px solid rgba(34, 197, 94, 0.45) !important;
+            color: #86efac !important;
+        }
+        body.dark-mode .placeholder-chip[data-category="ALTERATION"],
+        html.dark-mode .placeholder-chip[data-category="ALTERATION"] {
+            background: rgba(242, 201, 76, 0.14) !important;
+            border: 1px solid rgba(242, 201, 76, 0.45) !important;
+            color: #fde047 !important;
+        }
+        body.dark-mode .placeholder-chip[data-category="INSPECTION"],
+        html.dark-mode .placeholder-chip[data-category="INSPECTION"] {
+            background: rgba(6, 182, 212, 0.14) !important;
+            border: 1px solid rgba(6, 182, 212, 0.45) !important;
+            color: #67e8f9 !important;
+        }
+        body.dark-mode .placeholder-chip[data-category="MEASUREMENT"],
+        html.dark-mode .placeholder-chip[data-category="MEASUREMENT"] {
+            background: rgba(139, 92, 246, 0.14) !important;
+            border: 1px solid rgba(139, 92, 246, 0.45) !important;
+            color: #c4b5fd !important;
+        }
+        body.dark-mode .kanban-board-surface,
+        html.dark-mode .kanban-board-surface {
+            background: #111520 !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        body.dark-mode .kanban-days-header,
+        html.dark-mode .kanban-days-header {
+            background: rgba(17, 21, 32, 0.96) !important;
+        }
+        body.dark-mode .kanban-day-hdr-pill[data-day="MON"],
+        html.dark-mode .kanban-day-hdr-pill[data-day="MON"] {
+            background: rgba(59, 130, 246, 0.15) !important;
+            border-color: rgba(59, 130, 246, 0.35) !important;
+            color: #93c5fd !important;
+        }
+        body.dark-mode .kanban-day-hdr-pill[data-day="TUE"],
+        html.dark-mode .kanban-day-hdr-pill[data-day="TUE"] {
+            background: rgba(139, 92, 246, 0.15) !important;
+            border-color: rgba(139, 92, 246, 0.35) !important;
+            color: #c4b5fd !important;
+        }
+        body.dark-mode .kanban-day-hdr-pill[data-day="WED"],
+        html.dark-mode .kanban-day-hdr-pill[data-day="WED"] {
+            background: rgba(244, 63, 94, 0.15) !important;
+            border-color: rgba(244, 63, 94, 0.35) !important;
+            color: #fda4af !important;
+        }
+        body.dark-mode .kanban-day-hdr-pill[data-day="THU"],
+        html.dark-mode .kanban-day-hdr-pill[data-day="THU"] {
+            background: rgba(242, 201, 76, 0.14) !important;
+            border-color: rgba(242, 201, 76, 0.35) !important;
+            color: #fde047 !important;
+        }
+        body.dark-mode .kanban-day-hdr-pill[data-day="FRI"],
+        html.dark-mode .kanban-day-hdr-pill[data-day="FRI"] {
+            background: rgba(34, 197, 94, 0.15) !important;
+            border-color: rgba(34, 197, 94, 0.35) !important;
+            color: #86efac !important;
+        }
+        body.dark-mode .kanban-day-hdr-pill[data-day="SAT"],
+        html.dark-mode .kanban-day-hdr-pill[data-day="SAT"] {
+            background: rgba(249, 115, 22, 0.15) !important;
+            border-color: rgba(249, 115, 22, 0.35) !important;
+            color: #fdba74 !important;
+        }
+        body.dark-mode .kanban-day-hdr-pill[data-day="SUN"],
+        html.dark-mode .kanban-day-hdr-pill[data-day="SUN"] {
+            background: rgba(20, 184, 166, 0.15) !important;
+            border-color: rgba(20, 184, 166, 0.35) !important;
+            color: #5eead4 !important;
+        }
+        body.dark-mode .kanban-day-hdr-pill.is-today-pill,
+        html.dark-mode .kanban-day-hdr-pill.is-today-pill {
+            border-color: #F2C94C !important;
+            box-shadow: 0 0 0 2px rgba(242, 201, 76, 0.35) !important;
+        }
+        body.dark-mode .kanban-cell.kanban-today-col,
+        html.dark-mode .kanban-cell.kanban-today-col {
+            background: rgba(242, 201, 76, 0.045) !important;
+        }
+        body.dark-mode .kanban-swimlane-bar,
+        html.dark-mode .kanban-swimlane-bar {
+            background: #171c29 !important;
+            border-color: rgba(255, 255, 255, 0.07) !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .kanban-swimlane-bar[data-slot="MORNING"],
+        html.dark-mode .kanban-swimlane-bar[data-slot="MORNING"] {
+            background: linear-gradient(90deg, rgba(30, 58, 138, 0.25) 0%, #151a27 100%) !important;
+        }
+        body.dark-mode .kanban-swimlane-bar[data-slot="AFTERNOON"],
+        html.dark-mode .kanban-swimlane-bar[data-slot="AFTERNOON"] {
+            background: linear-gradient(90deg, rgba(120, 53, 15, 0.24) 0%, #151a27 100%) !important;
+        }
+        body.dark-mode .kanban-swimlane-bar[data-slot="EVENING"],
+        html.dark-mode .kanban-swimlane-bar[data-slot="EVENING"] {
+            background: linear-gradient(90deg, rgba(76, 29, 149, 0.26) 0%, #151a27 100%) !important;
+        }
+        body.dark-mode .kanban-swimlane-bar button,
+        html.dark-mode .kanban-swimlane-bar button {
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .kanban-swimlane-count,
+        html.dark-mode .kanban-swimlane-count {
+            background: #0e1117 !important;
+            border-color: rgba(255, 255, 255, 0.14) !important;
+            color: #cbd5e1 !important;
+        }
+        body.dark-mode .kanban-cell,
+        html.dark-mode .kanban-cell,
+        body.dark-mode .kanban-day-hdr-cell,
+        html.dark-mode .kanban-day-hdr-cell,
+        body.dark-mode .kanban-row-divider,
+        html.dark-mode .kanban-row-divider {
+            border-color: rgba(148, 163, 184, 0.18) !important;
+        }
+        body.dark-mode .kanban-task-card,
+        html.dark-mode .kanban-task-card {
+            background: #171d2b !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            color: #f8fafc !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+        }
+        body.dark-mode .kanban-task-card:hover,
+        html.dark-mode .kanban-task-card:hover {
+            background: #1c2436 !important;
+        }
+        body.dark-mode .kanban-task-card.kcat-TRIAL {
+            border-color: rgba(59, 130, 246, 0.35) !important;
+            border-left-color: #3B82F6 !important;
+        }
+        body.dark-mode .kanban-task-card.kcat-DELIVERY {
+            border-color: rgba(34, 197, 94, 0.35) !important;
+            border-left-color: #22C55E !important;
+        }
+        body.dark-mode .kanban-task-card.kcat-ALTERATION {
+            border-color: rgba(242, 201, 76, 0.35) !important;
+            border-left-color: #F2C94C !important;
+        }
+        body.dark-mode .kanban-task-card.kcat-INSPECTION {
+            border-color: rgba(6, 182, 212, 0.35) !important;
+            border-left-color: #06B6D4 !important;
+        }
+        body.dark-mode .kanban-task-card.kcat-MEASUREMENT {
+            border-color: rgba(139, 92, 246, 0.35) !important;
+            border-left-color: #8B5CF6 !important;
+        }
+        body.dark-mode .kanban-task-card .kanban-card-title,
+        html.dark-mode .kanban-task-card .kanban-card-title {
+            color: #f8fafc !important;
+        }
+        body.dark-mode .kanban-task-card .kanban-card-order,
+        html.dark-mode .kanban-task-card .kanban-card-order {
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .kanban-task-card .kanban-card-assignee,
+        html.dark-mode .kanban-task-card .kanban-card-assignee,
+        body.dark-mode .kanban-task-card .kanban-card-meta,
+        html.dark-mode .kanban-task-card .kanban-card-meta {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .kanban-status-pill,
+        html.dark-mode .kanban-status-pill {
+            background: rgba(16, 185, 129, 0.14) !important;
+            color: #6ee7b7 !important;
+            border-color: rgba(16, 185, 129, 0.3) !important;
+        }
+        body.dark-mode .kanban-cell-add-btn,
+        html.dark-mode .kanban-cell-add-btn {
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            color: #64748b !important;
+            background: rgba(255, 255, 255, 0.02) !important;
+        }
+        body.dark-mode .kanban-cell-add-btn:hover,
+        html.dark-mode .kanban-cell-add-btn:hover {
+            border-color: #F2C94C !important;
+            color: #F2C94C !important;
+            background: rgba(242, 201, 76, 0.08) !important;
+        }
+        body.dark-mode #kanbanEmptyHintBar,
+        html.dark-mode #kanbanEmptyHintBar {
+            background: rgba(242, 201, 76, 0.1) !important;
+            border-color: rgba(242, 201, 76, 0.25) !important;
+            color: #fde68a !important;
+        }
+        body.dark-mode #kanbanEmptyHintBar span,
+        html.dark-mode #kanbanEmptyHintBar span {
+            color: #fde68a !important;
+        }
+        body.dark-mode .kanban-toolbar-pill,
+        html.dark-mode .kanban-toolbar-pill {
+            background: #141720 !important;
+            border-color: #272a35 !important;
+            color: #f4f4f5 !important;
+        }
+        body.dark-mode .kanban-toolbar-pill select,
+        body.dark-mode .kanban-toolbar-pill #kanbanWeekRangeLabel,
+        html.dark-mode .kanban-toolbar-pill select,
+        html.dark-mode .kanban-toolbar-pill #kanbanWeekRangeLabel {
+            color: #f4f4f5 !important;
+        }
+        body.dark-mode .kanban-this-week-btn,
+        html.dark-mode .kanban-this-week-btn {
+            background: #1e2433 !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode #kanbanClearWeekBtn,
+        html.dark-mode #kanbanClearWeekBtn {
+            background: rgba(244, 63, 94, 0.14) !important;
+            border-color: rgba(244, 63, 94, 0.35) !important;
+            color: #fda4af !important;
+        }
+        body.dark-mode #kanbanClearMenu,
+        html.dark-mode #kanbanClearMenu {
+            background: #181a24 !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.55) !important;
+        }
+        body.dark-mode #kanbanClearMenu button,
+        html.dark-mode #kanbanClearMenu button {
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode #kanbanClearMenu button:hover,
+        html.dark-mode #kanbanClearMenu button:hover {
+            background: rgba(255, 255, 255, 0.06) !important;
+        }
+        body.dark-mode #kanbanClearMenu button.text-rose-600,
+        html.dark-mode #kanbanClearMenu button.text-rose-600 {
+            color: #fda4af !important;
+        }
+        body.dark-mode #kanbanClearMenu button.text-rose-600:hover,
+        html.dark-mode #kanbanClearMenu button.text-rose-600:hover {
+            background: rgba(244, 63, 94, 0.14) !important;
+        }
+        body.dark-mode #kanbanClearMenu .kanban-clear-divider,
+        html.dark-mode #kanbanClearMenu .kanban-clear-divider {
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        body.dark-mode #clearCountAuto,
+        body.dark-mode #clearCountUser,
+        html.dark-mode #clearCountAuto,
+        html.dark-mode #clearCountUser {
+            background: #0e1117 !important;
+            color: #94a3b8 !important;
+        }
+        body.dark-mode #clearCountAll,
+        html.dark-mode #clearCountAll {
+            background: rgba(244, 63, 94, 0.2) !important;
+            color: #fda4af !important;
+        }
+        body.dark-mode .kanban-grid-scroll::-webkit-scrollbar-track,
+        html.dark-mode .kanban-grid-scroll::-webkit-scrollbar-track {
+            background: #0e1117;
+        }
+        body.dark-mode .kanban-grid-scroll::-webkit-scrollbar-thumb,
+        html.dark-mode .kanban-grid-scroll::-webkit-scrollbar-thumb {
+            background: #2b3245;
+        }
+        body.dark-mode .kanban-modal-card,
+        html.dark-mode .kanban-modal-card {
+            background: #181a24 !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            color: #f4f4f5 !important;
+        }
+        body.dark-mode .kanban-modal-card label,
+        html.dark-mode .kanban-modal-card label {
+            color: #cbd5e1 !important;
+        }
+        body.dark-mode .kanban-modal-card input,
+        body.dark-mode .kanban-modal-card select,
+        body.dark-mode .kanban-modal-card textarea {
+            background: #0e1117 !important;
+            border-color: #2e3446 !important;
+            color: #f4f4f5 !important;
+        }
+
     </style>
 </head>
 
@@ -820,20 +1238,199 @@
         </header>
 
         <!-- ===== MAIN VIEWPORT ===== -->
-        <main class="flex-1 px-6 py-4 flex flex-col min-h-0">
-            <!-- Main Content -->
-        <div class="flex-1 flex flex-col xl:flex-row gap-8">
+        <main class="flex-1 px-4 sm:px-6 py-3 flex flex-col min-h-0">
+
+            <!-- Shared Top Heading + View Mode Toggle (Kanban | Month | Week) + TOTAL TASKS -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+                <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                    <h1 id="pageMainHeading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1a1a1a]">
+                        Weekly Kanban Board
+                    </h1>
+                    <div class="kanban-view-switcher flex bg-white/80 backdrop-blur-md rounded-full p-1 border border-neutral-200/80 shadow-xs">
+                        <button id="viewKanbanBtn" class="pill-nav-active px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer" onclick="setView('kanban')">Kanban Board</button>
+                        <button id="viewMonthBtn" class="pill-nav px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer" onclick="setView('month')">Month</button>
+                        <button id="viewWeekBtn" class="pill-nav px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer" onclick="setView('week')">Week</button>
+                    </div>
+                </div>
+
+                <!-- Top-right Shared Analytics Counter -->
+                <div class="flex items-center gap-2.5 self-start lg:self-auto">
+                    <div class="kanban-toolbar-pill flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-neutral-200/80 shadow-xs">
+                        <span class="text-[10px] font-extrabold text-neutral-400 uppercase tracking-widest">Total Tasks</span>
+                        <span id="kanbanTotalTasksCounter" class="px-2 py-0.5 rounded-full bg-[#131722] text-[#F2C94C] text-xs font-extrabold tabular-nums">0</span>
+                        <span id="kanbanTodayTasksMeta" class="text-[11px] font-semibold text-neutral-500 whitespace-nowrap">0 today</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 1. 7-DAY TAILORING & FITTINGS KANBAN BOARD VIEW ===== -->
+            <section id="kanbanBoardView" class="flex-1 flex flex-col min-h-0 gap-4">
+
+                <!-- Filter & Action Toolbar -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <!-- Project / Board Selector -->
+                        <div class="kanban-toolbar-pill flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+                            <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Board:</span>
+                            <select id="kanbanBoardSelect" onchange="onKanbanBoardChange()"
+                                class="bg-transparent text-xs font-bold text-[#1a1a1a] focus:outline-none cursor-pointer">
+                                <option value="Main Workshop">Main Workshop</option>
+                                <option value="Trial Fittings">Trial Fittings</option>
+                                <option value="Alterations Desk">Alterations Desk</option>
+                                <option value="Ready Dispatch">Ready Dispatch</option>
+                                <option value="ALL">All Boards</option>
+                            </select>
+                        </div>
+
+                        <!-- Week Navigation Selector -->
+                        <div class="kanban-toolbar-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+                            <button type="button" onclick="shiftKanbanWeek(-1)" class="w-7 h-7 rounded-xl hover:bg-neutral-100 flex items-center justify-center text-neutral-600 transition cursor-pointer" title="Previous Week">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                            </button>
+                            <div class="px-1.5 text-center">
+                                <div class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider leading-none">Date</div>
+                                <div id="kanbanWeekRangeLabel" class="text-xs font-bold text-[#1a1a1a] whitespace-nowrap mt-0.5">Mon - Sun (Current Week)</div>
+                            </div>
+                            <button type="button" onclick="shiftKanbanWeek(1)" class="w-7 h-7 rounded-xl hover:bg-neutral-100 flex items-center justify-center text-neutral-600 transition cursor-pointer" title="Next Week">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                            <button type="button" onclick="resetKanbanToCurrentWeek()" class="kanban-this-week-btn px-2.5 py-1 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-[11px] font-bold text-neutral-700 transition cursor-pointer" title="Jump to Current Week">
+                                This Week
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="openKanbanTaskModal()"
+                            class="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-[#F2C94C] hover:bg-[#e5be4f] text-[#131722] text-xs font-extrabold shadow-xs transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                            <span>Add Task</span>
+                        </button>
+
+                        <button type="button" onclick="syncKanbanFromOrders()" id="kanbanSyncCsvBtn"
+                            class="kanban-toolbar-pill flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white hover:bg-neutral-50 border border-neutral-200/80 text-xs font-bold text-[#1a1a1a] shadow-xs transition cursor-pointer"
+                            title="Auto-import pending trials &amp; deliveries from uploaded Calendar / Tailoring CSV">
+                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            <span>Sync Orders</span>
+                        </button>
+
+                        <!-- Category Filter -->
+                        <div class="kanban-toolbar-pill flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+                            <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                            <select id="kanbanCategoryFilter" onchange="renderKanbanBoard()"
+                                class="bg-transparent text-xs font-bold text-[#1a1a1a] focus:outline-none cursor-pointer">
+                                <option value="ALL">All Types</option>
+                                <option value="TRIAL">Trial / Fitting</option>
+                                <option value="DELIVERY">Final Delivery</option>
+                                <option value="ALTERATION">Alteration</option>
+                                <option value="INSPECTION">Inspection</option>
+                                <option value="MEASUREMENT">Measurement</option>
+                            </select>
+                        </div>
+
+                        <!-- Status Filter -->
+                        <div class="kanban-toolbar-pill flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+                            <select id="kanbanStatusFilter" onchange="renderKanbanBoard()"
+                                class="bg-transparent text-xs font-bold text-[#1a1a1a] focus:outline-none cursor-pointer">
+                                <option value="ALL">All Status</option>
+                                <option value="Pending">Pending</option>
+                                <option value="In-Progress">In-Progress</option>
+                                <option value="Ready">Ready</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+
+                        <!-- Sort Mode -->
+                        <button type="button" onclick="toggleKanbanSort()" id="kanbanSortBtn"
+                            class="kanban-toolbar-pill flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white hover:bg-neutral-50 border border-neutral-200/80 text-xs font-bold text-[#1a1a1a] shadow-xs transition cursor-pointer"
+                            title="Toggle card sorting (FCFS vs Time of Day)">
+                            <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                            <span id="kanbanSortLabel">Sort: FCFS</span>
+                        </button>
+
+                        <div id="kanbanClearDropdownWrap" class="relative">
+                            <button type="button" onclick="toggleKanbanClearMenu(event)" id="kanbanClearWeekBtn"
+                                class="hidden flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-bold transition cursor-pointer"
+                                title="Clear tasks">
+                                <span>Clear</span>
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="kanbanClearMenu"
+                                class="hidden absolute right-0 top-full mt-2 w-52 bg-white rounded-2xl border border-neutral-200/80 shadow-xl z-40 py-1.5 overflow-hidden">
+                                <button type="button" onclick="clearKanbanScope('auto')"
+                                    class="w-full px-3.5 py-2 text-left text-xs font-bold text-neutral-700 hover:bg-neutral-50 flex items-center justify-between gap-2 transition cursor-pointer">
+                                    <span>Clear Auto-Imports</span>
+                                    <span id="clearCountAuto" class="px-1.5 py-0.5 rounded-full bg-neutral-100 text-neutral-500 text-[10px] font-bold">0</span>
+                                </button>
+                                <button type="button" onclick="clearKanbanScope('user')"
+                                    class="w-full px-3.5 py-2 text-left text-xs font-bold text-neutral-700 hover:bg-neutral-50 flex items-center justify-between gap-2 transition cursor-pointer">
+                                    <span>Clear User Tasks</span>
+                                    <span id="clearCountUser" class="px-1.5 py-0.5 rounded-full bg-neutral-100 text-neutral-500 text-[10px] font-bold">0</span>
+                                </button>
+                                <div class="my-1 border-t border-neutral-100 kanban-clear-divider"></div>
+                                <button type="button" onclick="clearKanbanScope('all')"
+                                    class="w-full px-3.5 py-2 text-left text-xs font-extrabold text-rose-600 hover:bg-rose-50 flex items-center justify-between gap-2 transition cursor-pointer">
+                                    <span>Clear All Week</span>
+                                    <span id="clearCountAll" class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-600 text-[10px] font-bold">0</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kanban Main Workspace: Dark Placeholders Panel + 7x3 Board -->
+                <div class="flex-1 flex flex-col lg:flex-row gap-4 min-h-0">
+
+                    <!-- Left Placeholders Column (Clone-on-Drag Chips) -->
+                    <aside class="kanban-placeholders-panel w-full lg:w-[184px] flex-shrink-0 rounded-3xl p-3.5 flex flex-col gap-2.5 shadow-lg">
+                        <div class="flex items-center justify-between px-1 pb-1 border-b border-white/10">
+                            <span class="text-[10px] font-extrabold text-neutral-400 uppercase tracking-widest">Placeholders</span>
+                            <span class="text-[9px] font-semibold text-neutral-500" title="Drag onto any day slot">Drag</span>
+                        </div>
+
+                        <div id="kanbanPlaceholdersList" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-2.5">
+                            <!-- Rendered by renderKanbanPlaceholders() -->
+                        </div>
+
+                        <button type="button" onclick="openKanbanTypeModal()"
+                            class="mt-auto w-full py-2.5 px-3 rounded-2xl border border-dashed border-white/20 hover:border-[#F2C94C] text-neutral-300 hover:text-[#F2C94C] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                            <span>New Type</span>
+                        </button>
+                    </aside>
+
+                    <!-- 7-Day x 3-Swimlane Kanban Grid -->
+                    <div class="kanban-board-surface flex-1 bg-white rounded-3xl border border-neutral-200/80 shadow-sm flex flex-col min-w-0 overflow-hidden">
+                        <!-- Auto-Import Hint Bar (stays visible until auto-imported CSV orders are loaded for this week) -->
+                        <div id="kanbanEmptyHintBar" class="hidden px-4 py-2.5 bg-amber-50/80 border-b border-amber-200/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span id="kanbanEmptyHintText" class="font-semibold text-amber-900">
+                                This week starts clean. Drag any placeholder chip from the left panel into a day slot, click <strong>+ Add Task</strong>, or import uploaded orders.
+                            </span>
+                            <button type="button" onclick="syncKanbanFromOrders()"
+                                class="px-3 py-1 rounded-xl bg-[#131722] text-[#F2C94C] font-bold text-[11px] hover:bg-black transition cursor-pointer">
+                                Auto-Import Pending CSV Orders
+                            </button>
+                        </div>
+
+                        <div class="kanban-grid-scroll flex-1 overflow-auto">
+                            <div id="kanbanGridMount" class="min-w-[1050px] flex flex-col">
+                                <!-- Rendered dynamically by renderKanbanBoard() -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== 2. CLASSIC MONTH / WEEK CALENDAR & FOLLOW-UPS VIEW ===== -->
+            <div id="calendarClassicView" class="hidden flex-1 flex flex-col xl:flex-row gap-8 min-h-0">
             
             <!-- Left Side: Calendar Grid -->
             <div class="flex-1 flex flex-col">
                 <!-- Calendar Toolbar -->
                 <div class="flex items-center justify-between mb-6">
                     <div class="flex items-center gap-4">
-                        <h1 class="text-3xl font-extrabold tracking-tight" id="currentMonthYear">July 2026</h1>
-                        <div class="flex bg-white/60 backdrop-blur-md rounded-full p-1 border border-white shadow-sm">
-                            <button id="viewMonthBtn" class="pill-nav-active px-4 py-1.5 rounded-full text-xs font-bold" onclick="setView('month')">Month</button>
-                            <button id="viewWeekBtn" class="pill-nav px-4 py-1.5 rounded-full text-xs font-bold" onclick="setView('week')">Week</button>
-                        </div>
+                        <h2 class="text-2xl font-extrabold tracking-tight" id="currentMonthYear">July 2026</h2>
                     </div>
                     <div class="flex items-center gap-3">
                         <button class="glass-btn px-4 py-2 rounded-full text-sm font-bold shadow-sm" onclick="renderCalendar(-1)">
@@ -1022,6 +1619,197 @@
         </div>
         </main>
 
+        <!-- ===== KANBAN RAPID TASK INLINE MODAL ===== -->
+        <div id="kanbanTaskModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="kanban-modal-card bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-neutral-200/80">
+                <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+                    <div>
+                        <span id="kanbanModalBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1">TRIAL</span>
+                        <h3 id="kanbanModalTitle" class="text-base font-extrabold text-[#1a1a1a]">Schedule Tailoring Task</h3>
+                    </div>
+                    <button type="button" onclick="closeKanbanTaskModal()" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center text-neutral-500 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <form id="kanbanTaskForm" onsubmit="saveKanbanTaskForm(event)" class="mt-4 flex flex-col gap-3 text-xs">
+                    <input type="hidden" id="kanbanFormTaskId">
+                    <input type="hidden" id="kanbanFormOrigCellKey">
+                    <input type="hidden" id="kanbanFormCustomLabel">
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold text-neutral-700 block mb-1">Category</label>
+                            <select id="kanbanFormCategory" onchange="onKanbanModalCategoryChange()"
+                                class="w-full px-3 py-2 rounded-xl border border-neutral-200 text-xs font-semibold">
+                                <option value="TRIAL">Trial / Fitting</option>
+                                <option value="DELIVERY">Final Delivery</option>
+                                <option value="ALTERATION">Alteration / Retouch</option>
+                                <option value="INSPECTION">Fabric Inspection</option>
+                                <option value="MEASUREMENT">Measurement / Review</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-bold text-neutral-700 block mb-1">Sales Order #</label>
+                            <input type="text" id="kanbanFormOrderId" list="kanbanOrderSuggestions" placeholder="e.g. SO27022646"
+                                oninput="onKanbanOrderIdInput(this.value)"
+                                class="w-full px-3 py-2 rounded-xl border border-neutral-200 text-xs font-semibold uppercase">
+                            <datalist id="kanbanOrderSuggestions"></datalist>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="font-bold text-neutral-700 block mb-1">Task Title / Garment <span class="text-rose-500">*</span></label>
+                        <input type="text" id="kanbanFormTitle" required placeholder="e.g. Trial (Suit) or Final QC Check"
+                            class="w-full px-3 py-2 rounded-xl border border-neutral-200 text-xs font-semibold">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="font-bold text-neutral-700 block mb-1">Day</label>
+                            <select id="kanbanFormDay" class="w-full px-2.5 py-2 rounded-xl border border-neutral-200 text-xs font-semibold">
+                                <option value="MON">Monday</option>
+                                <option value="TUE">Tuesday</option>
+                                <option value="WED">Wednesday</option>
+                                <option value="THU">Thursday</option>
+                                <option value="FRI">Friday</option>
+                                <option value="SAT">Saturday</option>
+                                <option value="SUN">Sunday</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-bold text-neutral-700 block mb-1">Time Slot</label>
+                            <select id="kanbanFormSlot" onchange="onKanbanSlotSelectChange()" class="w-full px-2.5 py-2 rounded-xl border border-neutral-200 text-xs font-semibold">
+                                <option value="MORNING">Morning</option>
+                                <option value="AFTERNOON">Afternoon</option>
+                                <option value="EVENING">Evening</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-bold text-neutral-700 block mb-1">Time <span class="text-[9px] font-medium text-neutral-400">(auto-splits)</span></label>
+                            <input type="text" id="kanbanFormTime" list="kanbanTimeSuggestions" placeholder="10:30 AM"
+                                oninput="onKanbanTimeInput(this.value)" onchange="onKanbanTimeInput(this.value)"
+                                class="w-full px-2.5 py-2 rounded-xl border border-neutral-200 text-xs font-semibold">
+                            <datalist id="kanbanTimeSuggestions">
+                                <option value="10:00 AM"></option>
+                                <option value="10:30 AM"></option>
+                                <option value="11:00 AM"></option>
+                                <option value="11:30 AM"></option>
+                                <option value="12:00 PM"></option>
+                                <option value="01:00 PM"></option>
+                                <option value="02:00 PM"></option>
+                                <option value="03:00 PM"></option>
+                                <option value="04:00 PM"></option>
+                                <option value="05:00 PM"></option>
+                                <option value="06:00 PM"></option>
+                                <option value="07:00 PM"></option>
+                                <option value="08:00 PM"></option>
+                                <option value="09:00 PM"></option>
+                            </datalist>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold text-neutral-700 block mb-1">Status</label>
+                            <select id="kanbanFormStatus" class="w-full px-3 py-2 rounded-xl border border-neutral-200 text-xs font-semibold">
+                                <option value="Pending">Pending</option>
+                                <option value="In-Progress">In-Progress</option>
+                                <option value="Ready">Ready</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-bold text-neutral-700 block mb-1">Board</label>
+                            <select id="kanbanFormBoard" class="w-full px-3 py-2 rounded-xl border border-neutral-200 text-xs font-semibold">
+                                <option value="Main Workshop">Main Workshop</option>
+                                <option value="Trial Fittings">Trial Fittings</option>
+                                <option value="Alterations Desk">Alterations Desk</option>
+                                <option value="Ready Dispatch">Ready Dispatch</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="font-bold text-neutral-700 block mb-1">Assigned To</label>
+                        <input type="text" id="kanbanFormAssignedTo" list="kanbanAssigneeSuggestions" placeholder="e.g. Master Tailor, Stylist Team"
+                            class="w-full px-3 py-2 rounded-xl border border-neutral-200 text-xs font-medium">
+                        <datalist id="kanbanAssigneeSuggestions"></datalist>
+                    </div>
+
+                    <div>
+                        <label class="font-bold text-neutral-700 block mb-1">Notes (Optional)</label>
+                        <input type="text" id="kanbanFormNotes" placeholder="Customer name, sleeve alteration notes..."
+                            class="w-full px-3 py-2 rounded-xl border border-neutral-200 text-xs font-medium">
+                    </div>
+
+                    <div id="kanbanDeleteConfirmRow" class="hidden flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-800">
+                        <span class="font-bold text-[11px]">Delete this task permanently?</span>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <button type="button" onclick="cancelDeleteEditingKanbanTask()"
+                                class="px-2.5 py-1 rounded-lg bg-white border border-neutral-200 text-neutral-700 font-bold text-[11px] hover:bg-neutral-50 transition cursor-pointer">
+                                Cancel
+                            </button>
+                            <button type="button" onclick="confirmDeleteEditingKanbanTask()"
+                                class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[11px] transition cursor-pointer">
+                                Confirm Delete
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="kanbanModalActionsBar" class="flex items-center justify-between gap-2 pt-3 border-t border-neutral-100">
+                        <button type="button" id="kanbanDeleteTaskBtn" onclick="promptDeleteEditingKanbanTask()"
+                            class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold transition cursor-pointer">
+                            Delete
+                        </button>
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button type="button" onclick="closeKanbanTaskModal()"
+                                class="px-4 py-2 rounded-xl border border-neutral-200 hover:bg-neutral-50 text-neutral-600 font-semibold transition cursor-pointer">
+                                Cancel
+                            </button>
+                            <button type="submit"
+                                class="px-5 py-2 rounded-xl bg-[#131722] hover:bg-black text-[#F2C94C] font-extrabold transition shadow-xs cursor-pointer">
+                                Save Task
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ===== NEW CUSTOM PLACEHOLDER TYPE MODAL ===== -->
+        <div id="kanbanTypeModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="kanban-modal-card bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-neutral-200/80">
+                <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+                    <h3 class="text-base font-extrabold text-[#1a1a1a]">New Placeholder Type</h3>
+                    <button type="button" onclick="closeKanbanTypeModal()" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center text-neutral-500 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <form onsubmit="saveKanbanCustomType(event)" class="mt-4 flex flex-col gap-3 text-xs">
+                    <div>
+                        <label class="font-bold text-neutral-700 block mb-1">Type Name <span class="text-rose-500">*</span></label>
+                        <input type="text" id="kanbanCustomTypeName" required placeholder="e.g. Urgent Pressing or QC Check"
+                            class="w-full px-3 py-2 rounded-xl border border-neutral-200 text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label class="font-bold text-neutral-700 block mb-1">Color Category</label>
+                        <select id="kanbanCustomTypeCategory" class="w-full px-3 py-2 rounded-xl border border-neutral-200 text-xs font-semibold">
+                            <option value="TRIAL">Blue (Trial)</option>
+                            <option value="DELIVERY">Green (Delivery)</option>
+                            <option value="ALTERATION">Warm Yellow (Alteration)</option>
+                            <option value="INSPECTION">Teal / Cyan (Inspection)</option>
+                            <option value="MEASUREMENT">Lavender (Measurement)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100">
+                        <button type="button" onclick="closeKanbanTypeModal()" class="px-4 py-2 rounded-xl border border-neutral-200 text-neutral-600 font-semibold cursor-pointer">Cancel</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#131722] text-[#F2C94C] font-extrabold cursor-pointer">Add Type</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <div class="mt-auto py-4 text-center text-neutral-400 text-[10px] font-extrabold uppercase tracking-widest">
             Manager &copy; 2026
         </div>
@@ -1140,6 +1928,10 @@
                         badge.style.filter = 'none';
                     }
                 });
+
+                if (typeof applyKanbanSearchFilter === 'function') {
+                    applyKanbanSearchFilter(q);
+                }
             });
         }
 
@@ -1223,7 +2015,11 @@
                 }
 
                 if (saved) {
-                    const orders = JSON.parse(saved);
+                    let orders = JSON.parse(saved);
+                    if (rawSync && Array.isArray(orders) && !orders.some(o => Object.prototype.hasOwnProperty.call(o, 'ccaName')) && parser && typeof parser.parseTailoringCSV === 'function') {
+                        orders = parser.parseTailoringCSV(rawSync);
+                        localStorage.setItem('calendar_orders', JSON.stringify(orders));
+                    }
                     if (parser && typeof parser.getCustomerLookupFromPO === 'function') {
                         const lookup = parser.getCustomerLookupFromPO();
                         orders.forEach(o => {
@@ -1825,13 +2621,35 @@
             } catch (e) { console.error("Error loading tailoring events", e); }
         }
 
-        let currentView = 'month';
+        let currentView = 'kanban';
 
         function setView(view) {
-            currentView = view;
-            document.getElementById('viewMonthBtn').className = view === 'month' ? 'pill-nav-active px-4 py-1.5 rounded-full text-xs font-bold' : 'pill-nav px-4 py-1.5 rounded-full text-xs font-bold';
-            document.getElementById('viewWeekBtn').className = view === 'week' ? 'pill-nav-active px-4 py-1.5 rounded-full text-xs font-bold' : 'pill-nav px-4 py-1.5 rounded-full text-xs font-bold';
-            renderCalendar(0);
+            const validViews = ['kanban', 'month', 'week'];
+            currentView = validViews.includes(view) ? view : 'kanban';
+            try { localStorage.setItem('pnr_calendar_active_view', currentView); } catch (e) {}
+
+            const kanbanBtn = document.getElementById('viewKanbanBtn');
+            const monthBtn = document.getElementById('viewMonthBtn');
+            const weekBtn = document.getElementById('viewWeekBtn');
+            const kanbanSec = document.getElementById('kanbanBoardView');
+            const classicSec = document.getElementById('calendarClassicView');
+            const headingEl = document.getElementById('pageMainHeading');
+
+            if (kanbanBtn) kanbanBtn.className = currentView === 'kanban' ? 'pill-nav-active px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer' : 'pill-nav px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer';
+            if (monthBtn) monthBtn.className = currentView === 'month' ? 'pill-nav-active px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer' : 'pill-nav px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer';
+            if (weekBtn) weekBtn.className = currentView === 'week' ? 'pill-nav-active px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer' : 'pill-nav px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer';
+
+            if (currentView === 'kanban') {
+                if (kanbanSec) kanbanSec.classList.remove('hidden');
+                if (classicSec) classicSec.classList.add('hidden');
+                if (headingEl) headingEl.textContent = 'Weekly Kanban Board';
+                renderKanbanBoard();
+            } else {
+                if (kanbanSec) kanbanSec.classList.add('hidden');
+                if (classicSec) classicSec.classList.remove('hidden');
+                if (headingEl) headingEl.textContent = 'Tailoring Calendar';
+                renderCalendar(0);
+            }
         }
 
         function renderCalendar(offset = 0) {
@@ -1990,12 +2808,1376 @@
             });
         }
 
+        // ============================================================
+        // 7-DAY TAILORING & FITTINGS KANBAN BOARD ENGINE
+        // ============================================================
+        const KANBAN_STORAGE_KEY = 'pnr_tailoring_kanban_v1';
+        const KANBAN_IDB_NAME = 'pnr_tailoring_kanban_db';
+        const KANBAN_IDB_STORE = 'kanban_state';
+
+        const KANBAN_DAYS = [
+            { id: 'MON', label: 'Monday', headerClass: 'bg-blue-100/90 text-blue-900 border-blue-200/70' },
+            { id: 'TUE', label: 'Tuesday', headerClass: 'bg-purple-100/90 text-purple-900 border-purple-200/70' },
+            { id: 'WED', label: 'Wednesday', headerClass: 'bg-rose-100/90 text-rose-900 border-rose-200/70' },
+            { id: 'THU', label: 'Thursday', headerClass: 'bg-amber-100/90 text-amber-900 border-amber-200/70' },
+            { id: 'FRI', label: 'Friday', headerClass: 'bg-emerald-100/90 text-emerald-900 border-emerald-200/70' },
+            { id: 'SAT', label: 'Saturday', headerClass: 'bg-orange-100/90 text-orange-900 border-orange-200/70' },
+            { id: 'SUN', label: 'Sunday', headerClass: 'bg-teal-100/90 text-teal-900 border-teal-200/70' }
+        ];
+
+        const KANBAN_SLOTS = [
+            { id: 'MORNING', label: 'Morning', range: '10:00 AM - 12:00 PM', defaultTime: '10:30 AM', iconPath: 'M12 3v1m0 16v1m9-9h-1m-16 0H1m15.364 1.636l.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z', iconColor: 'text-sky-500' },
+            { id: 'AFTERNOON', label: 'Afternoon', range: '12:00 PM - 05:00 PM', defaultTime: '03:00 PM', iconPath: 'M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414M16 12a4 4 0 11-8 0 4 4 0 018 0z', iconColor: 'text-amber-500' },
+            { id: 'EVENING', label: 'Evening', range: '05:00 PM - 09:00 PM', defaultTime: '06:00 PM', iconPath: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z', iconColor: 'text-indigo-500' }
+        ];
+
+        const KANBAN_CATEGORIES = {
+            TRIAL: {
+                id: 'TRIAL',
+                label: 'Trial / Fitting',
+                shortLabel: 'Trial',
+                cardClass: 'kcat-TRIAL',
+                chipBg: 'bg-blue-400/90 hover:bg-blue-400 text-[#0E1117]',
+                badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+                iconPath: 'M9 7h6m-6 4h6m-6 4h4M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z'
+            },
+            DELIVERY: {
+                id: 'DELIVERY',
+                label: 'Final Delivery',
+                shortLabel: 'Delivery',
+                cardClass: 'kcat-DELIVERY',
+                chipBg: 'bg-green-400/90 hover:bg-green-400 text-[#0E1117]',
+                badgeClass: 'bg-green-100 text-green-800 border-green-200',
+                iconPath: 'M5 8h14l1 12H4L5 8zm4 0V6a3 3 0 016 0v2'
+            },
+            ALTERATION: {
+                id: 'ALTERATION',
+                label: 'Alteration / Retouch',
+                shortLabel: 'Alteration',
+                cardClass: 'kcat-ALTERATION',
+                chipBg: 'bg-[#F2C94C] hover:bg-[#f6d469] text-[#0E1117]',
+                badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+                iconPath: 'M14.121 14.121L19 19m-7-7l-7-7m7 7l-2.121 2.121m4.242 4.242a3 3 0 11-4.242-4.242m0 0a3 3 0 10-4.242-4.242'
+            },
+            INSPECTION: {
+                id: 'INSPECTION',
+                label: 'Fabric Inspection',
+                shortLabel: 'Inspection',
+                cardClass: 'kcat-INSPECTION',
+                chipBg: 'bg-cyan-400/90 hover:bg-cyan-400 text-[#0E1117]',
+                badgeClass: 'bg-cyan-100 text-cyan-800 border-cyan-200',
+                iconPath: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'
+            },
+            MEASUREMENT: {
+                id: 'MEASUREMENT',
+                label: 'Measurement / Review',
+                shortLabel: 'Measurement',
+                cardClass: 'kcat-MEASUREMENT',
+                chipBg: 'bg-violet-400/90 hover:bg-violet-400 text-[#0E1117]',
+                badgeClass: 'bg-violet-100 text-violet-800 border-violet-200',
+                iconPath: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'
+            }
+        };
+
+        let kanbanWeekAnchor = getMondayOfWeek(new Date());
+        let kanbanSortMode = 'fcfs'; // 'fcfs' | 'time'
+        let kanbanDragPayload = null;
+        let kanbanAutosaveTimer = null;
+        let kanbanSyncChannel = null;
+        try {
+            if (typeof BroadcastChannel !== 'undefined') {
+                kanbanSyncChannel = new BroadcastChannel('pnr_kanban_sync');
+            }
+        } catch (e) {}
+
+        let kanbanStore = {
+            version: 1,
+            activeBoard: 'Main Workshop',
+            currentWeek: getISOWeekString(new Date()),
+            collapsedSlots: { MORNING: false, AFTERNOON: false, EVENING: false },
+            customTypes: [],
+            weeks: {}
+        };
+
+        function escapeKanbanHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getMondayOfWeek(dateInput) {
+            const d = new Date(dateInput);
+            d.setHours(0, 0, 0, 0);
+            const day = d.getDay();
+            const diff = day === 0 ? -6 : 1 - day;
+            d.setDate(d.getDate() + diff);
+            return d;
+        }
+
+        function getISOWeekString(dateInput) {
+            const d = new Date(dateInput);
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+            const week1 = new Date(d.getFullYear(), 0, 4);
+            const weekNum = 1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
+            return `${d.getFullYear()}-W${String(weekNum).padStart(2, '0')}`;
+        }
+
+        function getTodayKanbanDayId() {
+            const idx = new Date().getDay(); // 0=Sun..6=Sat
+            return idx === 0 ? 'SUN' : KANBAN_DAYS[idx - 1].id;
+        }
+
+        function getWeekDayDates(mondayDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return KANBAN_DAYS.map((dayObj, i) => {
+                const dt = new Date(mondayDate);
+                dt.setDate(mondayDate.getDate() + i);
+                return {
+                    ...dayObj,
+                    dateObj: dt,
+                    shortDate: `${mNames[dt.getMonth()]} ${dt.getDate()}`,
+                    dateKey: formatDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate()),
+                    isToday: dt.getTime() === today.getTime()
+                };
+            });
+        }
+
+        function buildEmptyWeekCells() {
+            const cells = {};
+            KANBAN_DAYS.forEach(d => {
+                KANBAN_SLOTS.forEach(s => {
+                    cells[`${d.id}_${s.id}`] = [];
+                });
+            });
+            return cells;
+        }
+
+        function ensureWeekCells(weekKey) {
+            if (!kanbanStore.weeks || typeof kanbanStore.weeks !== 'object') {
+                kanbanStore.weeks = {};
+            }
+            if (!kanbanStore.weeks[weekKey] || typeof kanbanStore.weeks[weekKey] !== 'object') {
+                kanbanStore.weeks[weekKey] = buildEmptyWeekCells();
+            } else {
+                KANBAN_DAYS.forEach(d => {
+                    KANBAN_SLOTS.forEach(s => {
+                        const k = `${d.id}_${s.id}`;
+                        if (!Array.isArray(kanbanStore.weeks[weekKey][k])) {
+                            kanbanStore.weeks[weekKey][k] = [];
+                        }
+                    });
+                });
+            }
+            return kanbanStore.weeks[weekKey];
+        }
+
+        function getKanbanBoardState() {
+            const weekKey = getISOWeekString(kanbanWeekAnchor);
+            kanbanStore.currentWeek = weekKey;
+            return {
+                currentWeek: weekKey,
+                cells: ensureWeekCells(weekKey)
+            };
+        }
+
+        function openKanbanIndexedDB() {
+            return new Promise((resolve, reject) => {
+                if (typeof indexedDB === 'undefined') {
+                    reject(new Error('IndexedDB unavailable'));
+                    return;
+                }
+                const req = indexedDB.open(KANBAN_IDB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(KANBAN_IDB_STORE)) {
+                        db.createObjectStore(KANBAN_IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error || new Error('IndexedDB error'));
+            });
+        }
+
+        async function writeKanbanToIndexedDB(payload) {
+            try {
+                const db = await openKanbanIndexedDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(KANBAN_IDB_STORE, 'readwrite');
+                    tx.objectStore(KANBAN_IDB_STORE).put(payload, KANBAN_STORAGE_KEY);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+                db.close();
+            } catch (e) {
+                console.warn('IndexedDB Kanban fallback write failed:', e);
+            }
+        }
+
+        async function readKanbanFromIndexedDB() {
+            try {
+                const db = await openKanbanIndexedDB();
+                const val = await new Promise((resolve) => {
+                    const tx = db.transaction(KANBAN_IDB_STORE, 'readonly');
+                    const req = tx.objectStore(KANBAN_IDB_STORE).get(KANBAN_STORAGE_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+                db.close();
+                return val;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function pruneEmptyAndOldWeeks(stateObj, keepWeekKey) {
+            if (!stateObj.weeks) return;
+            const keys = Object.keys(stateObj.weeks).sort();
+            keys.forEach(wk => {
+                if (wk === keepWeekKey) return;
+                const cells = stateObj.weeks[wk];
+                const totalInWeek = Object.values(cells || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+                if (totalInWeek === 0) {
+                    delete stateObj.weeks[wk];
+                }
+            });
+            const remaining = Object.keys(stateObj.weeks).filter(w => w !== keepWeekKey).sort();
+            while (remaining.length > 10) {
+                const oldest = remaining.shift();
+                delete stateObj.weeks[oldest];
+            }
+        }
+
+        function persistKanbanStateNow() {
+            const weekKey = getISOWeekString(kanbanWeekAnchor);
+            kanbanStore.currentWeek = weekKey;
+            const serialized = JSON.stringify(kanbanStore);
+            try {
+                localStorage.setItem(KANBAN_STORAGE_KEY, serialized);
+            } catch (err) {
+                // Storage overflow prevention: prune empty/oldest weeks, retry localStorage, and save to IndexedDB
+                pruneEmptyAndOldWeeks(kanbanStore, weekKey);
+                try {
+                    localStorage.setItem(KANBAN_STORAGE_KEY, JSON.stringify(kanbanStore));
+                } catch (err2) {
+                    console.warn('LocalStorage quota exceeded, switching Kanban persistence to IndexedDB.', err2);
+                }
+                writeKanbanToIndexedDB(kanbanStore);
+            }
+            updateKanbanHeaderCounters();
+            try {
+                if (kanbanSyncChannel) {
+                    kanbanSyncChannel.postMessage({ type: 'kanban_updated', at: Date.now() });
+                }
+            } catch (e) {}
+        }
+
+        function scheduleKanbanAutosave() {
+            updateKanbanHeaderCounters();
+            if (kanbanAutosaveTimer) clearTimeout(kanbanAutosaveTimer);
+            kanbanAutosaveTimer = setTimeout(() => {
+                kanbanAutosaveTimer = null;
+                persistKanbanStateNow();
+            }, 300);
+        }
+
+        function hydrateKanbanStoreObject(parsed) {
+            if (!parsed || typeof parsed !== 'object') return;
+            kanbanStore.version = 1;
+            kanbanStore.activeBoard = parsed.activeBoard || 'Main Workshop';
+            kanbanStore.collapsedSlots = parsed.collapsedSlots || { MORNING: false, AFTERNOON: false, EVENING: false };
+            kanbanStore.customTypes = Array.isArray(parsed.customTypes) ? parsed.customTypes : [];
+            if (parsed.weeks && typeof parsed.weeks === 'object') {
+                kanbanStore.weeks = parsed.weeks;
+            } else if (parsed.cells && parsed.currentWeek) {
+                kanbanStore.weeks = { [parsed.currentWeek]: parsed.cells };
+            } else {
+                kanbanStore.weeks = {};
+            }
+        }
+
+        async function loadKanbanState() {
+            let loaded = false;
+            try {
+                const raw = localStorage.getItem(KANBAN_STORAGE_KEY);
+                if (raw) {
+                    hydrateKanbanStoreObject(JSON.parse(raw));
+                    loaded = true;
+                }
+            } catch (e) {
+                console.warn('Failed parsing localStorage Kanban state:', e);
+            }
+            if (!loaded) {
+                const idbData = await readKanbanFromIndexedDB();
+                if (idbData) {
+                    hydrateKanbanStoreObject(idbData);
+                }
+            }
+            const boardSel = document.getElementById('kanbanBoardSelect');
+            if (boardSel && kanbanStore.activeBoard) {
+                boardSel.value = kanbanStore.activeBoard;
+            }
+            const weekCells = ensureWeekCells(getISOWeekString(kanbanWeekAnchor));
+            if (reconcileWeekTasksByTime(weekCells)) {
+                scheduleKanbanAutosave();
+            }
+        }
+
+        function updateKanbanHeaderCounters() {
+            const { currentWeek, cells } = getKanbanBoardState();
+            const activeWeekTasks = Object.values(cells).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+
+            const todayWeekKey = getISOWeekString(new Date());
+            const todayDayId = getTodayKanbanDayId();
+            const todayWeekCells = (kanbanStore.weeks && kanbanStore.weeks[todayWeekKey]) || {};
+            let todayCount = 0;
+            KANBAN_SLOTS.forEach(s => {
+                const list = todayWeekCells[`${todayDayId}_${s.id}`];
+                if (Array.isArray(list)) todayCount += list.length;
+            });
+
+            const totalEl = document.getElementById('kanbanTotalTasksCounter');
+            const todayEl = document.getElementById('kanbanTodayTasksMeta');
+            if (totalEl) totalEl.textContent = String(activeWeekTasks);
+            if (todayEl) todayEl.textContent = `${todayCount} today · ${currentWeek}`;
+
+            const clearWeekBtn = document.getElementById('kanbanClearWeekBtn');
+            if (clearWeekBtn) clearWeekBtn.classList.toggle('hidden', activeWeekTasks === 0);
+
+            const counts = getKanbanClearCounts(cells);
+            updateKanbanClearMenuCounts(cells, counts);
+
+            const emptyHint = document.getElementById('kanbanEmptyHintBar');
+            const emptyHintText = document.getElementById('kanbanEmptyHintText');
+            if (emptyHint) {
+                emptyHint.classList.toggle('hidden', counts.auto > 0);
+            }
+            if (emptyHintText) {
+                emptyHintText.innerHTML = counts.user > 0
+                    ? 'Pending CSV orders have not been auto-imported for this week yet.'
+                    : 'This week starts clean. Drag any placeholder chip from the left panel into a day slot, click \x3Cstrong>+ Add Task\x3C/strong>, or import uploaded orders.';
+            }
+        }
+
+        function isAutoImportedKanbanTask(task) {
+            if (!task) return false;
+            if (task.isAutoImported === true) return true;
+            if (task.isManual) return false;
+            return Boolean(task.orderId && /^(Trial|Delivery)\s*\(/i.test(task.title || ''));
+        }
+
+        function getKanbanClearCounts(cells) {
+            let auto = 0;
+            let user = 0;
+            Object.values(cells || {}).forEach(arr => {
+                if (!Array.isArray(arr)) return;
+                arr.forEach(t => {
+                    if (isAutoImportedKanbanTask(t)) auto++;
+                    else user++;
+                });
+            });
+            return { auto, user, all: auto + user };
+        }
+
+        function updateKanbanClearMenuCounts(cells, precomputedCounts = null) {
+            const counts = precomputedCounts || getKanbanClearCounts(cells || getKanbanBoardState().cells);
+            const autoEl = document.getElementById('clearCountAuto');
+            const userEl = document.getElementById('clearCountUser');
+            const allEl = document.getElementById('clearCountAll');
+            if (autoEl) autoEl.textContent = String(counts.auto);
+            if (userEl) userEl.textContent = String(counts.user);
+            if (allEl) allEl.textContent = String(counts.all);
+        }
+
+        function renderKanbanPlaceholders() {
+            const container = document.getElementById('kanbanPlaceholdersList');
+            if (!container) return;
+
+            const baseItems = Object.values(KANBAN_CATEGORIES).map(cat => ({
+                category: cat.id,
+                label: cat.label,
+                chipBg: cat.chipBg,
+                iconPath: cat.iconPath,
+                isCustom: false
+            }));
+
+            const customItems = (kanbanStore.customTypes || []).map(ct => {
+                const base = KANBAN_CATEGORIES[ct.category] || KANBAN_CATEGORIES.TRIAL;
+                return {
+                    id: ct.id,
+                    category: base.id,
+                    label: ct.label,
+                    chipBg: base.chipBg,
+                    iconPath: base.iconPath,
+                    isCustom: true
+                };
+            });
+
+            const allChips = [...baseItems, ...customItems];
+            container.innerHTML = allChips.map(item => {
+                const customAttr = item.isCustom ? escapeKanbanHtml(item.label) : '';
+                return `
+                    <div draggable="true"
+                        ondragstart="handlePlaceholderDragStart(event, '${item.category}', this.dataset.customLabel)"
+                        onclick="openKanbanTaskModal({ category: '${item.category}', customLabel: this.dataset.customLabel })"
+                        data-category="${item.category}"
+                        data-custom-label="${customAttr}"
+                        class="placeholder-chip ${item.chipBg} rounded-2xl px-3 py-3 flex flex-col items-center justify-center text-center gap-1.5 shadow-sm relative group"
+                        title="Drag onto any day/time cell or click to schedule">
+                        \x3Csvg class="w-4 h-4 opacity-85" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            \x3Cpath stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${item.iconPath}"/>
+                        \x3C/svg>
+                        <span class="text-[11px] font-extrabold leading-tight">${escapeKanbanHtml(item.label)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function parseTimeToMinutes(timeStr) {
+            if (!timeStr) return 9999;
+            const m = String(timeStr).trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+            if (!m) return 9999;
+            let hh = parseInt(m[1], 10);
+            const mm = m[2] ? parseInt(m[2], 10) : 0;
+            if (isNaN(hh) || isNaN(mm) || mm < 0 || mm > 59) return 9999;
+            const mer = (m[3] || '').toUpperCase();
+            if (mer) {
+                if (hh < 1 || hh > 12) return 9999;
+                if (mer === 'PM' && hh < 12) hh += 12;
+                if (mer === 'AM' && hh === 12) hh = 0;
+            } else if (hh < 0 || hh > 23) {
+                return 9999;
+            }
+            return hh * 60 + mm;
+        }
+
+        function resolveSlotFromTime(timeStr, fallbackSlot = 'MORNING') {
+            const mins = parseTimeToMinutes(timeStr);
+            if (mins === 9999) return fallbackSlot;
+            // Morning: before 12:00 PM (10:00 AM - 12:00 PM)
+            if (mins < 12 * 60) return 'MORNING';
+            // Afternoon: 12:00 PM - 04:59 PM
+            if (mins < 17 * 60) return 'AFTERNOON';
+            // Evening: 05:00 PM - 09:00 PM+
+            return 'EVENING';
+        }
+
+        function formatMinutesToDisplay(mins, fallbackTime) {
+            if (mins === 9999) return fallbackTime;
+            const h24 = Math.floor(mins / 60) % 24;
+            const mm = mins % 60;
+            const mer = h24 >= 12 ? 'PM' : 'AM';
+            const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+            return `${String(h12).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${mer}`;
+        }
+
+        function reconcileWeekTasksByTime(cells) {
+            if (!cells || typeof cells !== 'object') return false;
+            let moved = false;
+            KANBAN_DAYS.forEach(d => {
+                KANBAN_SLOTS.forEach(s => {
+                    const sourceKey = `${d.id}_${s.id}`;
+                    const list = cells[sourceKey];
+                    if (!Array.isArray(list)) return;
+                    for (let i = list.length - 1; i >= 0; i--) {
+                        const task = list[i];
+                        if (!task || !task.time) continue;
+                        const targetSlot = resolveSlotFromTime(task.time, s.id);
+                        if (targetSlot !== s.id) {
+                            list.splice(i, 1);
+                            task.day = d.id;
+                            task.slot = targetSlot;
+                            const targetKey = `${d.id}_${targetSlot}`;
+                            if (!Array.isArray(cells[targetKey])) cells[targetKey] = [];
+                            cells[targetKey].push(task);
+                            moved = true;
+                        }
+                    }
+                });
+            });
+            return moved;
+        }
+
+        function getKanbanStatusDotClass(statusStr) {
+            const s = String(statusStr || '').trim().toUpperCase();
+            if (!s || s === 'PENDING' || s === 'WORK NOT STARTED') return 'bg-neutral-400';
+            if (s === 'COMPLETED' || s.includes('DELIVER') || s.includes('DELVER') || s === 'READY' || s.includes('READY AT STORE') || s.includes('READY STORE') || s.includes('QC') || s.includes('FINISHED')) {
+                return 'bg-emerald-500';
+            }
+            return 'bg-amber-500';
+        }
+
+        function refreshKanbanStatusFilterOptions(cells) {
+            const sel = document.getElementById('kanbanStatusFilter');
+            if (!sel) return;
+            const prevVal = sel.value || 'ALL';
+            const baseStatuses = ['Pending', 'In-Progress', 'Ready', 'Completed'];
+            const extraStatuses = new Set();
+            Object.values(cells || {}).forEach(arr => {
+                if (!Array.isArray(arr)) return;
+                arr.forEach(t => {
+                    if (t && t.status && !baseStatuses.includes(t.status)) {
+                        extraStatuses.add(t.status);
+                    }
+                });
+            });
+
+            const allOptions = [...baseStatuses, ...Array.from(extraStatuses).sort()];
+            sel.innerHTML = '\x3Coption value="ALL">All Status\x3C/option>' +
+                allOptions.map(st => `\x3Coption value="${escapeKanbanHtml(st)}">${escapeKanbanHtml(st)}\x3C/option>`).join('');
+            sel.value = allOptions.includes(prevVal) ? prevVal : 'ALL';
+        }
+
+        function getFilteredSortedTasks(rawList) {
+            const catFilter = document.getElementById('kanbanCategoryFilter')?.value || 'ALL';
+            const statusFilter = document.getElementById('kanbanStatusFilter')?.value || 'ALL';
+            const activeBoard = document.getElementById('kanbanBoardSelect')?.value || kanbanStore.activeBoard || 'Main Workshop';
+
+            const filtered = (rawList || []).filter(t => {
+                if (!t) return false;
+                if (activeBoard !== 'ALL' && t.board && t.board !== activeBoard) return false;
+                if (catFilter !== 'ALL' && t.category !== catFilter) return false;
+                if (statusFilter !== 'ALL' && t.status !== statusFilter) return false;
+                return true;
+            });
+
+            if (kanbanSortMode === 'time') {
+                return [...filtered].sort((a, b) => {
+                    const diff = parseTimeToMinutes(a.time) - parseTimeToMinutes(b.time);
+                    return diff !== 0 ? diff : ((a.created_at || 0) - (b.created_at || 0));
+                });
+            }
+            // FCFS default: keep insertion order / created_at ascending
+            return [...filtered].sort((a, b) => (a.created_at || 0) - (b.created_at || 0));
+        }
+
+        function renderKanbanBoard() {
+            const mount = document.getElementById('kanbanGridMount');
+            if (!mount) return;
+
+            const { currentWeek, cells } = getKanbanBoardState();
+            const weekDays = getWeekDayDates(kanbanWeekAnchor);
+
+            // Update Week label
+            const weekLabelEl = document.getElementById('kanbanWeekRangeLabel');
+            if (weekLabelEl && weekDays.length === 7) {
+                const isCurrentWeek = currentWeek === getISOWeekString(new Date());
+                weekLabelEl.textContent = isCurrentWeek
+                    ? `${weekDays[0].shortDate} - ${weekDays[6].shortDate} (Current Week)`
+                    : `${weekDays[0].shortDate} - ${weekDays[6].shortDate} (${currentWeek})`;
+            }
+
+            renderKanbanPlaceholders();
+            refreshKanbanStatusFilterOptions(cells);
+
+            // Header Row (7 Equal Day Columns)
+            let html = `
+                <div class="kanban-days-header grid grid-cols-7 kanban-row-divider sticky top-0 z-10 bg-white/95 backdrop-blur-xs">
+                    ${weekDays.map(d => `
+                        <div class="kanban-day-hdr-cell p-2.5">
+                            <div data-day="${d.id}" class="kanban-day-hdr-pill ${d.headerClass} border rounded-xl py-2 px-2 text-center relative ${d.isToday ? 'is-today-pill ring-2 ring-[#F2C94C]' : ''}">
+                                ${d.isToday ? '<span class="absolute -top-1.5 right-2 px-1.5 py-0.2 rounded-full bg-[#131722] text-[#F2C94C] text-[8px] font-extrabold uppercase tracking-wider">Today</span>' : ''}
+                                <div class="text-xs font-extrabold leading-tight">${d.label}</div>
+                                <div class="text-[11px] font-semibold opacity-75 mt-0.5">${d.shortDate}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            // 3 Swimlane Rows (MORNING, AFTERNOON, EVENING)
+            KANBAN_SLOTS.forEach(slot => {
+                const isCollapsed = !!(kanbanStore.collapsedSlots && kanbanStore.collapsedSlots[slot.id]);
+                let slotCount = 0;
+                weekDays.forEach(d => {
+                    const cellList = getFilteredSortedTasks(cells[`${d.id}_${slot.id}`] || []);
+                    slotCount += cellList.length;
+                });
+
+                html += `
+                    <div data-slot="${slot.id}" class="kanban-swimlane-bar kanban-row-divider flex items-center justify-between px-4 py-2 bg-neutral-50/95">
+                        <button type="button" onclick="toggleKanbanSwimlane('${slot.id}')"
+                            class="flex items-center gap-2 text-xs font-extrabold text-[#1a1a1a] hover:text-black cursor-pointer">
+                            \x3Csvg class="w-4 h-4 ${slot.iconColor}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                \x3Cpath stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${slot.iconPath}"/>
+                            \x3C/svg>
+                            <span>${slot.label}</span>
+                            <span class="kanban-swimlane-count px-2 py-0.5 rounded-full bg-white border border-neutral-200 text-[10px] font-bold text-neutral-600">${slotCount}</span>
+                        </button>
+                        <button type="button" onclick="toggleKanbanSwimlane('${slot.id}')"
+                            class="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-500 hover:text-neutral-800 cursor-pointer">
+                            <span>${slot.range}</span>
+                            \x3Csvg class="w-3.5 h-3.5 transition-transform ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                \x3Cpath stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                            \x3C/svg>
+                        </button>
+                    </div>
+                `;
+
+                if (!isCollapsed) {
+                    html += `<div class="grid grid-cols-7 kanban-row-divider">`;
+                    weekDays.forEach(d => {
+                        const cellKey = `${d.id}_${slot.id}`;
+                        const tasks = getFilteredSortedTasks(cells[cellKey] || []);
+
+                        const cardsHtml = tasks.map(task => {
+                            const catMeta = KANBAN_CATEGORIES[task.category] || KANBAN_CATEGORIES.TRIAL;
+                            const statusLabel = task.status || 'Pending';
+                            const statusDot = getKanbanStatusDotClass(statusLabel);
+                            const isDone = statusLabel === 'Completed';
+                            const displayHead = task.orderId
+                                ? `${escapeKanbanHtml(task.title)} · ${escapeKanbanHtml(task.orderId)}`
+                                : escapeKanbanHtml(task.title);
+
+                            return `
+                                <div draggable="true"
+                                    ondragstart="handleTaskDragStart(event, '${escapeKanbanHtml(task.id)}', '${cellKey}')"
+                                    ondragend="handleTaskDragEnd(event)"
+                                    onclick="editKanbanTask('${escapeKanbanHtml(task.id)}', '${cellKey}')"
+                                    data-task-id="${escapeKanbanHtml(task.id)}"
+                                    class="kanban-task-card ${catMeta.cardClass} rounded-xl border px-2.5 py-2 shadow-2xs relative group/card ${isDone ? 'opacity-65' : ''}"
+                                    title="${escapeKanbanHtml(task.notes || displayHead)}">
+                                    <div class="kanban-card-title kanban-task-text text-[11px] font-bold text-[#131722] leading-snug ${isDone ? 'line-through' : ''}">
+                                        ${escapeKanbanHtml(task.title)}
+                                    </div>
+                                    ${task.orderId ? `<div class="kanban-card-order kanban-task-text text-[10.5px] font-extrabold text-[#131722]/90 tracking-tight mt-0.5">${escapeKanbanHtml(task.orderId)}</div>` : ''}
+                                    ${task.assignedTo ? `<div class="kanban-card-assignee kanban-task-text text-[10px] font-semibold text-neutral-600 mt-0.5 truncate" title="Assigned to ${escapeKanbanHtml(task.assignedTo)}">↳ ${escapeKanbanHtml(task.assignedTo)}</div>` : ''}
+                                    <div class="kanban-card-meta flex flex-wrap items-center justify-between gap-1 mt-1.5 text-[10px] text-neutral-500 font-semibold">
+                                        <span class="flex items-center gap-1 whitespace-nowrap">
+                                            \x3Csvg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                            ${escapeKanbanHtml(task.time || slot.defaultTime)}
+                                        </span>
+                                        <span class="kanban-status-pill inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-transparent max-w-[130px]" title="${escapeKanbanHtml(statusLabel)}">
+                                            <span class="w-1.5 h-1.5 rounded-full flex-shrink-0 ${statusDot}"></span>
+                                            <span class="truncate">${escapeKanbanHtml(statusLabel)}</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+
+                        html += `
+                            <div class="kanban-cell p-2 flex flex-col gap-2 ${d.isToday ? 'kanban-today-col bg-amber-50/15' : ''}"
+                                data-cell-key="${cellKey}"
+                                ondragover="handleCellDragOver(event)"
+                                ondragleave="handleCellDragLeave(event)"
+                                ondrop="handleCellDrop(event, '${d.id}', '${slot.id}')">
+                                ${cardsHtml}
+                                <button type="button" onclick="openKanbanTaskModal({ day: '${d.id}', slot: '${slot.id}' })"
+                                    class="kanban-cell-add-btn ${tasks.length === 0 ? 'kanban-cell-add-always' : ''} mt-auto w-full py-1.5 px-2 rounded-xl border border-dashed border-neutral-200 hover:border-[#F2C94C] text-[10.5px] font-bold text-neutral-400 hover:text-[#131722] hover:bg-amber-50/40 flex items-center justify-center gap-1 cursor-pointer">
+                                    <span>+ Add Task</span>
+                                </button>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+            });
+
+            mount.innerHTML = html;
+            updateKanbanHeaderCounters();
+
+            const searchVal = document.getElementById('calendarSearchBar')?.value || '';
+            if (searchVal.trim()) applyKanbanSearchFilter(searchVal);
+        }
+
+        function applyKanbanSearchFilter(rawQuery) {
+            const q = String(rawQuery || '').toLowerCase().trim();
+            const cards = document.querySelectorAll('#kanbanGridMount .kanban-task-card');
+            cards.forEach(card => {
+                if (!q) {
+                    card.classList.remove('search-dimmed', 'search-highlighted');
+                    return;
+                }
+                const txt = (card.textContent + ' ' + (card.getAttribute('title') || '')).toLowerCase();
+                if (txt.includes(q)) {
+                    card.classList.remove('search-dimmed');
+                    card.classList.add('search-highlighted');
+                } else {
+                    card.classList.remove('search-highlighted');
+                    card.classList.add('search-dimmed');
+                }
+            });
+        }
+
+        // ---- Drag & Drop Handlers ----
+        function handlePlaceholderDragStart(event, category, customLabel = '') {
+            kanbanDragPayload = { kind: 'placeholder', category: category || 'TRIAL', customLabel: customLabel || '' };
+            if (event.dataTransfer) {
+                event.dataTransfer.effectAllowed = 'copy';
+                event.dataTransfer.setData('text/plain', JSON.stringify(kanbanDragPayload));
+            }
+        }
+
+        function handleTaskDragStart(event, taskId, fromCellKey) {
+            kanbanDragPayload = { kind: 'task', taskId, fromCellKey };
+            if (event.currentTarget) event.currentTarget.classList.add('is-dragging');
+            if (event.dataTransfer) {
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', JSON.stringify(kanbanDragPayload));
+            }
+        }
+
+        function handleTaskDragEnd(event) {
+            if (event.currentTarget) event.currentTarget.classList.remove('is-dragging');
+            document.querySelectorAll('.kanban-cell.kanban-drop-active').forEach(el => el.classList.remove('kanban-drop-active'));
+            kanbanDragPayload = null;
+        }
+
+        function handleCellDragOver(event) {
+            event.preventDefault();
+            if (event.dataTransfer) {
+                event.dataTransfer.dropEffect = kanbanDragPayload && kanbanDragPayload.kind === 'placeholder' ? 'copy' : 'move';
+            }
+            event.currentTarget.classList.add('kanban-drop-active');
+        }
+
+        function handleCellDragLeave(event) {
+            if (event.currentTarget && !event.currentTarget.contains(event.relatedTarget)) {
+                event.currentTarget.classList.remove('kanban-drop-active');
+            }
+        }
+
+        function handleCellDrop(event, targetDay, targetSlot) {
+            event.preventDefault();
+            if (event.currentTarget) event.currentTarget.classList.remove('kanban-drop-active');
+
+            let payload = kanbanDragPayload;
+            if (!payload && event.dataTransfer) {
+                try {
+                    payload = JSON.parse(event.dataTransfer.getData('text/plain') || 'null');
+                } catch (e) { payload = null; }
+            }
+            kanbanDragPayload = null;
+            if (!payload) return;
+
+            if (payload.kind === 'placeholder') {
+                openKanbanTaskModal({
+                    category: payload.category,
+                    customLabel: payload.customLabel || '',
+                    day: targetDay,
+                    slot: targetSlot
+                });
+                return;
+            }
+
+            if (payload.kind === 'task' && payload.taskId && payload.fromCellKey) {
+                moveKanbanTask(payload.taskId, payload.fromCellKey, `${targetDay}_${targetSlot}`, targetDay, targetSlot);
+            }
+        }
+
+        function moveKanbanTask(taskId, fromCellKey, toCellKey, targetDay, targetSlot) {
+            const { cells } = getKanbanBoardState();
+            const sourceArr = cells[fromCellKey] || [];
+            const idx = sourceArr.findIndex(t => String(t.id) === String(taskId));
+            if (idx === -1) return;
+
+            const [task] = sourceArr.splice(idx, 1);
+            task.day = targetDay;
+            task.slot = targetSlot;
+
+            const fromSlot = fromCellKey.split('_')[1];
+            const slotMeta = KANBAN_SLOTS.find(s => s.id === targetSlot);
+            if (fromSlot !== targetSlot && slotMeta && (!task.time || resolveSlotFromTime(task.time, targetSlot) !== targetSlot)) {
+                task.time = slotMeta.defaultTime;
+            }
+
+            if (!Array.isArray(cells[toCellKey])) cells[toCellKey] = [];
+            cells[toCellKey].push(task);
+
+            scheduleKanbanAutosave();
+            renderKanbanBoard();
+        }
+
+        // ---- Toolbar Actions ----
+        function toggleKanbanSwimlane(slotId) {
+            if (!kanbanStore.collapsedSlots) kanbanStore.collapsedSlots = {};
+            kanbanStore.collapsedSlots[slotId] = !kanbanStore.collapsedSlots[slotId];
+            scheduleKanbanAutosave();
+            renderKanbanBoard();
+        }
+
+        function shiftKanbanWeek(delta) {
+            kanbanWeekAnchor = new Date(kanbanWeekAnchor);
+            kanbanWeekAnchor.setDate(kanbanWeekAnchor.getDate() + (delta * 7));
+            renderKanbanBoard();
+        }
+
+        function resetKanbanToCurrentWeek() {
+            kanbanWeekAnchor = getMondayOfWeek(new Date());
+            renderKanbanBoard();
+        }
+
+        function onKanbanBoardChange() {
+            const sel = document.getElementById('kanbanBoardSelect');
+            if (sel) kanbanStore.activeBoard = sel.value;
+            scheduleKanbanAutosave();
+            renderKanbanBoard();
+        }
+
+        function toggleKanbanSort() {
+            kanbanSortMode = kanbanSortMode === 'fcfs' ? 'time' : 'fcfs';
+            const lbl = document.getElementById('kanbanSortLabel');
+            if (lbl) lbl.textContent = kanbanSortMode === 'fcfs' ? 'Sort: FCFS' : 'Sort: Time';
+            renderKanbanBoard();
+        }
+
+        function toggleKanbanClearMenu(event) {
+            if (event && event.stopPropagation) event.stopPropagation();
+            const menu = document.getElementById('kanbanClearMenu');
+            if (!menu) return;
+            updateKanbanClearMenuCounts();
+            menu.classList.toggle('hidden');
+        }
+
+        function closeKanbanClearMenu() {
+            const menu = document.getElementById('kanbanClearMenu');
+            if (menu) menu.classList.add('hidden');
+        }
+
+        function clearKanbanScope(scope) {
+            closeKanbanClearMenu();
+            const { currentWeek, cells } = getKanbanBoardState();
+            const counts = getKanbanClearCounts(cells);
+
+            if (scope === 'auto') {
+                if (counts.auto === 0) {
+                    showToast(`No auto-imported tasks to clear in ${currentWeek}.`, 'info');
+                    return;
+                }
+                if (!confirm(`Clear ${counts.auto} auto-imported task${counts.auto === 1 ? '' : 's'} for week ${currentWeek}?`)) return;
+                Object.keys(cells).forEach(k => {
+                    cells[k] = (cells[k] || []).filter(t => !isAutoImportedKanbanTask(t));
+                });
+                showToast(`Cleared ${counts.auto} auto-imported card${counts.auto === 1 ? '' : 's'}.`, 'info');
+            } else if (scope === 'user') {
+                if (counts.user === 0) {
+                    showToast(`No user-created tasks to clear in ${currentWeek}.`, 'info');
+                    return;
+                }
+                if (!confirm(`Clear ${counts.user} user-created task${counts.user === 1 ? '' : 's'} for week ${currentWeek}?`)) return;
+                Object.keys(cells).forEach(k => {
+                    cells[k] = (cells[k] || []).filter(t => isAutoImportedKanbanTask(t));
+                });
+                showToast(`Cleared ${counts.user} user task${counts.user === 1 ? '' : 's'}.`, 'info');
+            } else {
+                if (counts.all === 0) return;
+                if (!confirm(`Clear all ${counts.all} Kanban task${counts.all === 1 ? '' : 's'} for week ${currentWeek}?`)) return;
+                kanbanStore.weeks[currentWeek] = buildEmptyWeekCells();
+                showToast(`Cleared all Kanban cards for ${currentWeek}.`, 'info');
+            }
+
+            scheduleKanbanAutosave();
+            renderKanbanBoard();
+        }
+
+        function clearCurrentKanbanWeek() {
+            clearKanbanScope('all');
+        }
+
+        // ---- Order Autocomplete & Auto-Import from CSV ----
+        function getKanbanOrderPool() {
+            let orders = getLoadedTailoringOrders();
+            if ((!orders || orders.length === 0) && window.TailoringCSVParser && typeof window.TailoringCSVParser.parseTailoringCSV === 'function') {
+                const rawTailoring = localStorage.getItem('raw_csv_tailoring');
+                if (rawTailoring) {
+                    try { orders = window.TailoringCSVParser.parseTailoringCSV(rawTailoring); } catch (e) {}
+                }
+            }
+            return Array.isArray(orders) ? orders : [];
+        }
+
+        function populateKanbanOrderSuggestions() {
+            const list = document.getElementById('kanbanOrderSuggestions');
+            if (!list) return;
+            const orders = getKanbanOrderPool().slice(0, 100);
+            list.innerHTML = orders.map(o => {
+                const prod = (o.items && o.items[0] && o.items[0].product) ? o.items[0].product : '';
+                const label = [o.customerName, prod].filter(Boolean).join(' · ');
+                return `\x3Coption value="${escapeKanbanHtml(o.orderNo || '')}" label="${escapeKanbanHtml(label)}">\x3C/option>`;
+            }).join('');
+        }
+
+        function onKanbanOrderIdInput(val) {
+            const orderNo = String(val || '').trim().toLowerCase();
+            if (!orderNo) return;
+            const match = getKanbanOrderPool().find(o => (o.orderNo || '').toLowerCase() === orderNo);
+            if (!match) return;
+            const titleEl = document.getElementById('kanbanFormTitle');
+            const notesEl = document.getElementById('kanbanFormNotes');
+            const prod = (match.items && match.items[0] && match.items[0].product) ? match.items[0].product : 'Garment';
+            const cat = document.getElementById('kanbanFormCategory')?.value || 'TRIAL';
+            const catShort = (KANBAN_CATEGORIES[cat] && KANBAN_CATEGORIES[cat].shortLabel) || 'Task';
+            if (titleEl && !titleEl.dataset.userEdited) {
+                titleEl.value = `${catShort} (${prod})`;
+            }
+            if (notesEl && !notesEl.value && match.customerName) {
+                notesEl.value = match.customerName;
+            }
+        }
+
+        function syncKanbanFromOrders() {
+            const orders = getKanbanOrderPool();
+            if (orders.length === 0) {
+                showToast('No uploaded Calendar or Tailoring CSV orders found. Upload a CSV/XLSX first.', 'warning');
+                return;
+            }
+
+            const { currentWeek, cells } = getKanbanBoardState();
+            const weekDays = getWeekDayDates(kanbanWeekAnchor);
+            const dateToDay = {};
+            weekDays.forEach(d => { dateToDay[d.dateKey] = d.id; });
+
+            const existingMap = new Map();
+            Object.values(cells).forEach(arr => {
+                arr.forEach(t => {
+                    if (t.orderId) existingMap.set(`${t.orderId.toUpperCase()}__${t.category}`, t);
+                });
+            });
+
+            const activeBoard = document.getElementById('kanbanBoardSelect')?.value;
+            const targetBoard = (!activeBoard || activeBoard === 'ALL') ? 'Main Workshop' : activeBoard;
+
+            function getOrderWoOrderStatus(order) {
+                if (!order) return '';
+                if (order.woOrderStatus && String(order.woOrderStatus).trim()) {
+                    return String(order.woOrderStatus).trim();
+                }
+                const items = Array.isArray(order.items) ? order.items : [];
+                for (let i = 0; i < items.length; i++) {
+                    const st = items[i] && items[i].woOrderStatus ? String(items[i].woOrderStatus).trim() : '';
+                    if (st) return st;
+                }
+                return '';
+            }
+
+            let addedCount = 0;
+            let updatedAutoMetaCount = 0;
+            orders.forEach(o => {
+                const orderNo = (o.orderNo || '').trim();
+                if (!orderNo) return;
+                const prod = (o.items && o.items[0] && o.items[0].product) ? o.items[0].product : 'Garment';
+                const ccaName = (o.ccaName || '').trim();
+                const woOrderStatus = getOrderWoOrderStatus(o);
+                const autoStatus = woOrderStatus || 'Pending';
+
+                if (o.trailDate && o.trailDate !== 'null') {
+                    const td = parseTailoringDate(o.trailDate);
+                    if (td && !isNaN(td)) {
+                        const dk = formatDateKey(td.getFullYear(), td.getMonth(), td.getDate());
+                        const dayId = dateToDay[dk];
+                        const dedupe = `${orderNo.toUpperCase()}__TRIAL`;
+                        const existingCard = existingMap.get(dedupe);
+                        if (dayId && !existingCard) {
+                            const newCard = {
+                                id: 'kb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                                category: 'TRIAL',
+                                board: targetBoard,
+                                orderId: orderNo,
+                                title: `Trial (${prod})`,
+                                time: '10:30 AM',
+                                day: dayId,
+                                slot: 'MORNING',
+                                status: autoStatus,
+                                assignedTo: ccaName,
+                                isAutoImported: true,
+                                notes: o.customerName || '',
+                                created_at: Date.now() + addedCount
+                            };
+                            existingMap.set(dedupe, newCard);
+                            cells[`${dayId}_MORNING`].push(newCard);
+                            addedCount++;
+                        } else if (existingCard && isAutoImportedKanbanTask(existingCard)) {
+                            let touched = false;
+                            if (ccaName && !existingCard.assignedTo) {
+                                existingCard.assignedTo = ccaName;
+                                touched = true;
+                            }
+                            if (woOrderStatus && existingCard.status !== woOrderStatus) {
+                                existingCard.status = woOrderStatus;
+                                touched = true;
+                            }
+                            if (touched) updatedAutoMetaCount++;
+                        }
+                    }
+                }
+
+                if (o.deliveryDate && o.deliveryDate !== 'null') {
+                    const dd = parseTailoringDate(o.deliveryDate);
+                    if (dd && !isNaN(dd)) {
+                        const dk = formatDateKey(dd.getFullYear(), dd.getMonth(), dd.getDate());
+                        const dayId = dateToDay[dk];
+                        const dedupe = `${orderNo.toUpperCase()}__DELIVERY`;
+                        const existingCard = existingMap.get(dedupe);
+                        if (dayId && !existingCard) {
+                            const newCard = {
+                                id: 'kb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                                category: 'DELIVERY',
+                                board: targetBoard,
+                                orderId: orderNo,
+                                title: `Delivery (${prod})`,
+                                time: '03:30 PM',
+                                day: dayId,
+                                slot: 'AFTERNOON',
+                                status: autoStatus,
+                                assignedTo: ccaName,
+                                isAutoImported: true,
+                                notes: o.customerName || '',
+                                created_at: Date.now() + addedCount
+                            };
+                            existingMap.set(dedupe, newCard);
+                            cells[`${dayId}_AFTERNOON`].push(newCard);
+                            addedCount++;
+                        } else if (existingCard && isAutoImportedKanbanTask(existingCard)) {
+                            let touched = false;
+                            if (ccaName && !existingCard.assignedTo) {
+                                existingCard.assignedTo = ccaName;
+                                touched = true;
+                            }
+                            if (woOrderStatus && existingCard.status !== woOrderStatus) {
+                                existingCard.status = woOrderStatus;
+                                touched = true;
+                            }
+                            if (touched) updatedAutoMetaCount++;
+                        }
+                    }
+                }
+            });
+
+            if (addedCount > 0 || updatedAutoMetaCount > 0) {
+                scheduleKanbanAutosave();
+                renderKanbanBoard();
+                if (addedCount > 0) {
+                    showToast(`Imported ${addedCount} pending trial/delivery card${addedCount === 1 ? '' : 's'} into ${currentWeek}.`, 'success');
+                } else {
+                    showToast(`Updated auto details on ${updatedAutoMetaCount} imported card${updatedAutoMetaCount === 1 ? '' : 's'}.`, 'success');
+                }
+            } else {
+                showToast(`No new trial or delivery dates found for week ${currentWeek}.`, 'info');
+            }
+        }
+
+        // ---- Rapid Task Modal & Custom Type Modal ----
+        function updateKanbanModalBadge(catId, customLabel = '') {
+            const badge = document.getElementById('kanbanModalBadge');
+            const meta = KANBAN_CATEGORIES[catId] || KANBAN_CATEGORIES.TRIAL;
+            if (badge) {
+                badge.className = `inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border mb-1 ${meta.badgeClass}`;
+                badge.textContent = customLabel || meta.label;
+            }
+        }
+
+        function onKanbanModalCategoryChange() {
+            const cat = document.getElementById('kanbanFormCategory').value;
+            document.getElementById('kanbanFormCustomLabel').value = '';
+            updateKanbanModalBadge(cat, '');
+            const titleEl = document.getElementById('kanbanFormTitle');
+            const taskId = document.getElementById('kanbanFormTaskId').value;
+            if (!taskId && titleEl && !titleEl.dataset.userEdited) {
+                const meta = KANBAN_CATEGORIES[cat] || KANBAN_CATEGORIES.TRIAL;
+                titleEl.value = `${meta.shortLabel}`;
+            }
+        }
+
+        function onKanbanTimeInput(timeValue) {
+            const mins = parseTimeToMinutes(timeValue);
+            if (mins === 9999) return;
+            const resolvedSlot = resolveSlotFromTime(timeValue);
+            const slotEl = document.getElementById('kanbanFormSlot');
+            if (slotEl && slotEl.value !== resolvedSlot) {
+                slotEl.value = resolvedSlot;
+            }
+        }
+
+        function onKanbanSlotSelectChange() {
+            const slotId = document.getElementById('kanbanFormSlot').value;
+            const slotMeta = KANBAN_SLOTS.find(s => s.id === slotId);
+            const timeEl = document.getElementById('kanbanFormTime');
+            if (slotMeta && timeEl) {
+                const currentMins = parseTimeToMinutes(timeEl.value);
+                if (!timeEl.value || currentMins === 9999 || resolveSlotFromTime(timeEl.value, slotId) !== slotId) {
+                    timeEl.value = slotMeta.defaultTime;
+                }
+            }
+        }
+
+        function openKanbanTaskModal(opts = {}) {
+            populateKanbanOrderSuggestions();
+            const modal = document.getElementById('kanbanTaskModal');
+            if (!modal) return;
+
+            const isEdit = Boolean(opts.task);
+            const task = opts.task || {};
+            const cat = task.category || opts.category || 'TRIAL';
+            const day = task.day || opts.day || getTodayKanbanDayId();
+            const slot = task.slot || opts.slot || 'MORNING';
+            const slotMeta = KANBAN_SLOTS.find(s => s.id === slot) || KANBAN_SLOTS[0];
+            const catMeta = KANBAN_CATEGORIES[cat] || KANBAN_CATEGORIES.TRIAL;
+            const customLabel = task.customTypeLabel || opts.customLabel || '';
+            const activeBoard = document.getElementById('kanbanBoardSelect')?.value;
+            const defaultBoard = (activeBoard && activeBoard !== 'ALL') ? activeBoard : 'Main Workshop';
+
+            document.getElementById('kanbanModalTitle').textContent = isEdit ? 'Edit Scheduled Task' : 'Schedule Tailoring Task';
+            document.getElementById('kanbanFormTaskId').value = isEdit ? task.id : '';
+            document.getElementById('kanbanFormOrigCellKey').value = isEdit ? (opts.cellKey || `${day}_${slot}`) : '';
+            document.getElementById('kanbanFormCustomLabel').value = customLabel;
+            document.getElementById('kanbanFormCategory').value = cat;
+            document.getElementById('kanbanFormOrderId').value = task.orderId || '';
+
+            const titleEl = document.getElementById('kanbanFormTitle');
+            delete titleEl.dataset.userEdited;
+            titleEl.value = isEdit ? (task.title || '') : (customLabel || catMeta.shortLabel);
+            titleEl.oninput = () => { titleEl.dataset.userEdited = 'true'; };
+
+            document.getElementById('kanbanFormDay').value = day;
+            document.getElementById('kanbanFormSlot').value = slot;
+            document.getElementById('kanbanFormTime').value = task.time || slotMeta.defaultTime;
+            const statusSel = document.getElementById('kanbanFormStatus');
+            const baseStatusOpts = ['Pending', 'In-Progress', 'Ready', 'Completed'];
+            const targetStatus = task.status || 'Pending';
+            if (statusSel) {
+                statusSel.innerHTML = baseStatusOpts.map(st => `\x3Coption value="${st}">${st}\x3C/option>`).join('');
+                if (targetStatus && !baseStatusOpts.includes(targetStatus)) {
+                    statusSel.innerHTML = `\x3Coption value="${escapeKanbanHtml(targetStatus)}">${escapeKanbanHtml(targetStatus)} (CSV Auto)\x3C/option>` + statusSel.innerHTML;
+                }
+                statusSel.value = targetStatus;
+            }
+            document.getElementById('kanbanFormBoard').value = task.board || defaultBoard;
+            const assignedEl = document.getElementById('kanbanFormAssignedTo');
+            if (assignedEl) assignedEl.value = task.assignedTo || '';
+            populateKanbanAssigneeSuggestions();
+            document.getElementById('kanbanFormNotes').value = task.notes || '';
+
+            updateKanbanModalBadge(cat, customLabel);
+            document.getElementById('kanbanDeleteTaskBtn').classList.toggle('hidden', !isEdit);
+            const confirmRow = document.getElementById('kanbanDeleteConfirmRow');
+            if (confirmRow) confirmRow.classList.add('hidden');
+            const actionsBar = document.getElementById('kanbanModalActionsBar');
+            if (actionsBar) actionsBar.classList.remove('hidden');
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('kanbanFormOrderId').focus();
+            }, 60);
+        }
+
+        function closeKanbanTaskModal() {
+            const modal = document.getElementById('kanbanTaskModal');
+            if (modal) modal.classList.add('hidden');
+            const confirmRow = document.getElementById('kanbanDeleteConfirmRow');
+            if (confirmRow) confirmRow.classList.add('hidden');
+            const actionsBar = document.getElementById('kanbanModalActionsBar');
+            if (actionsBar) actionsBar.classList.remove('hidden');
+        }
+
+        function editKanbanTask(taskId, cellKey) {
+            const { cells } = getKanbanBoardState();
+            const task = (cells[cellKey] || []).find(t => String(t.id) === String(taskId));
+            if (!task) return;
+            openKanbanTaskModal({ task, cellKey });
+        }
+
+        function populateKanbanAssigneeSuggestions() {
+            const list = document.getElementById('kanbanAssigneeSuggestions');
+            if (!list) return;
+            const seen = new Set();
+            Object.values(kanbanStore.weeks || {}).forEach(weekCells => {
+                Object.values(weekCells || {}).forEach(arr => {
+                    if (!Array.isArray(arr)) return;
+                    arr.forEach(t => {
+                        if (t && t.assignedTo && t.assignedTo.trim()) seen.add(t.assignedTo.trim());
+                    });
+                });
+            });
+            list.innerHTML = Array.from(seen).sort().map(name => `\x3Coption value="${escapeKanbanHtml(name)}">\x3C/option>`).join('');
+        }
+
+        function saveKanbanTaskForm(event) {
+            if (event && event.preventDefault) event.preventDefault();
+            const taskId = document.getElementById('kanbanFormTaskId').value;
+            const origCellKey = document.getElementById('kanbanFormOrigCellKey').value;
+            const category = document.getElementById('kanbanFormCategory').value || 'TRIAL';
+            const customTypeLabel = document.getElementById('kanbanFormCustomLabel').value.trim();
+            const orderId = document.getElementById('kanbanFormOrderId').value.trim().toUpperCase();
+            const title = document.getElementById('kanbanFormTitle').value.trim();
+            const day = document.getElementById('kanbanFormDay').value || 'MON';
+            const selectedSlot = document.getElementById('kanbanFormSlot').value || 'MORNING';
+            const rawTimeInput = document.getElementById('kanbanFormTime').value.trim();
+            const parsedMins = parseTimeToMinutes(rawTimeInput);
+            // Auto-move task to the day split matching the scheduled timing
+            const slot = parsedMins !== 9999 ? resolveSlotFromTime(rawTimeInput, selectedSlot) : selectedSlot;
+            const slotMeta = KANBAN_SLOTS.find(s => s.id === slot) || KANBAN_SLOTS[0];
+            const time = parsedMins !== 9999 ? formatMinutesToDisplay(parsedMins, slotMeta.defaultTime) : (rawTimeInput || slotMeta.defaultTime);
+            const status = document.getElementById('kanbanFormStatus').value || 'Pending';
+            const board = document.getElementById('kanbanFormBoard').value || 'Main Workshop';
+            const assignedTo = (document.getElementById('kanbanFormAssignedTo')?.value || '').trim();
+            const notes = document.getElementById('kanbanFormNotes').value.trim();
+
+            if (!title) {
+                showToast('Please enter a task title.', 'warning');
+                return;
+            }
+
+            const { cells } = getKanbanBoardState();
+            const targetCellKey = `${day}_${slot}`;
+            if (!Array.isArray(cells[targetCellKey])) cells[targetCellKey] = [];
+
+            if (taskId && origCellKey && cells[origCellKey]) {
+                const idx = cells[origCellKey].findIndex(t => String(t.id) === String(taskId));
+                if (idx !== -1) {
+                    const [existing] = cells[origCellKey].splice(idx, 1);
+                    Object.assign(existing, {
+                        category,
+                        customTypeLabel,
+                        orderId,
+                        title,
+                        day,
+                        slot,
+                        time,
+                        status,
+                        board,
+                        assignedTo,
+                        notes
+                    });
+                    cells[targetCellKey].push(existing);
+                    showToast('Task updated.', 'success');
+                }
+            } else {
+                cells[targetCellKey].push({
+                    id: 'kb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                    category,
+                    customTypeLabel,
+                    board,
+                    orderId,
+                    title,
+                    time,
+                    day,
+                    slot,
+                    status,
+                    assignedTo,
+                    isManual: true,
+                    notes,
+                    created_at: Date.now()
+                });
+                showToast('Task scheduled.', 'success');
+            }
+
+            closeKanbanTaskModal();
+            scheduleKanbanAutosave();
+            renderKanbanBoard();
+        }
+
+        function deleteKanbanTask(taskId, cellKey, event) {
+            if (event && event.stopPropagation) event.stopPropagation();
+            const { cells } = getKanbanBoardState();
+            const arr = cells[cellKey];
+            if (!Array.isArray(arr)) return;
+            const idx = arr.findIndex(t => String(t.id) === String(taskId));
+            if (idx === -1) return;
+            arr.splice(idx, 1);
+            scheduleKanbanAutosave();
+            renderKanbanBoard();
+            showToast('Task removed.', 'info', 2000);
+        }
+
+        function promptDeleteEditingKanbanTask() {
+            const taskId = document.getElementById('kanbanFormTaskId').value;
+            const origCellKey = document.getElementById('kanbanFormOrigCellKey').value;
+            if (!taskId || !origCellKey) return;
+            const confirmRow = document.getElementById('kanbanDeleteConfirmRow');
+            const actionsBar = document.getElementById('kanbanModalActionsBar');
+            if (confirmRow) confirmRow.classList.remove('hidden');
+            if (actionsBar) actionsBar.classList.add('hidden');
+        }
+
+        function cancelDeleteEditingKanbanTask() {
+            const confirmRow = document.getElementById('kanbanDeleteConfirmRow');
+            const actionsBar = document.getElementById('kanbanModalActionsBar');
+            if (confirmRow) confirmRow.classList.add('hidden');
+            if (actionsBar) actionsBar.classList.remove('hidden');
+        }
+
+        function confirmDeleteEditingKanbanTask() {
+            const taskId = document.getElementById('kanbanFormTaskId').value;
+            const origCellKey = document.getElementById('kanbanFormOrigCellKey').value;
+            if (!taskId || !origCellKey) return;
+            closeKanbanTaskModal();
+            deleteKanbanTask(taskId, origCellKey);
+        }
+
+        function openKanbanTypeModal() {
+            const modal = document.getElementById('kanbanTypeModal');
+            if (!modal) return;
+            document.getElementById('kanbanCustomTypeName').value = '';
+            document.getElementById('kanbanCustomTypeCategory').value = 'TRIAL';
+            modal.classList.remove('hidden');
+            setTimeout(() => document.getElementById('kanbanCustomTypeName').focus(), 60);
+        }
+
+        function closeKanbanTypeModal() {
+            const modal = document.getElementById('kanbanTypeModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function saveKanbanCustomType(event) {
+            if (event && event.preventDefault) event.preventDefault();
+            const label = document.getElementById('kanbanCustomTypeName').value.trim();
+            const category = document.getElementById('kanbanCustomTypeCategory').value || 'TRIAL';
+            if (!label) return;
+            if (!Array.isArray(kanbanStore.customTypes)) kanbanStore.customTypes = [];
+            kanbanStore.customTypes.push({ id: 'ctype-' + Date.now(), label, category });
+            closeKanbanTypeModal();
+            scheduleKanbanAutosave();
+            renderKanbanPlaceholders();
+            showToast(`Added placeholder "${label}".`, 'success');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeKanbanTaskModal();
+                closeKanbanTypeModal();
+                closeKanbanClearMenu();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('kanbanClearDropdownWrap');
+            if (wrap && !wrap.contains(e.target)) {
+                closeKanbanClearMenu();
+            }
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (!e || e.key === null || e.key === KANBAN_STORAGE_KEY) {
+                loadKanbanState().then(() => {
+                    if (currentView === 'kanban') renderKanbanBoard();
+                    else updateKanbanHeaderCounters();
+                });
+            }
+        });
+
         // Init
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             loadTailoringEvents();
             const orders = getLoadedTailoringOrders();
             updateCalendarUploadUI(orders.length > 0 || !!localStorage.getItem('raw_csv_calendar'), orders.length > 0 ? `${orders.length} Orders` : 'Upload CSV');
-            renderCalendar(0);
+
+            await loadKanbanState();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const paramView = urlParams.get('view');
+            let savedView = 'kanban';
+            try { savedView = localStorage.getItem('pnr_calendar_active_view') || 'kanban'; } catch (e) {}
+            const initialView = ['kanban', 'month', 'week'].includes(paramView) ? paramView : savedView;
+
+            setView(initialView);
+            updateKanbanHeaderCounters();
         });
     </script>
     <script src="assets/notifications.js"></script>

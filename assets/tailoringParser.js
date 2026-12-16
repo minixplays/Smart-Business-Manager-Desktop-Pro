@@ -170,7 +170,11 @@
             product: findHeader('Product', ['product', 'item', 'item name', 'description']),
             qty: findHeader('Qty', ['qty', 'quantity']),
             customerName: headersLower.findIndex(h => h.includes('customer name') || h.includes('customer') || h.includes('client name') || h === 'client'),
-            orderKind: headersLower.findIndex(h => h.includes('order kind') || h === 'order type' || h === 'kind')
+            orderKind: headersLower.findIndex(h => h.includes('order kind') || h === 'order type' || h === 'kind'),
+            ccaName: (() => {
+                const exact = findHeader('Cca Name', ['cca name', 'cca_name', 'cca']);
+                return exact > -1 ? exact : headersLower.findIndex(h => h.includes('cca name') || h === 'cca');
+            })()
         };
 
         const ordersMap = {};
@@ -187,17 +191,21 @@
             const orderNo = (idx.orderNo > -1 ? clean(row[idx.orderNo]) : '') || 'NO-ID';
             const directCustomer = idx.customerName > -1 ? clean(row[idx.customerName]) : '';
             const customerName = directCustomer || customerLookup[orderNo.toLowerCase()] || '';
+            const ccaName = idx.ccaName > -1 ? clean(row[idx.ccaName]) : '';
 
             if (!ordersMap[orderNo]) {
                 ordersMap[orderNo] = {
                     orderNo: orderNo,
                     customerName: customerName,
+                    ccaName: ccaName,
                     status: woStatus,
                     bookedDate: idx.bookedDate > -1 ? clean(row[idx.bookedDate]) : '',
                     trailDate: idx.trailDate > -1 ? clean(row[idx.trailDate]) : '',
                     deliveryDate: idx.deliveryDate > -1 ? clean(row[idx.deliveryDate]) : '',
                     items: []
                 };
+            } else if (!ordersMap[orderNo].ccaName && ccaName) {
+                ordersMap[orderNo].ccaName = ccaName;
             }
 
             ordersMap[orderNo].items.push({

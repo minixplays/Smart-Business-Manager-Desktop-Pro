@@ -6,7 +6,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' 'unsafe-eval' vendor/tailwindcss.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: file: https:; connect-src 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: file: https:; connect-src 'self' https://clients3.google.com;">
     <meta name="description" content="Smart Business Dashboard — manage reports, tools, calendar and more.">
     <title>Smart Manager Dashboard</title>
     <link rel="stylesheet" href="assets/normalize.css">
@@ -2006,6 +2006,10 @@
                                 <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">SYNC</span>
                                 <div class="rounded-full bg-white border border-neutral-200/80 text-neutral-700 px-2.5 py-0.5 text-[10px] font-bold">100%</div>
                             </div>
+                            <div class="flex items-center gap-1.5 cursor-pointer" onclick="navigateTo('calendar')" title="Open Weekly Kanban Board">
+                                <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">TOTAL TASKS</span>
+                                <div class="rounded-full bg-[#131722] text-[#F2C94C] px-2.5 py-0.5 text-[10px] font-bold tabular-nums" id="kanban-total-tasks-badge">0</div>
+                            </div>
                         </div>
                     </div>
 
@@ -2536,6 +2540,35 @@
                         </div>
                         <div class="tc-arrow">
                             <svg class="w-3.5 h-3.5" style="color:#D97706;" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                    d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </div>
+                    </a>
+
+                    <!-- Weekly Kanban Board (Calendar) — Cyan -->
+                    <a href="calendar.html" data-app-id="calendar" class="tc-card tc-cyan group no-underline">
+                        <button class="pin-btn" id="pin-tools-calendar" onclick="togglePin(event,'calendar')"
+                            title="Pin / Unpin">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                            </svg>
+                        </button>
+                        <div class="tc-icon tc-bg-cyan" style="background:#ECFEFF;">
+                            <svg class="w-6 h-6" style="color:#0891B2;" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <div class="tc-body">
+                            <div class="tc-title" style="color:#0891B2;">Weekly Kanban Board</div>
+                            <div class="tc-desc">7-day tailoring trials, fittings &amp; calendar scheduler.</div>
+                        </div>
+                        <div class="tc-arrow">
+                            <svg class="w-3.5 h-3.5" style="color:#0891B2;" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                     d="M9 5l7 7-7 7"></path>
@@ -3112,7 +3145,7 @@
         const PINNED_STORAGE_KEY = 'pinned_apps_v2';
 
         // All app IDs that can be pinned/unpinned
-        const ALL_APP_IDS = ['quotation', 'global-count', 'dsrmaker', 'knockoff', 'unconfirmed', 'poMaker', 'tailoring', 'size-stocks', 'allocation', 'smartNotes', 'smartSheet', 'cashCollections'];
+        const ALL_APP_IDS = ['quotation', 'global-count', 'dsrmaker', 'knockoff', 'unconfirmed', 'poMaker', 'tailoring', 'size-stocks', 'allocation', 'smartNotes', 'smartSheet', 'cashCollections', 'calendar'];
 
         // SVG icon paths for each app
         const APP_ICONS = {
@@ -3127,7 +3160,8 @@
             'allocation': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>`,
             'smartNotes': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>`,
             'smartSheet': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>`,
-            'cashCollections': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>`
+            'cashCollections': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>`,
+            'calendar': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>`
         };
 
         const APP_META = {
@@ -3142,7 +3176,8 @@
             'allocation': { label: 'Allocation Report', desc: 'Sales order allocated items.', nav: 'allocation', bg: 'bg-white border border-neutral-200', accentColor: '#D97706', iconColor: 'text-[#D97706]', iconBg: 'bg-[#FEF3C7] border border-amber-100', descColor: 'text-neutral-400' },
             'smartNotes': { label: 'Smart Notes', desc: 'Categorized business notes & reminders.', nav: 'smartNotes', bg: 'bg-white border border-neutral-200', accentColor: '#4F46E5', iconColor: 'text-[#4F46E5]', iconBg: 'bg-[#EEF2FF] border border-indigo-100', descColor: 'text-neutral-400' },
             'smartSheet': { label: 'SmartSheet', desc: 'Fabric & tailoring pairing pivot.', nav: 'smartSheet', bg: 'bg-white border border-neutral-200', accentColor: '#059669', iconColor: 'text-[#059669]', iconBg: 'bg-[#ECFDF5] border border-green-100', descColor: 'text-neutral-400' },
-            'cashCollections': { label: 'Cash Collections Ledger', desc: 'Bifurcate cash vs bank receipts.', nav: 'cashCollections', bg: 'bg-white border border-neutral-200', accentColor: '#D97706', iconColor: 'text-[#D97706]', iconBg: 'bg-[#FEF3C7] border border-amber-100', descColor: 'text-neutral-400' }
+            'cashCollections': { label: 'Cash Collections Ledger', desc: 'Bifurcate cash vs bank receipts.', nav: 'cashCollections', bg: 'bg-white border border-neutral-200', accentColor: '#D97706', iconColor: 'text-[#D97706]', iconBg: 'bg-[#FEF3C7] border border-amber-100', descColor: 'text-neutral-400' },
+            'calendar': { label: 'Weekly Kanban Board', desc: '7-day tailoring & fittings Kanban.', nav: 'calendar', bg: 'bg-white border border-neutral-200', accentColor: '#0891B2', iconColor: 'text-[#0891B2]', iconBg: 'bg-[#CFFAFE] border border-cyan-100', descColor: 'text-neutral-400' }
         };
 
         // ---- Storage helpers ----
@@ -3162,7 +3197,18 @@
         function getEffectivePinned() {
             // If no preference stored yet → all apps are pinned by default
             const stored = loadPinnedApps();
-            return stored === null ? [...ALL_APP_IDS] : stored;
+            if (stored === null) return [...ALL_APP_IDS];
+            try {
+                if (!localStorage.getItem('pinned_apps_calendar_migrated')) {
+                    localStorage.setItem('pinned_apps_calendar_migrated', 'true');
+                    if (!stored.includes('calendar')) {
+                        const updated = [...stored, 'calendar'];
+                        savePinnedApps(updated);
+                        return updated;
+                    }
+                }
+            } catch (e) {}
+            return stored;
         }
 
         // ---- Dashboard dynamic render ----
@@ -3818,6 +3864,7 @@
                 'allocation': 'allocate.html',
                 'smartNotes': 'smartNotes.html',
                 'calendar': 'calendar.html',
+                'schedule': 'calendar.html',
                 'reports': 'reports.html',
                 'Pending_PO': 'Pending_PO.html',
                 'target': 'target.html',
@@ -4023,6 +4070,62 @@
             loadDashboardSmartNotes();
         }
 
+        function getDashboardISOWeekString(dateInput) {
+            const d = new Date(dateInput);
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+            const week1 = new Date(d.getFullYear(), 0, 4);
+            const weekNum = 1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
+            return `${d.getFullYear()}-W${String(weekNum).padStart(2, '0')}`;
+        }
+
+        function updateDashboardKanbanCounter() {
+            const badgeEl = document.getElementById('kanban-total-tasks-badge');
+            if (!badgeEl) return;
+            try {
+                const raw = safeGetItem('pnr_tailoring_kanban_v1');
+                if (!raw) {
+                    badgeEl.textContent = '0';
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                const weekKey = getDashboardISOWeekString(new Date());
+                const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+                const todayDay = dayNames[new Date().getDay()];
+                const weekCells = (parsed.weeks && parsed.weeks[weekKey]) || parsed.cells || {};
+                let dailyTotal = 0;
+                ['MORNING', 'AFTERNOON', 'EVENING'].forEach(slot => {
+                    const arr = weekCells[`${todayDay}_${slot}`];
+                    if (Array.isArray(arr)) dailyTotal += arr.length;
+                });
+                badgeEl.textContent = String(dailyTotal);
+            } catch (e) {
+                badgeEl.textContent = '0';
+            }
+        }
+
+        function initKanbanCounterSync() {
+            window.addEventListener('storage', (e) => {
+                if (!e || e.key === null || e.key === 'pnr_tailoring_kanban_v1') {
+                    updateDashboardKanbanCounter();
+                }
+            });
+            window.addEventListener('focus', updateDashboardKanbanCounter);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) updateDashboardKanbanCounter();
+            });
+            try {
+                if (typeof BroadcastChannel !== 'undefined') {
+                    const kc = new BroadcastChannel('pnr_kanban_sync');
+                    kc.addEventListener('message', (e) => {
+                        if (e && e.data && e.data.type === 'kanban_updated') {
+                            updateDashboardKanbanCounter();
+                        }
+                    });
+                }
+            } catch (e) {}
+        }
+
         function initSmartNotesSyncListeners() {
             if (smartNotesSyncBound) return;
             smartNotesSyncBound = true;
@@ -4164,6 +4267,7 @@
             try { renderStoreRoutine(); } catch (e) { console.warn(e); }
             try { renderBarcodeRoutine(); } catch (e) { console.warn(e); }
             try { loadDashboardSmartNotes(); initSmartNotesSyncListeners(); } catch (e) { console.warn(e); }
+            try { updateDashboardKanbanCounter(); initKanbanCounterSync(); } catch (e) { console.warn(e); }
             try { updateReportsProgress(); } catch (e) { console.warn(e); }
             try { resetInactivityTimer(); } catch (e) { console.warn(e); }
             try { applyPinState(); } catch (e) { console.warn(e); }
