@@ -40,5 +40,11 @@ contextBridge.exposeInMainWorld('desktopAPI', {
   createUser: (sessionToken, userData) => ipcRenderer.invoke('iam:create-user', { sessionToken, userData }),
   getRoles: (sessionToken) => ipcRenderer.invoke('iam:get-roles', { sessionToken }),
   saveRole: (sessionToken, roleData) => ipcRenderer.invoke('iam:save-role', { sessionToken, roleData }),
-  checkAppAccess: (sessionToken, appId) => ipcRenderer.invoke('iam:check-app-access', { sessionToken, appId })
+  checkAppAccess: (sessionToken, appId) => ipcRenderer.invoke('iam:check-app-access', { sessionToken, appId }),
+
+  // Persistent Local SQLite Storage (Kanban & Smart Notes)
+  loadKanbanSQL: () => ipcRenderer.invoke('storage:load-kanban'),
+  saveKanbanSQL: (state) => ipcRenderer.invoke('storage:save-kanban', state),
+  loadSmartNotesSQL: () => ipcRenderer.invoke('storage:load-smart-notes'),
+  saveSmartNotesSQL: (notes) => ipcRenderer.invoke('storage:save-smart-notes', notes)
 });

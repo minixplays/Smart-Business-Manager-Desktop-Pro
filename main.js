@@ -523,6 +523,27 @@ ipcMain.handle('iam:check-app-access', async (event, { sessionToken, appId }) =>
   return authService.checkAppAccess(session.user.id, appId);
 });
 
+// --- Persistent Local SQL Storage IPC Handlers (Kanban Tasks & Smart Notes) ---
+ipcMain.handle('storage:load-kanban', async () => {
+  await db.initDatabase();
+  return db.loadKanbanState();
+});
+
+ipcMain.handle('storage:save-kanban', async (event, state) => {
+  await db.initDatabase();
+  return db.saveKanbanState(state);
+});
+
+ipcMain.handle('storage:load-smart-notes', async () => {
+  await db.initDatabase();
+  return db.loadSmartNotes();
+});
+
+ipcMain.handle('storage:save-smart-notes', async (event, notes) => {
+  await db.initDatabase();
+  return db.saveSmartNotes(notes);
+});
+
 // Second instance handling
 app.on('second-instance', () => {
   if (mainWindow) {

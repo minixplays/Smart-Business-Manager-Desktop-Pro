@@ -4066,8 +4066,40 @@
 
             target.status = target.status === 'Completed' ? 'Pending' : 'Completed';
             safeSetItem(SMART_NOTES_STORAGE_KEY, JSON.stringify(allNotes));
+            if (window.desktopAPI && typeof window.desktopAPI.saveSmartNotesSQL === 'function') {
+                window.desktopAPI.saveSmartNotesSQL(allNotes).catch(err => {
+                    console.warn('Failed syncing toggled note status to local SQLite:', err);
+                });
+            }
             broadcastSmartNotesSync();
             loadDashboardSmartNotes();
+        }
+
+        async function syncDashboardFromSQLite() {
+            if (!window.desktopAPI) return;
+            try {
+                if (typeof window.desktopAPI.loadSmartNotesSQL === 'function') {
+                    const sqlNotes = await window.desktopAPI.loadSmartNotesSQL();
+                    if (Array.isArray(sqlNotes)) {
+                        safeSetItem('smart_notes_cleaned_dummy_v2', 'true');
+                        safeSetItem(SMART_NOTES_STORAGE_KEY, JSON.stringify(sqlNotes));
+                        loadDashboardSmartNotes();
+                    }
+                }
+            } catch (e) {
+                console.warn('Dashboard Smart Notes SQLite sync warning:', e);
+            }
+            try {
+                if (typeof window.desktopAPI.loadKanbanSQL === 'function') {
+                    const sqlKanban = await window.desktopAPI.loadKanbanSQL();
+                    if (sqlKanban && typeof sqlKanban === 'object') {
+                        safeSetItem('pnr_tailoring_kanban_v1', JSON.stringify(sqlKanban));
+                        updateDashboardKanbanCounter();
+                    }
+                }
+            } catch (e) {
+                console.warn('Dashboard Kanban SQLite sync warning:', e);
+            }
         }
 
         function getDashboardISOWeekString(dateInput) {
@@ -4268,6 +4300,7 @@
             try { renderBarcodeRoutine(); } catch (e) { console.warn(e); }
             try { loadDashboardSmartNotes(); initSmartNotesSyncListeners(); } catch (e) { console.warn(e); }
             try { updateDashboardKanbanCounter(); initKanbanCounterSync(); } catch (e) { console.warn(e); }
+            try { syncDashboardFromSQLite(); } catch (e) { console.warn(e); }
             try { updateReportsProgress(); } catch (e) { console.warn(e); }
             try { resetInactivityTimer(); } catch (e) { console.warn(e); }
             try { applyPinState(); } catch (e) { console.warn(e); }

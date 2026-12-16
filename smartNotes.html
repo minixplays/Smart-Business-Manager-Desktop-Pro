@@ -1623,9 +1623,33 @@
             renderNotesList(searchVal);
         }
 
+        function filterRealSmartNotes(arr) {
+            if (!Array.isArray(arr)) return [];
+            return arr.filter(n => n && typeof n === 'object' && (!n.id || (!n.id.startsWith('note-t-') && !n.id.startsWith('note-c-') && !n.id.startsWith('note-s-') && !n.id.startsWith('note-d-') && !n.id.startsWith('note-m-'))));
+        }
+
         // Initialize App
-        function initApp() {
+        async function initApp() {
             loadNotes();
+
+            // Hydrate Smart Notes from durable local SQLite database
+            if (window.desktopAPI && typeof window.desktopAPI.loadSmartNotesSQL === 'function') {
+                try {
+                    const sqlNotes = await window.desktopAPI.loadSmartNotesSQL();
+                    if (Array.isArray(sqlNotes)) {
+                        notesData = filterRealSmartNotes(sqlNotes);
+                        try {
+                            localStorage.setItem('smart_notes_cleaned_dummy_v2', 'true');
+                            localStorage.setItem('smart_notes_data', JSON.stringify(notesData));
+                        } catch (e) {}
+                    } else if (notesData.length > 0 && typeof window.desktopAPI.saveSmartNotesSQL === 'function') {
+                        // One-time migration of existing localStorage Smart Notes into local SQLite
+                        await window.desktopAPI.saveSmartNotesSQL(notesData);
+                    }
+                } catch (err) {
+                    console.warn('Failed loading Smart Notes from local SQLite:', err);
+                }
+            }
 
             // Handle deep-links from main dashboard Smart Notes widget (?note=<id> or ?action=new)
             const urlParams = new URLSearchParams(window.location.search);
@@ -1700,7 +1724,7 @@
                     const parsed = JSON.parse(stored);
                     if (Array.isArray(parsed)) {
                         // Keep only real user-created notes, remove any remnant dummy notes
-                        notesData = parsed.filter(n => !n.id || (!n.id.startsWith('note-t-') && !n.id.startsWith('note-c-') && !n.id.startsWith('note-s-') && !n.id.startsWith('note-d-') && !n.id.startsWith('note-m-')));
+                        notesData = filterRealSmartNotes(parsed);
                     } else {
                         notesData = [];
                     }
@@ -1713,10 +1737,16 @@
             }
         }
 
-        // Save Notes to LocalStorage
+        // Save Notes to Local SQLite & LocalStorage
         function saveNotes() {
             try {
+                localStorage.setItem('smart_notes_cleaned_dummy_v2', 'true');
                 localStorage.setItem('smart_notes_data', JSON.stringify(notesData));
+                if (window.desktopAPI && typeof window.desktopAPI.saveSmartNotesSQL === 'function') {
+                    window.desktopAPI.saveSmartNotesSQL(notesData).catch(err => {
+                        console.warn('Failed to persist Smart Notes to local SQLite:', err);
+                    });
+                }
                 notifySmartNotesSync();
             } catch (e) {
                 console.error('Failed to save smart_notes_data', e);

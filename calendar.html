@@ -3057,18 +3057,27 @@
         function persistKanbanStateNow() {
             const weekKey = getISOWeekString(kanbanWeekAnchor);
             kanbanStore.currentWeek = weekKey;
+
+            // Primary durable storage: Local SQLite database (retains all weeks & cards until explicitly deleted)
+            if (window.desktopAPI && typeof window.desktopAPI.saveKanbanSQL === 'function') {
+                window.desktopAPI.saveKanbanSQL(kanbanStore).catch(err => {
+                    console.warn('Failed to persist Kanban state to local SQLite:', err);
+                });
+            }
+
             const serialized = JSON.stringify(kanbanStore);
             try {
                 localStorage.setItem(KANBAN_STORAGE_KEY, serialized);
             } catch (err) {
-                // Storage overflow prevention: prune empty/oldest weeks, retry localStorage, and save to IndexedDB
-                pruneEmptyAndOldWeeks(kanbanStore, weekKey);
-                try {
-                    localStorage.setItem(KANBAN_STORAGE_KEY, JSON.stringify(kanbanStore));
-                } catch (err2) {
-                    console.warn('LocalStorage quota exceeded, switching Kanban persistence to IndexedDB.', err2);
-                }
+                // Storage overflow prevention for localStorage mirror: save full state to IndexedDB & prune localStorage mirror if needed
                 writeKanbanToIndexedDB(kanbanStore);
+                const mirrorCopy = JSON.parse(serialized);
+                pruneEmptyAndOldWeeks(mirrorCopy, weekKey);
+                try {
+                    localStorage.setItem(KANBAN_STORAGE_KEY, JSON.stringify(mirrorCopy));
+                } catch (err2) {
+                    console.warn('LocalStorage quota exceeded, Kanban mirror kept in SQLite & IndexedDB.', err2);
+                }
             }
             updateKanbanHeaderCounters();
             try {
@@ -3104,21 +3113,52 @@
 
         async function loadKanbanState() {
             let loaded = false;
-            try {
-                const raw = localStorage.getItem(KANBAN_STORAGE_KEY);
-                if (raw) {
-                    hydrateKanbanStoreObject(JSON.parse(raw));
-                    loaded = true;
+            let loadedFromSQL = false;
+
+            // 1. Primary source: Load durable state from device local SQLite
+            if (window.desktopAPI && typeof window.desktopAPI.loadKanbanSQL === 'function') {
+                try {
+                    const sqlData = await window.desktopAPI.loadKanbanSQL();
+                    if (sqlData && typeof sqlData === 'object') {
+                        hydrateKanbanStoreObject(sqlData);
+                        loaded = true;
+                        loadedFromSQL = true;
+                        try {
+                            localStorage.setItem(KANBAN_STORAGE_KEY, JSON.stringify(kanbanStore));
+                        } catch (mirrorErr) {}
+                    }
+                } catch (e) {
+                    console.warn('Failed loading Kanban state from local SQLite:', e);
                 }
-            } catch (e) {
-                console.warn('Failed parsing localStorage Kanban state:', e);
+            }
+
+            // 2. Fallback / migration: Read localStorage or IndexedDB if SQLite has not been seeded yet
+            if (!loaded) {
+                try {
+                    const raw = localStorage.getItem(KANBAN_STORAGE_KEY);
+                    if (raw) {
+                        hydrateKanbanStoreObject(JSON.parse(raw));
+                        loaded = true;
+                    }
+                } catch (e) {
+                    console.warn('Failed parsing localStorage Kanban state:', e);
+                }
             }
             if (!loaded) {
                 const idbData = await readKanbanFromIndexedDB();
                 if (idbData) {
                     hydrateKanbanStoreObject(idbData);
+                    loaded = true;
                 }
             }
+
+            // Migrate pre-existing localStorage/IndexedDB Kanban data into local SQLite automatically
+            if (loaded && !loadedFromSQL && window.desktopAPI && typeof window.desktopAPI.saveKanbanSQL === 'function') {
+                window.desktopAPI.saveKanbanSQL(kanbanStore).catch(e => {
+                    console.warn('Failed migrating Kanban state to local SQLite:', e);
+                });
+            }
+
             const boardSel = document.getElementById('kanbanBoardSelect');
             if (boardSel && kanbanStore.activeBoard) {
                 boardSel.value = kanbanStore.activeBoard;
@@ -3591,7 +3631,11 @@
             if (!Array.isArray(cells[toCellKey])) cells[toCellKey] = [];
             cells[toCellKey].push(task);
 
-            scheduleKanbanAutosave();
+            if (kanbanAutosaveTimer) {
+                clearTimeout(kanbanAutosaveTimer);
+                kanbanAutosaveTimer = null;
+            }
+            persistKanbanStateNow();
             renderKanbanBoard();
         }
 
@@ -3599,7 +3643,11 @@
         function toggleKanbanSwimlane(slotId) {
             if (!kanbanStore.collapsedSlots) kanbanStore.collapsedSlots = {};
             kanbanStore.collapsedSlots[slotId] = !kanbanStore.collapsedSlots[slotId];
-            scheduleKanbanAutosave();
+            if (kanbanAutosaveTimer) {
+                clearTimeout(kanbanAutosaveTimer);
+                kanbanAutosaveTimer = null;
+            }
+            persistKanbanStateNow();
             renderKanbanBoard();
         }
 
@@ -3617,7 +3665,11 @@
         function onKanbanBoardChange() {
             const sel = document.getElementById('kanbanBoardSelect');
             if (sel) kanbanStore.activeBoard = sel.value;
-            scheduleKanbanAutosave();
+            if (kanbanAutosaveTimer) {
+                clearTimeout(kanbanAutosaveTimer);
+                kanbanAutosaveTimer = null;
+            }
+            persistKanbanStateNow();
             renderKanbanBoard();
         }
 
@@ -3673,7 +3725,11 @@
                 showToast(`Cleared all Kanban cards for ${currentWeek}.`, 'info');
             }
 
-            scheduleKanbanAutosave();
+            if (kanbanAutosaveTimer) {
+                clearTimeout(kanbanAutosaveTimer);
+                kanbanAutosaveTimer = null;
+            }
+            persistKanbanStateNow();
             renderKanbanBoard();
         }
 
@@ -4069,7 +4125,11 @@
             }
 
             closeKanbanTaskModal();
-            scheduleKanbanAutosave();
+            if (kanbanAutosaveTimer) {
+                clearTimeout(kanbanAutosaveTimer);
+                kanbanAutosaveTimer = null;
+            }
+            persistKanbanStateNow();
             renderKanbanBoard();
         }
 
@@ -4081,7 +4141,11 @@
             const idx = arr.findIndex(t => String(t.id) === String(taskId));
             if (idx === -1) return;
             arr.splice(idx, 1);
-            scheduleKanbanAutosave();
+            if (kanbanAutosaveTimer) {
+                clearTimeout(kanbanAutosaveTimer);
+                kanbanAutosaveTimer = null;
+            }
+            persistKanbanStateNow();
             renderKanbanBoard();
             showToast('Task removed.', 'info', 2000);
         }
@@ -4150,6 +4214,14 @@
             const wrap = document.getElementById('kanbanClearDropdownWrap');
             if (wrap && !wrap.contains(e.target)) {
                 closeKanbanClearMenu();
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (kanbanAutosaveTimer) {
+                clearTimeout(kanbanAutosaveTimer);
+                kanbanAutosaveTimer = null;
+                persistKanbanStateNow();
             }
         });
 

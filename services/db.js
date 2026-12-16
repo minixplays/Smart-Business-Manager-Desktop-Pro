@@ -216,6 +216,48 @@ function applyMigrations() {
             updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             UNIQUE(user_id, entity_type, entity_key)
         );
+
+        -- 9. Persistent Key-Value Store (durable local SQL storage for Kanban board & Smart Notes snapshots)
+        CREATE TABLE IF NOT EXISTS persistent_kv_store (
+            store_key TEXT PRIMARY KEY,
+            payload_json TEXT NOT NULL,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
+
+        -- 10. Structured Kanban Tasks Table (persists weekly tailoring/fitting cards until explicitly deleted)
+        CREATE TABLE IF NOT EXISTS kanban_tasks (
+            id TEXT PRIMARY KEY,
+            board_name TEXT DEFAULT 'Main Workshop',
+            week_key TEXT NOT NULL,
+            day_id TEXT NOT NULL,
+            slot_id TEXT NOT NULL,
+            cell_key TEXT NOT NULL,
+            title TEXT NOT NULL,
+            task_type TEXT,
+            time_str TEXT,
+            order_no TEXT,
+            customer_name TEXT,
+            source TEXT,
+            completed INTEGER DEFAULT 0,
+            sort_order INTEGER DEFAULT 0,
+            payload_json TEXT NOT NULL,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
+
+        -- 11. Structured Smart Notes Table (persists notes & cash adjustments until explicitly deleted)
+        CREATE TABLE IF NOT EXISTS smart_notes (
+            id TEXT PRIMARY KEY,
+            category TEXT NOT NULL,
+            title TEXT NOT NULL,
+            status TEXT DEFAULT 'Pending',
+            priority TEXT DEFAULT 'Normal',
+            customer_name TEXT,
+            order_no TEXT,
+            content TEXT,
+            payload_json TEXT NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
     `);
 
     // Populate Apps Registry
@@ -337,11 +379,204 @@ function run(sql, params = []) {
     };
 }
 
+/**
+ * Persist full Kanban board state and structured task rows into local SQLite
+ */
+function saveKanbanState(kanbanState) {
+    if (!dbInstance || !kanbanState || typeof kanbanState !== 'object') {
+        return { success: false };
+    }
+    const serialized = JSON.stringify(kanbanState);
+    const boardName = String(kanbanState.activeBoard || 'Main Workshop');
+    const weeks = (kanbanState.weeks && typeof kanbanState.weeks === 'object') ? kanbanState.weeks : {};
+
+    dbInstance.run('BEGIN TRANSACTION;');
+    try {
+        dbInstance.run(
+            `INSERT INTO persistent_kv_store (store_key, payload_json, updated_at)
+             VALUES (?, ?, CURRENT_TIMESTAMP)
+             ON CONFLICT(store_key) DO UPDATE SET
+                payload_json = excluded.payload_json,
+                updated_at = CURRENT_TIMESTAMP;`,
+            ['pnr_tailoring_kanban_v1', serialized]
+        );
+
+        dbInstance.run('DELETE FROM kanban_tasks;');
+        let totalTasks = 0;
+
+        for (const [weekKey, cells] of Object.entries(weeks)) {
+            if (!cells || typeof cells !== 'object') continue;
+            for (const [cellKey, list] of Object.entries(cells)) {
+                if (!Array.isArray(list)) continue;
+                const parts = String(cellKey).split('_');
+                const dayId = parts[0] || '';
+                const slotId = parts.slice(1).join('_') || '';
+
+                list.forEach((task, idx) => {
+                    if (!task || typeof task !== 'object') return;
+                    const taskId = String(task.id || `${weekKey}_${cellKey}_${idx}`);
+                    dbInstance.run(
+                        `INSERT OR REPLACE INTO kanban_tasks
+                            (id, board_name, week_key, day_id, slot_id, cell_key, title, task_type, time_str, order_no, customer_name, source, completed, sort_order, payload_json, updated_at)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP);`,
+                        [
+                            taskId,
+                            boardName,
+                            String(weekKey),
+                            dayId,
+                            slotId,
+                            String(cellKey),
+                            String(task.title || task.orderNo || 'Untitled Task'),
+                            String(task.type || task.taskType || ''),
+                            String(task.time || ''),
+                            String(task.orderNo || ''),
+                            String(task.customerName || ''),
+                            String(task.source || ''),
+                            task.completed ? 1 : 0,
+                            idx,
+                            JSON.stringify(task)
+                        ]
+                    );
+                    totalTasks++;
+                });
+            }
+        }
+
+        dbInstance.run('COMMIT;');
+        saveToDisk();
+        return { success: true, totalTasks };
+    } catch (err) {
+        try { dbInstance.run('ROLLBACK;'); } catch (e) {}
+        console.error('[Database Error] Failed saving Kanban state:', err);
+        throw err;
+    }
+}
+
+/**
+ * Load Kanban board state from local SQLite
+ */
+function loadKanbanState() {
+    if (!dbInstance) return null;
+    const row = getSingle('SELECT payload_json FROM persistent_kv_store WHERE store_key = ?', ['pnr_tailoring_kanban_v1']);
+    if (row && row.payload_json) {
+        try {
+            return JSON.parse(row.payload_json);
+        } catch (e) {
+            console.warn('[Database Warning] Corrupt Kanban snapshot JSON, reconstructing from kanban_tasks:', e.message);
+        }
+    }
+
+    const taskRows = query('SELECT * FROM kanban_tasks ORDER BY week_key ASC, sort_order ASC');
+    if (!taskRows || taskRows.length === 0) return null;
+
+    const weeks = {};
+    let activeBoard = 'Main Workshop';
+    for (const r of taskRows) {
+        if (r.board_name) activeBoard = r.board_name;
+        if (!weeks[r.week_key]) weeks[r.week_key] = {};
+        if (!weeks[r.week_key][r.cell_key]) weeks[r.week_key][r.cell_key] = [];
+        try {
+            weeks[r.week_key][r.cell_key].push(JSON.parse(r.payload_json));
+        } catch (e) {}
+    }
+
+    return {
+        version: 1,
+        activeBoard,
+        collapsedSlots: { MORNING: false, AFTERNOON: false, EVENING: false },
+        customTypes: [],
+        weeks
+    };
+}
+
+/**
+ * Persist Smart Notes array and structured note rows into local SQLite
+ */
+function saveSmartNotes(notesArray) {
+    if (!dbInstance || !Array.isArray(notesArray)) {
+        return { success: false };
+    }
+    const serialized = JSON.stringify(notesArray);
+
+    dbInstance.run('BEGIN TRANSACTION;');
+    try {
+        dbInstance.run(
+            `INSERT INTO persistent_kv_store (store_key, payload_json, updated_at)
+             VALUES (?, ?, CURRENT_TIMESTAMP)
+             ON CONFLICT(store_key) DO UPDATE SET
+                payload_json = excluded.payload_json,
+                updated_at = CURRENT_TIMESTAMP;`,
+            ['smart_notes_data', serialized]
+        );
+
+        dbInstance.run('DELETE FROM smart_notes;');
+        notesArray.forEach((note, idx) => {
+            if (!note || typeof note !== 'object') return;
+            const noteId = String(note.id || `note_${idx}_${Date.now()}`);
+            dbInstance.run(
+                `INSERT OR REPLACE INTO smart_notes
+                    (id, category, title, status, priority, customer_name, order_no, content, payload_json, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP);`,
+                [
+                    noteId,
+                    String(note.category || 'readymade'),
+                    String(note.title || 'Untitled Note'),
+                    String(note.status || 'Pending'),
+                    String(note.priority || 'Normal'),
+                    String(note.customerName || note.customer || ''),
+                    String(note.orderNo || ''),
+                    String(note.content || note.description || ''),
+                    JSON.stringify(note)
+                ]
+            );
+        });
+
+        dbInstance.run('COMMIT;');
+        saveToDisk();
+        return { success: true, totalNotes: notesArray.length };
+    } catch (err) {
+        try { dbInstance.run('ROLLBACK;'); } catch (e) {}
+        console.error('[Database Error] Failed saving Smart Notes:', err);
+        throw err;
+    }
+}
+
+/**
+ * Load Smart Notes array from local SQLite
+ */
+function loadSmartNotes() {
+    if (!dbInstance) return null;
+    const row = getSingle('SELECT payload_json FROM persistent_kv_store WHERE store_key = ?', ['smart_notes_data']);
+    if (row && row.payload_json) {
+        try {
+            const parsed = JSON.parse(row.payload_json);
+            if (Array.isArray(parsed)) return parsed;
+        } catch (e) {
+            console.warn('[Database Warning] Corrupt Smart Notes JSON, reconstructing from smart_notes:', e.message);
+        }
+    }
+
+    const noteRows = query('SELECT payload_json FROM smart_notes ORDER BY rowid ASC');
+    if (!noteRows || noteRows.length === 0) return null;
+
+    const result = [];
+    for (const r of noteRows) {
+        try {
+            result.push(JSON.parse(r.payload_json));
+        } catch (e) {}
+    }
+    return result;
+}
+
 module.exports = {
     initDatabase,
     query,
     getSingle,
     run,
     saveToDisk,
-    getDatabasePath
+    getDatabasePath,
+    saveKanbanState,
+    loadKanbanState,
+    saveSmartNotes,
+    loadSmartNotes
 };
