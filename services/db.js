@@ -268,6 +268,7 @@ function applyMigrations() {
         ['allocation', 'Stock Allocation', 'allocate.html', 'inventory', 0],
         ['reports', 'Reports & Data Sync', 'reports.html', 'analytics', 0],
         ['Pending_PO', 'Pending Purchase Orders', 'Pending_PO.html', 'procurement', 0],
+        ['Pending_DO', 'Pending Delivery Orders', 'Pending_DO.html', 'procurement', 0],
         ['calendar', 'Calendar & Schedule', 'calendar.html', 'productivity', 0],
         ['target', 'Daily Sales Target', 'target.html', 'sales', 0],
         ['smartSheet', 'SmartSheet Analytics', 'SmartSheet.html', 'analytics', 0],
@@ -320,7 +321,7 @@ function applyMigrations() {
     // Default permissions for Branch Manager
     const managerRole = getSingle('SELECT id FROM roles WHERE role_key = ?', ['branch_manager']);
     if (managerRole && managerRole.id) {
-        const managerApps = ['dashboard', 'tools', 'smartNotes', 'allocation', 'reports', 'Pending_PO', 'calendar', 'target', 'quotation', 'global-count', 'dsrmaker', 'knockoff', 'poMaker', 'tailoring', 'size-stocks', 'smartSheet', 'cashCollections', 'notifications', 'settings'];
+        const managerApps = ['dashboard', 'tools', 'smartNotes', 'allocation', 'reports', 'Pending_PO', 'Pending_DO', 'calendar', 'target', 'quotation', 'global-count', 'dsrmaker', 'knockoff', 'poMaker', 'tailoring', 'size-stocks', 'smartSheet', 'cashCollections', 'notifications', 'settings'];
         for (const appId of managerApps) {
             dbInstance.run(
                 `INSERT OR IGNORE INTO role_permissions (role_id, app_id, can_access, can_export, can_edit) VALUES (?, ?, 1, 1, 1);`,

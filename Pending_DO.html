@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Pending Delivery Order Pivot Report — track open DOs grouped by delivery site with DI/Receipt stage drill-down.">
+    <title>Pending DO Report — Smart Business Dashboard</title>
+
+    <link rel="stylesheet" href="assets/normalize.css">
+    <link rel="stylesheet" href="assets/theme.css">
+    <script src="vendor/tailwindcss.js"></script>
+    <script src="assets/theme.js"></script>
+    <script src="assets/iam.js"></script>
+    <script src="vendor/xlsx.full.min.js"></script>
+    <script src="assets/excelUpload.js"></script>
+    <script src="vendor/papaparse.min.js"></script>
+
+    <style>
+        @import url('vendor/fonts.css');
+
+        /* ── Base ──────────────────────────────────────────────── */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            opacity: 0;
+            animation: pageEnter 0.4s ease-out 0.05s forwards;
+        }
+
+        @keyframes pageEnter {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        body.page-exit { animation: pageExit 0.25s ease-in forwards; }
+
+        @keyframes pageExit {
+            from { opacity: 1; transform: translateY(0); }
+            to   { opacity: 0; transform: translateY(-10px); }
+        }
+
+        /* ── Sidebar Styles ─────────────────────────────────── */
+        #sidebar {
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            background: #14161d;
+        }
+
+        .sidebar-expanded {
+            width: 260px;
+            min-width: 260px;
+        }
+
+        .sidebar-collapsed {
+            width: 76px;
+            min-width: 76px;
+        }
+
+        .sidebar-collapsed .logo-text,
+        .sidebar-collapsed .nav-text,
+        .sidebar-collapsed .profile-text,
+        .sidebar-collapsed .collapse-icon-expanded {
+            display: none !important;
+        }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 0.85rem;
+            font-size: 0.825rem;
+            font-weight: 600;
+            color: #9ca3af;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            border: none;
+            background: transparent;
+        }
+
+        .sidebar-nav-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+        }
+
+        .sidebar-nav-item.active {
+            background: rgba(244, 199, 74, 0.15);
+            color: #f4c74a;
+        }
+
+        .sidebar-nav-item.active svg {
+            color: #f4c74a;
+        }
+
+        .sidebar-collapsed .sidebar-nav-item {
+            justify-content: center !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+
+        /* ── Background ─────────────────────────────────────── */
+        .theme-bg {
+            background: linear-gradient(135deg, #dce0e3 0%, #f4ebd5 50%, #fae6a2 100%);
+        }
+
+        /* ── Main white card ────────────────────────────────── */
+        .gc-card {
+            background: #fbfbfc;
+            box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ── KPI strip ──────────────────────────────────────── */
+        .kpi-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: flex-end;
+        }
+
+        .kpi-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .kpi-num {
+            font-size: 2.25rem;
+            font-weight: 300;
+            line-height: 1;
+            color: #1a1a1a;
+            letter-spacing: -0.03em;
+        }
+
+        .kpi-lbl {
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #a1a1aa;
+        }
+
+        .kpi-divider {
+            width: 1px;
+            height: 2.5rem;
+            background: #e4e4e7;
+            align-self: center;
+        }
+
+        /* ── Pivot table ────────────────────────────────────── */
+        .pivot-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+
+        .pivot-table thead th {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.575rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #a1a1aa;
+            border-bottom: 1px solid #e4e4e7;
+            text-align: left;
+            background: transparent;
+            white-space: nowrap;
+        }
+
+        .pivot-table thead th.center { text-align: center; }
+
+        .pivot-table thead tr.group-header th {
+            background: #1a1a1a;
+            color: #f4c74a;
+            font-size: 0.625rem;
+            letter-spacing: 0.08em;
+            padding: 0.375rem 0.75rem;
+        }
+
+        .pivot-table tbody td {
+            padding: 0.45rem 0.75rem;
+            border-bottom: 1px solid #f0f0f2;
+            font-size: 0.75rem;
+            color: #292929;
+            font-weight: 500;
+        }
+
+        .pivot-table tbody tr:hover td { background: #fafafa; cursor: pointer; }
+        .pivot-table tbody tr:last-child td { border-bottom: none; }
+
+        .pivot-table .count-cell {
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.875rem;
+            color: #1a1a1a;
+        }
+
+        .pivot-table .site-cell { font-weight: 700; color: #1a1a1a; }
+
+        .pivot-table .total-row td {
+            background: #f8f6f0;
+            font-weight: 800;
+            border-top: 1px solid #e4e4e7;
+            border-bottom: none;
+        }
+
+        .pivot-table .total-row td.count-cell { color: #b45309; font-size: 0.95rem; }
+
+        /* ── Detail table ───────────────────────────────────── */
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8125rem;
+        }
+
+        .detail-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            padding: 0.85rem 1rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #374151;
+            background: #f1f3f5;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 2px solid #cbd5e1;
+            white-space: nowrap;
+            text-align: left;
+        }
+
+        .detail-table thead th.th-num { text-align: right; }
+        .detail-table thead th.th-center { text-align: center; }
+
+        .detail-table tbody td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #f0f0f2;
+            color: #292929;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .detail-table tbody tr:hover td { background: #fafafa; }
+        .detail-table tbody tr:last-child td { border-bottom: none; }
+
+        .detail-table td.num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .detail-table td.mono {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: #374151;
+            font-variant-numeric: tabular-nums;
+        }
+        .detail-table td.bold { font-weight: 700; color: #09090b; }
+        .detail-table td.muted { color: #a1a1aa; font-size: 0.75rem; }
+
+        /* ── Scroll wrappers ────────────────────────────────── */
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .detail-scroll {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 52vh;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.875rem;
+            background: #fff;
+        }
+
+        ::-webkit-scrollbar { height: 5px; width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+
+        /* ── Filters ────────────────────────────────────────── */
+        .filter-input {
+            border: 1.5px solid #eaeaec;
+            background: #fff;
+            border-radius: 0.625rem;
+            padding: 0.45rem 0.875rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: #292929;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        .filter-search { width: 220px; }
+
+        /* ── Remarks input ──────────────────────────────────── */
+        .remarks-input {
+            border: 1.5px solid #eaeaec;
+            background: #fff;
+            border-radius: 0.5rem;
+            padding: 0.3rem 0.6rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: #292929;
+            width: 170px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .remarks-input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        /* ── Buttons ────────────────────────────────────────── */
+        .btn-primary {
+            background: #242424;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.78rem;
+            border-radius: 999px;
+            padding: 0.55rem 1.125rem;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: background 0.2s, transform 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover { background: #3a3a3a; transform: translateY(-1px); }
+
+        .btn-outline {
+            background: transparent;
+            color: #525252;
+            font-weight: 700;
+            font-size: 0.78rem;
+            border-radius: 999px;
+            padding: 0.5rem 1rem;
+            border: 1.5px solid #e4e4e7;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: border-color 0.2s, color 0.2s, transform 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn-outline:hover { border-color: #a1a1aa; color: #1a1a1a; transform: translateY(-1px); }
+
+        /* ── Section divider ────────────────────────────────── */
+        .sec-label {
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #c4c4cc;
+        }
+
+        /* ── Item type & Stage chips ────────────────────────── */
+        .type-chip {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: #f0f0f5;
+            color: #525252;
+            letter-spacing: 0.04em;
+        }
+
+        .stage-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.18rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+        }
+
+        .stage-no-di          { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .stage-do-unconf      { background: #fff1f2; color: #9f1239; border: 1px solid #fecdd3; }
+        .stage-di-unconf      { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .stage-rcpt-pending   { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .stage-partial        { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+        .stage-received       { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
+        .unconf-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.42rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border: 1.5px solid #e4e4e7;
+            background: #fff;
+            color: #525252;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .unconf-pill:hover { border-color: #a1a1aa; color: #1a1a1a; }
+        .unconf-pill.active {
+            background: #1a1a1a;
+            color: #f4c74a;
+            border-color: #1a1a1a;
+        }
+        .unconf-pill .cnt-badge {
+            padding: 0.08rem 0.42rem;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            background: #f4f4f5;
+            color: #525252;
+        }
+        .unconf-pill.active .cnt-badge {
+            background: rgba(244, 199, 74, 0.22);
+            color: #f4c74a;
+        }
+
+        .unconf-stat-card {
+            background: #fff;
+            border: 1.5px solid #e4e4e7;
+            border-radius: 1rem;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-align: left;
+        }
+        .unconf-stat-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+            border-color: #cbd5e1;
+        }
+        .unconf-stat-card.active-do   { border-color: #e11d48; box-shadow: 0 0 0 3px rgba(225,29,72,0.12); }
+        .unconf-stat-card.active-di   { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,0.12); }
+        .unconf-stat-card.active-dr   { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+
+        html.dark-mode .unconf-stat-card, body.dark-mode .unconf-stat-card {
+            background: #18181b !important;
+            border-color: #3f3f46 !important;
+        }
+        html.dark-mode .unconf-stat-card:hover, body.dark-mode .unconf-stat-card:hover {
+            border-color: #71717a !important;
+        }
+
+        /* ── Empty state ────────────────────────────────────── */
+        .empty-wrap {
+            padding: 5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1rem;
+        }
+
+        /* ── Toast ──────────────────────────────────────────── */
+        .toast-container {
+            position: fixed; top: 1.5rem; right: 1.5rem;
+            z-index: 9999; display: flex; flex-direction: column;
+            gap: 0.625rem; pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            padding: 0.875rem 1.25rem;
+            border-radius: 1rem;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+            animation: toastIn 0.4s cubic-bezier(0.16,1,0.3,1);
+            display: flex; align-items: center; gap: 0.625rem;
+            max-width: 360px; backdrop-filter: blur(12px);
+        }
+
+        .toast-info    { background: rgba(36,36,36,0.92); color: #fff; }
+        .toast-success { background: rgba(16,185,129,0.92); color: #fff; }
+        .toast-warning { background: rgba(244,199,74,0.95); color: #242424; }
+        .toast-error   { background: rgba(239,68,68,0.92); color: #fff; }
+        .toast-exit    { animation: toastOut 0.3s ease-in forwards; }
+
+        @keyframes toastIn {
+            from { opacity:0; transform:translateX(100%) scale(0.9); }
+            to   { opacity:1; transform:translateX(0) scale(1); }
+        }
+        @keyframes toastOut {
+            from { opacity:1; transform:translateX(0) scale(1); }
+            to   { opacity:0; transform:translateX(100%) scale(0.9); }
+        }
+
+        /* ══════════════════════════════════════════════════════
+           DARK MODE
+        ══════════════════════════════════════════════════════ */
+        html.dark-mode body, body.dark-mode {
+            background: linear-gradient(135deg, #09090b 0%, #141417 50%, #1c1c21 100%) !important;
+            color: #f4f4f5 !important;
+        }
+
+        html.dark-mode .theme-bg, body.dark-mode .theme-bg {
+            background: linear-gradient(135deg, #09090b 0%, #141417 50%, #1c1c21 100%) !important;
+        }
+
+        html.dark-mode .gc-card, body.dark-mode .gc-card {
+            background: rgba(24,24,27,0.7) !important;
+            box-shadow: 0 0 60px rgba(0,0,0,0.5) !important;
+        }
+
+        html.dark-mode .kpi-num, body.dark-mode .kpi-num { color: #f4f4f5 !important; }
+        html.dark-mode .kpi-lbl, body.dark-mode .kpi-lbl { color: #52525b !important; }
+        html.dark-mode .kpi-divider, body.dark-mode .kpi-divider { background: #3f3f46 !important; }
+
+        html.dark-mode .pivot-table thead th,
+        body.dark-mode .pivot-table thead th { color: #52525b !important; border-color: #3f3f46 !important; }
+        html.dark-mode .pivot-table tbody td,
+        body.dark-mode .pivot-table tbody td {
+            border-color: #27272a !important; color: #d4d4d8 !important; background: transparent !important;
+        }
+        html.dark-mode .pivot-table tbody tr:hover td,
+        body.dark-mode .pivot-table tbody tr:hover td { background: #1f1f23 !important; }
+        html.dark-mode .pivot-table .count-cell,
+        body.dark-mode .pivot-table .count-cell { color: #f4f4f5 !important; }
+        html.dark-mode .pivot-table .site-cell,
+        body.dark-mode .pivot-table .site-cell { color: #f4f4f5 !important; }
+        html.dark-mode .pivot-table .total-row td,
+        body.dark-mode .pivot-table .total-row td {
+            background: #1f1f23 !important; border-color: #3f3f46 !important;
+        }
+        html.dark-mode .table-scroll, body.dark-mode .table-scroll {
+            background: #18181b !important; border-color: #3f3f46 !important;
+        }
+
+        html.dark-mode .detail-scroll, body.dark-mode .detail-scroll {
+            background: #18181b !important; border-color: #3f3f46 !important;
+        }
+        html.dark-mode .detail-table thead th,
+        body.dark-mode .detail-table thead th {
+            background: #27272a !important; color: #e4e4e7 !important; border-top-color: #3f3f46 !important; border-bottom-color: #52525b !important;
+        }
+        html.dark-mode .detail-table thead th span,
+        body.dark-mode .detail-table thead th span {
+            color: #a1a1aa !important;
+        }
+        html.dark-mode .detail-table tbody td,
+        body.dark-mode .detail-table tbody td {
+            border-color: #27272a !important; color: #d4d4d8 !important; background: transparent !important;
+        }
+        html.dark-mode .detail-table tbody tr:hover td,
+        body.dark-mode .detail-table tbody tr:hover td { background: #1f1f23 !important; }
+        html.dark-mode .detail-table td.mono,
+        body.dark-mode .detail-table td.mono { color: #d4d4d8 !important; }
+        html.dark-mode .detail-table td.bold,
+        body.dark-mode .detail-table td.bold { color: #f4f4f5 !important; }
+        html.dark-mode .detail-table td.muted,
+        body.dark-mode .detail-table td.muted { color: #52525b !important; }
+
+        html.dark-mode .type-chip, body.dark-mode .type-chip {
+            background: #27272a !important; color: #a1a1aa !important;
+        }
+
+        html.dark-mode .stage-no-di { background: rgba(185,28,28,0.18) !important; color: #fca5a5 !important; border-color: rgba(248,113,113,0.3) !important; }
+        html.dark-mode .stage-do-unconf { background: rgba(159,18,57,0.18) !important; color: #fda4af !important; border-color: rgba(251,113,133,0.3) !important; }
+        html.dark-mode .stage-di-unconf { background: rgba(180,83,9,0.2) !important; color: #fcd34d !important; border-color: rgba(251,191,36,0.3) !important; }
+        html.dark-mode .stage-rcpt-pending { background: rgba(29,78,216,0.2) !important; color: #93c5fd !important; border-color: rgba(96,165,250,0.3) !important; }
+        html.dark-mode .stage-partial { background: rgba(109,40,217,0.2) !important; color: #c4b5fd !important; border-color: rgba(167,139,250,0.3) !important; }
+        html.dark-mode .stage-received { background: rgba(4,120,87,0.2) !important; color: #6ee7b7 !important; border-color: rgba(52,211,153,0.3) !important; }
+
+        html.dark-mode .unconf-pill, body.dark-mode .unconf-pill {
+            background: #18181b !important; color: #a1a1aa !important; border-color: #3f3f46 !important;
+        }
+        html.dark-mode .unconf-pill:hover, body.dark-mode .unconf-pill:hover {
+            border-color: #71717a !important; color: #f4f4f5 !important;
+        }
+        html.dark-mode .unconf-pill.active, body.dark-mode .unconf-pill.active {
+            background: #f4c74a !important; color: #18181b !important; border-color: #f4c74a !important;
+        }
+        html.dark-mode .unconf-pill .cnt-badge, body.dark-mode .unconf-pill .cnt-badge {
+            background: #27272a !important; color: #d4d4d8 !important;
+        }
+        html.dark-mode .unconf-pill.active .cnt-badge, body.dark-mode .unconf-pill.active .cnt-badge {
+            background: rgba(24,24,27,0.18) !important; color: #18181b !important;
+        }
+
+        html.dark-mode .filter-input, body.dark-mode .filter-input {
+            background: #09090b !important; color: #f4f4f5 !important; border-color: #3f3f46 !important;
+        }
+        html.dark-mode .filter-input:focus, body.dark-mode .filter-input:focus {
+            border-color: #6366f1 !important; box-shadow: 0 0 0 3px rgba(99,102,241,0.15) !important;
+        }
+
+        html.dark-mode .remarks-input, body.dark-mode .remarks-input {
+            background: #09090b !important; color: #f4f4f5 !important; border-color: #3f3f46 !important;
+        }
+        html.dark-mode .remarks-input:focus, body.dark-mode .remarks-input:focus {
+            border-color: #6366f1 !important;
+        }
+
+        html.dark-mode .btn-primary, body.dark-mode .btn-primary {
+            background: #f4c74a !important; color: #1a1a1a !important;
+        }
+        html.dark-mode .btn-primary:hover, body.dark-mode .btn-primary:hover { background: #e8b832 !important; }
+
+        html.dark-mode .btn-outline, body.dark-mode .btn-outline {
+            border-color: #3f3f46 !important; color: #a1a1aa !important;
+        }
+        html.dark-mode .btn-outline:hover, body.dark-mode .btn-outline:hover {
+            border-color: #71717a !important; color: #f4f4f5 !important;
+        }
+
+        html.dark-mode .sec-label, body.dark-mode .sec-label { color: #3f3f46 !important; }
+
+        html.dark-mode h1, html.dark-mode h2, html.dark-mode h3, html.dark-mode h4,
+        body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4 { color: #f4f4f5 !important; }
+        html.dark-mode p, body.dark-mode p { color: #a1a1aa !important; }
+
+        html.dark-mode .bg-white, body.dark-mode .bg-white {
+            background: #18181b !important; border-color: rgba(255,255,255,0.06) !important;
+        }
+        html.dark-mode .text-neutral-500, body.dark-mode .text-neutral-500 { color: #a1a1aa !important; }
+        html.dark-mode .text-neutral-400, body.dark-mode .text-neutral-400 { color: #71717a !important; }
+        html.dark-mode [fill="none"], body.dark-mode [fill="none"] { stroke: #f1f5f9 !important; }
+
+        html.dark-mode [class*="border-[#eaeaec]"], body.dark-mode [class*="border-[#eaeaec]"] { border-color: #3f3f46 !important; }
+    </style>
+</head>
+
+<body class="min-h-screen flex antialiased theme-bg text-[#292929]">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside id="sidebar" class="sidebar-expanded h-screen sticky top-0 flex flex-col justify-between p-4 z-40 border-r border-neutral-800">
+        <div>
+            <!-- Header: Logo & Toggle -->
+            <div class="sidebar-header flex items-center justify-between px-2 mb-7">
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('index')">
+                    <div class="w-8 h-8 rounded-full bg-[#f4c74a] flex items-center justify-center text-[#1a1a1a] font-extrabold text-xs shadow-inner flex-shrink-0">
+                        PNR
+                    </div>
+                    <span class="logo-text font-extrabold text-base tracking-tight text-white">Manager</span>
+                </div>
+                <button onclick="toggleSidebar()" class="collapse-icon-expanded p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition" title="Toggle Sidebar">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex flex-col gap-1.5">
+                <button class="sidebar-nav-item" onclick="navigateTo('calendar')">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span class="nav-text">Calendar</span>
+                </button>
+                <button class="sidebar-nav-item" onclick="navigateTo('index')">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                    <span class="nav-text">Dashboard</span>
+                </button>
+                <button class="sidebar-nav-item" onclick="navigateTo('tools')">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l-7-7m7 7l-2.121 2.121m4.242 4.242a3 3 0 11-4.242-4.242m0 0a3 3 0 10-4.242-4.242m8.484 0a3 3 0 10-4.242-4.242m0 0L5 19"/>
+                    </svg>
+                    <span class="nav-text">Tools</span>
+                </button>
+                <button class="sidebar-nav-item" onclick="navigateTo('smartNotes')">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span class="nav-text">Smart Notes</span>
+                </button>
+                <button class="sidebar-nav-item" onclick="navigateTo('allocation')">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    </svg>
+                    <span class="nav-text">Allocation</span>
+                </button>
+                <button class="sidebar-nav-item active" onclick="window.location.reload()">
+                    <svg class="w-4 h-4 flex-shrink-0 text-[#f4c74a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                    </svg>
+                    <span class="nav-text font-bold text-[#f4c74a]">Pending DOs</span>
+                </button>
+                <button class="sidebar-nav-item" onclick="navigateTo('Pending_PO')">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span class="nav-text">Pending POs</span>
+                </button>
+                <button class="sidebar-nav-item" onclick="navigateTo('target')">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z" />
+                    </svg>
+                    <span class="nav-text">Target</span>
+                </button>
+                <button class="sidebar-nav-item" onclick="navigateTo('smartSheet')">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                    </svg>
+                    <span class="nav-text">SmartSheet</span>
+                </button>
+                <button class="sidebar-nav-item" onclick="navigateTo('reports')">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span class="nav-text">Reports</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Bottom Items -->
+        <div class="flex flex-col gap-1.5 pt-3 border-t border-white/10">
+            <button class="sidebar-nav-item" onclick="navigateTo('settings')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span class="nav-text">Settings</span>
+            </button>
+            <button id="sidebarNotificationBtn" class="sidebar-nav-item relative" onclick="navigateTo('notifications')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                <span class="nav-text">Notifications</span>
+                <span id="sidebar-notification-dot" class="hidden absolute top-3 right-3 w-1.5 h-1.5 bg-rose-500 rounded-full"></span>
+            </button>
+
+            <!-- User Profile Row -->
+            <div class="user-profile-row flex items-center gap-2.5 px-2 py-2 mt-1 pt-3 border-t border-white/10 cursor-pointer">
+                <div class="w-8 h-8 rounded-full bg-[#1b1e24] border border-neutral-700/80 flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
+                    AU
+                </div>
+                <div class="profile-text flex-grow min-w-0">
+                    <div class="text-xs font-bold text-white truncate leading-tight">Admin User</div>
+                    <div class="text-[10px] text-neutral-400 font-medium">Super Admin</div>
+                </div>
+                <svg class="profile-text w-3.5 h-3.5 text-neutral-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT COLUMN ===== -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto">
+
+        <!-- ===== TOP BAR HEADER ===== -->
+        <header class="flex items-center justify-between px-6 py-4 bg-transparent sticky top-0 z-30 backdrop-blur-md">
+            <!-- Left: Sidebar Toggle & Breadcrumbs -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="w-9 h-9 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200/60 dark:border-neutral-700 shadow-xs flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:text-black dark:hover:text-white transition" title="Toggle Sidebar">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div class="hidden sm:flex items-center gap-2 text-xs font-semibold text-neutral-400">
+                    <span class="cursor-pointer hover:text-neutral-600 dark:hover:text-neutral-300" onclick="navigateTo('index')">Dashboard</span>
+                    <span>/</span>
+                    <span class="text-[#1a1a1a] dark:text-white font-bold">Pending DOs</span>
+                </div>
+            </div>
+
+            <!-- Right Actions: Upload, Remarks, Export, Clock, Theme, Profile -->
+            <div class="flex items-center gap-2.5">
+                <input type="file" id="directDoUpload" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleDirectDoUpload(this)">
+                <button onclick="document.getElementById('directDoUpload').click()" class="btn-outline">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                    </svg>
+                    Upload DO XLSX
+                </button>
+                <button id="btnSaveRemarks" onclick="saveRemarks()" class="btn-outline hidden">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+                    </svg>
+                    Save Remarks
+                </button>
+                <button id="btnExport" onclick="exportCSV()" class="btn-primary hidden">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Export CSV
+                </button>
+
+                <div class="hidden sm:flex flex-col items-end mr-2">
+                    <span id="live-clock" class="text-xs font-bold text-[#1a1a1a] dark:text-white tabular-nums tracking-tight">--:-- --</span>
+                    <span id="live-date" class="text-[9px] font-bold text-neutral-400 uppercase tracking-widest">---</span>
+                </div>
+                <button onclick="toggleTheme()" class="w-9 h-9 rounded-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-700 shadow-xs flex items-center justify-center text-neutral-500 dark:text-neutral-300 hover:text-[#1a1a1a] hover:bg-neutral-50 dark:hover:bg-neutral-700 transition theme-toggle relative" title="Toggle Theme">
+                    <span class="sun-icon">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1m-16 0H1m15.364 1.636l.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </span>
+                    <span class="moon-icon">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    </span>
+                </button>
+                <div class="w-9 h-9 rounded-full bg-[#171920] text-white flex items-center justify-center text-xs font-bold shadow-xs cursor-pointer ml-0.5">
+                    AU
+                </div>
+            </div>
+        </header>
+
+        <!-- ===== MAIN VIEWPORT ===== -->
+        <main class="flex-1 px-3 sm:px-6 md:px-8 py-5 max-w-none w-full space-y-6">
+
+            <!-- ══ Main Card ═════════════════════════════════════════════ -->
+            <div class="gc-card rounded-[2.5rem] sm:rounded-[3rem] p-6 sm:p-8 md:p-10 border border-white/80">
+
+        <!-- ── Title + Unified Pivot & KPI Summary Card ────── -->
+        <div class="flex flex-col lg:flex-row justify-between items-start mb-4 gap-4">
+            <div class="flex-1 min-w-0 w-full pt-0.5">
+                <h1 class="text-2xl sm:text-3xl font-light text-[#1a1a1a] tracking-tight mb-1 leading-none">
+                    Delivery&nbsp;<span class="font-bold">Order Report</span>
+                </h1>
+                <p class="text-neutral-500 font-medium text-xs">
+                    Showing only <strong class="text-[#292929]">Pending (P)</strong> DOs by delivery site — <strong class="text-[#292929]">Closed (C)</strong> and <strong class="text-[#292929]">Cancelled (X)</strong> rows are ignored.
+                </p>
+
+                <!-- 3 Unconfirmed Document Count Blocks -->
+                <div id="unconfStatBlocks" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 max-w-[540px]">
+                    <button type="button" id="blockUnconfDo" onclick="toggleStageBlock('DO_UNCONFIRMED')" class="unconf-stat-card">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">Unconfirmed DOs</span>
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span id="statUnconfDos" class="text-2xl font-light tracking-tight text-[#1a1a1a] dark:text-white leading-none">—</span>
+                            <span id="statUnconfDoLines" class="text-[10px] font-bold text-neutral-400">0 lines</span>
+                        </div>
+                    </button>
+                    <button type="button" id="blockUnconfDi" onclick="toggleStageBlock('DI_UNCONFIRMED')" class="unconf-stat-card">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">Unconfirmed DIs</span>
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span id="statUnconfDis" class="text-2xl font-light tracking-tight text-[#1a1a1a] dark:text-white leading-none">—</span>
+                            <span id="statUnconfDiLines" class="text-[10px] font-bold text-neutral-400">0 lines</span>
+                        </div>
+                    </button>
+                    <button type="button" id="blockUnconfDr" onclick="toggleStageBlock('RECEIPT_PENDING')" class="unconf-stat-card">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">Unconfirmed DRs</span>
+                            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span id="statUnconfDrs" class="text-2xl font-light tracking-tight text-[#1a1a1a] dark:text-white leading-none">—</span>
+                            <span id="statUnconfDrLines" class="text-[10px] font-bold text-neutral-400">0 lines</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Single Unified Summary Card -->
+            <div id="pivotSummaryWrap" class="hidden bg-white rounded-2xl border border-neutral-200/80 shadow-sm p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 flex-shrink-0 w-full lg:w-auto">
+                <div class="min-w-[245px]">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <p class="sec-label">Pivot Summary</p>
+                        <span class="text-[10px] text-neutral-400 font-medium">Click site ↓</span>
+                    </div>
+                    <div class="table-scroll max-h-[130px] overflow-y-auto rounded-xl border border-neutral-200/80 bg-white">
+                        <table class="pivot-table w-full" id="pivotTable">
+                            <thead>
+                                <tr class="group-header">
+                                    <th>site_dlv</th>
+                                    <th class="center">PENDING DOs</th>
+                                </tr>
+                                <tr>
+                                    <th>Deliver To</th>
+                                    <th class="center">Lines&nbsp;(P)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pivotBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="hidden sm:block w-px self-stretch bg-neutral-200/80"></div>
+
+                <!-- KPI strip inside same unified card -->
+                <div id="kpiRow" class="kpi-strip hidden flex-shrink-0 justify-between sm:justify-start" style="gap:1.15rem;">
+                    <div class="kpi-item">
+                        <span class="kpi-num" style="font-size:1.75rem;" id="kpiOpenLines">—</span>
+                        <span class="kpi-lbl">Pending Lines</span>
+                    </div>
+                    <div class="kpi-divider" style="height:2rem;"></div>
+                    <div class="kpi-item">
+                        <span class="kpi-num" style="font-size:1.75rem;" id="kpiUniqueDos">—</span>
+                        <span class="kpi-lbl">Pending DOs</span>
+                    </div>
+                    <div class="kpi-divider" style="height:2rem;"></div>
+                    <div class="kpi-item">
+                        <span class="kpi-num" style="font-size:1.75rem;" id="kpiSites">—</span>
+                        <span class="kpi-lbl">Dlv Sites</span>
+                    </div>
+                    <div class="kpi-divider" style="height:2rem;"></div>
+                    <div class="kpi-item">
+                        <span class="kpi-num" style="font-size:1.75rem;" id="kpiQty">—</span>
+                        <span class="kpi-lbl">Pending Qty</span>
+                    </div>
+                    <div class="kpi-divider" style="height:2rem;"></div>
+                    <div class="kpi-item">
+                        <span class="kpi-num" style="color:#b45309;font-size:1.75rem;" id="kpiSkipped">—</span>
+                        <span class="kpi-lbl">C / X Skipped</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Empty State ──────────────────────────────────── -->
+        <div id="emptyState">
+            <div class="empty-wrap">
+                <div class="w-16 h-16 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-neutral-700">No Pending Delivery Order Data</h3>
+                <p class="text-neutral-400 text-sm max-w-xs">
+                    Upload the <strong>DO &amp; DI Report (.xlsx)</strong> here or on the
+                    <a href="reports.html" style="color:#0284c7;font-weight:700;text-decoration:underline;">Reports &amp; Data Sync</a>
+                    page to view open delivery orders.
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-2 mt-2">
+                    <button onclick="document.getElementById('directDoUpload').click()" class="btn-primary">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                        </svg>
+                        Upload DO Report XLSX
+                    </button>
+                    <button onclick="navigate('reports.html')" class="btn-outline">
+                        Go to Reports &amp; Upload
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Report Content ───────────────────────────────── -->
+        <div id="reportContent" class="hidden">
+
+            <div>
+                <!-- Unconfirmed Quick Filter Pills -->
+                <div class="flex flex-wrap items-center gap-2 mb-4" id="unconfFilterPills">
+                    <button type="button" class="unconf-pill active" data-stage="" onclick="setStageQuickFilter('')">
+                        <span>All Pending (P)</span>
+                        <span class="cnt-badge" id="cntAllPending">0</span>
+                    </button>
+                    <button type="button" class="unconf-pill" data-stage="DO_UNCONFIRMED" onclick="setStageQuickFilter('DO_UNCONFIRMED')">
+                        <span>Unconfirmed DO</span>
+                        <span class="cnt-badge" id="cntUnconfDo">0</span>
+                    </button>
+                    <button type="button" class="unconf-pill" data-stage="DI_UNCONFIRMED" onclick="setStageQuickFilter('DI_UNCONFIRMED')">
+                        <span>Unconfirmed DI</span>
+                        <span class="cnt-badge" id="cntUnconfDi">0</span>
+                    </button>
+                    <button type="button" class="unconf-pill" data-stage="RECEIPT_PENDING" onclick="setStageQuickFilter('RECEIPT_PENDING')">
+                        <span>Unconfirmed Receipt</span>
+                        <span class="cnt-badge" id="cntUnconfRcpt">0</span>
+                    </button>
+                    <span class="w-px h-5 bg-neutral-200 dark:bg-neutral-700 mx-0.5 hidden sm:inline-block"></span>
+                    <button type="button" id="btnSaleOrderFilter" class="unconf-pill" onclick="toggleSaleOrderFilter()">
+                        <span>Sale Order DOs</span>
+                        <span class="cnt-badge" id="cntSaleOrderDos">0</span>
+                    </button>
+                </div>
+
+                <!-- Filter bar -->
+                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-4">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div>
+                            <p class="sec-label mb-1">Detail View</p>
+                            <p class="text-xs text-neutral-400 font-semibold" id="detailCount">— rows</p>
+                        </div>
+                        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 cursor-pointer select-none">
+                            <input type="checkbox" id="onlyUnreceivedChk" checked onchange="recomputeDataset()"
+                                class="w-3.5 h-3.5 rounded accent-[#b45309] cursor-pointer">
+                            <span class="text-xs font-bold text-amber-800 dark:text-amber-300">Only Unreceived Lines</span>
+                            <span id="receivedLinesBadge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-white/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">0 recvd</span>
+                        </label>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div style="position:relative;">
+                            <svg style="position:absolute;left:0.7rem;top:50%;transform:translateY(-50%);width:0.875rem;height:0.875rem;color:#a1a1aa;pointer-events:none;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <input type="text" id="detailSearch" class="filter-input filter-search"
+                                style="padding-left:2.1rem;" placeholder="Search DO, SO, site, item…" oninput="applyDetailFilters()">
+                        </div>
+                        <select id="stageFilter" class="filter-input" onchange="applyDetailFilters()">
+                            <option value="">All Pending Stages</option>
+                            <option value="DO_UNCONFIRMED">Unconfirmed DO</option>
+                            <option value="DI_UNCONFIRMED">Unconfirmed DI</option>
+                            <option value="RECEIPT_PENDING">Unconfirmed Receipt</option>
+                            <option value="NO_DI">DI Not Created</option>
+                            <option value="PARTIAL_QTY">Partial Qty</option>
+                            <option value="LINE_RECEIVED">Line Already Received</option>
+                        </select>
+                        <select id="dlvSiteFilter" class="filter-input" onchange="applyDetailFilters()">
+                            <option value="">All Delivery Sites</option>
+                        </select>
+                        <select id="shipSiteFilter" class="filter-input" onchange="applyDetailFilters()">
+                            <option value="">All Ship Sites</option>
+                        </select>
+                        <select id="itemSerFilter" class="filter-input" onchange="applyDetailFilters()">
+                            <option value="">All Categories</option>
+                        </select>
+                        <button onclick="clearDetailFilters()" class="btn-outline">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="detail-scroll">
+                    <table class="detail-table" id="detailTable">
+                        <thead>
+                            <tr>
+                                <th class="th-center">#</th>
+                                <th>Order Date</th>
+                                <th>Dist Order</th>
+                                <th>Site Name Ship</th>
+                                <th>Site Name Delivery</th>
+                                <th>Sale Order</th>
+                                <th>Item Ser Desc</th>
+                                <th>Stage</th>
+                                <th>Order Item</th>
+                                <th>Descr</th>
+                                <th class="th-num">Order Qty</th>
+                                <th class="th-num">Pending Qty</th>
+                                <th>DI No</th>
+                                <th>Receipt No</th>
+                                <th>Remarks <span style="font-size:0.65rem;font-weight:500;color:#64748b;text-transform:none;">(user input)</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div><!-- /reportContent -->
+    </div><!-- /gc-card -->
+</main>
+</div><!-- /main content column -->
+
+<!-- Toast -->
+<div id="toastContainer" class="toast-container" role="status" aria-live="polite"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  PENDING DO REPORT
+// ═══════════════════════════════════════════════════════════════
+
+const STORAGE_KEY = 'raw_csv_pendingDO';
+const REMARKS_KEY = 'pending_do_remarks';
+
+const STAGE_META = {
+    'NO_DI':           { label: 'DI Not Created',      cls: 'stage-no-di' },
+    'DO_UNCONFIRMED':  { label: 'Unconfirmed DO',      cls: 'stage-do-unconf' },
+    'DI_UNCONFIRMED':  { label: 'Unconfirmed DI',      cls: 'stage-di-unconf' },
+    'RECEIPT_PENDING': { label: 'Unconfirmed Receipt', cls: 'stage-rcpt-pending' },
+    'PARTIAL_QTY':     { label: 'Partial Qty',         cls: 'stage-partial' },
+    'LINE_RECEIVED':   { label: 'Line Received',       cls: 'stage-received' }
+};
+
+let rawOpenRows   = [];
+let activeRows    = [];
+let filteredRows  = [];
+let remarksMap    = {};
+let skippedCX     = 0;
+let receivedCnt   = 0;
+let onlySaleOrder = false;
+let COL           = {};
+
+function normHeader(h) {
+    return String(h || '').trim().toLowerCase().replace(/[\s_]+/g, ' ');
+}
+
+function resolveCol(keys, candidates) {
+    for (const cand of candidates) {
+        const nc = normHeader(cand);
+        for (const k of keys) {
+            if (normHeader(k) === nc) return k;
+        }
+    }
+    for (const cand of candidates) {
+        const nc = normHeader(cand);
+        for (const k of keys) {
+            const nk = normHeader(k);
+            if (nk.includes(nc) || nc.includes(nk)) return k;
+        }
+    }
+    return null;
+}
+
+function parseNum(v) {
+    if (v === null || v === undefined) return 0;
+    const n = parseFloat(String(v).replace(/,/g, '').trim());
+    return Number.isFinite(n) ? n : 0;
+}
+
+function classifyDoStage(row) {
+    const doConf  = val(row, COL.doConfirmed).toUpperCase();
+    const diNo    = val(row, COL.diNo);
+    const hasDi   = diNo !== '—';
+    const diConf  = val(row, COL.diConfirmed).toUpperCase();
+    const rcptNo  = val(row, COL.receiptNo);
+    const hasRcpt = rcptNo !== '—';
+    const rcptSt  = val(row, COL.receiptStatus).toUpperCase();
+    const ordQty  = parseNum(row[COL.orderQty]);
+    const rcptQty = parseNum(row[COL.receiptQty]);
+
+    if (doConf === 'N') {
+        return { code: 'DO_UNCONFIRMED', pendingQty: Math.max(0, ordQty - rcptQty) };
+    }
+    if (!hasDi) {
+        return { code: 'NO_DI', pendingQty: Math.max(0, ordQty - rcptQty) };
+    }
+    if (diConf === 'N') {
+        return { code: 'DI_UNCONFIRMED', pendingQty: Math.max(0, ordQty - rcptQty) };
+    }
+    if (!hasRcpt || rcptSt !== 'Y') {
+        return { code: 'RECEIPT_PENDING', pendingQty: Math.max(0, ordQty - rcptQty) };
+    }
+    if (ordQty > 0 && (ordQty - rcptQty) > 0.0001) {
+        return { code: 'PARTIAL_QTY', pendingQty: Math.max(0, ordQty - rcptQty) };
+    }
+    return { code: 'LINE_RECEIVED', pendingQty: 0 };
+}
+
+function siteLabel(row, codeCol, nameCol) {
+    const code = val(row, codeCol);
+    const name = val(row, nameCol);
+    if (code !== '—' && name !== '—') return `${code} — ${name}`;
+    if (name !== '—') return name;
+    if (code !== '—') return code;
+    return '—';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    remarksMap = loadRemarks();
+    const csv = localStorage.getItem(STORAGE_KEY);
+    if (!csv) return;
+    parseCsvAndRender(csv);
+});
+
+function parseCsvAndRender(csv) {
+    Papa.parse(csv, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (res) => {
+            if (!res.data || res.data.length === 0) return;
+            buildReport(res.data);
+        },
+        error: (err) => showToast('Failed to parse DO data: ' + err.message, 'error')
+    });
+}
+
+function handleDirectDoUpload(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const onCsvReady = (csvText) => {
+        if (!csvText || !String(csvText).trim()) {
+            showToast('Uploaded file appears empty.', 'warning');
+            return;
+        }
+        parseCsvAndRender(csvText);
+        let saved = true;
+        try {
+            localStorage.setItem(STORAGE_KEY, csvText);
+            localStorage.setItem(STORAGE_KEY + '_timestamp', new Date().toISOString());
+        } catch (err) {
+            saved = false;
+            console.warn('localStorage quota exceeded while saving raw_csv_pendingDO:', err);
+        }
+        showToast(
+            saved
+                ? `Loaded ${file.name}`
+                : `Loaded ${file.name} (not cached — browser storage full)`,
+            saved ? 'success' : 'warning'
+        );
+        if (input) input.value = '';
+    };
+    if (/\.csv$/i.test(file.name.trim())) {
+        const reader = new FileReader();
+        reader.onload = (e) => onCsvReady(e.target.result || '');
+        reader.onerror = () => showToast('Failed to read CSV file.', 'error');
+        reader.readAsText(file);
+        return;
+    }
+    if (window.ExcelUploadHelper && window.ExcelUploadHelper.isTabularFile(file)) {
+        window.ExcelUploadHelper.readFileAsCSV(file, onCsvReady, (err) => {
+            showToast(err && err.message ? err.message : 'Failed to parse Excel file.', 'error');
+            if (input) input.value = '';
+        });
+    } else if (/\.xlsx?$/i.test(file.name.trim())) {
+        showToast('Excel parser is unavailable. Check internet/script load or upload CSV.', 'error');
+        if (input) input.value = '';
+    } else {
+        showToast('Please select a valid .xlsx, .xls, or .csv DO report.', 'warning');
+        if (input) input.value = '';
+    }
+}
+
+function buildReport(raw) {
+    const keys = Object.keys(raw[0]);
+
+    COL = {
+        distOrder:     resolveCol(keys, ['dist_order', 'dist order', 'do no', 'do number']),
+        orderDate:     resolveCol(keys, ['order_date', 'order date', 'orderdate']),
+        confDate:      resolveCol(keys, ['conf_date', 'conf date', 'confirmed date']),
+        doStatus:      resolveCol(keys, ['do_status', 'do status', 'status']),
+        doConfirmed:   resolveCol(keys, ['do_confirmed', 'do confirmed']),
+        siteCodeShip:  resolveCol(keys, ['site code ship', 'site_code_ship']),
+        siteNameShip:  resolveCol(keys, ['site name ship', 'site_name_ship']),
+        siteCodeDlv:   resolveCol(keys, ['site code dlv', 'site_code_dlv']),
+        siteNameDlv:   resolveCol(keys, ['site name delivery', 'site_name_delivery', 'site name dlv']),
+        saleOrder:     resolveCol(keys, ['sale_order', 'sale order', 'so']),
+        lineNo:        resolveCol(keys, ['line_no', 'line no']),
+        orderItem:     resolveCol(keys, ['order_item', 'order item', 'sku', 'item']),
+        descr:         resolveCol(keys, ['descr', 'description', 'article']),
+        itemSerDesc:   resolveCol(keys, ['item ser desc', 'item_ser_desc', 'item ser descr']),
+        orderQty:      resolveCol(keys, ['order quantity', 'order_quantity', 'qty']),
+        diNo:          resolveCol(keys, ['di no', 'di_no']),
+        diConfirmed:   resolveCol(keys, ['di confirmed', 'di_confirmed']),
+        diQty:         resolveCol(keys, ['di quantity', 'di_quantity']),
+        receiptNo:     resolveCol(keys, ['receipt no', 'receipt_no']),
+        receiptStatus: resolveCol(keys, ['receipt status', 'receipt_status']),
+        receiptQty:    resolveCol(keys, ['receipt quantity', 'receipt_quantity'])
+    };
+
+    skippedCX = 0;
+    rawOpenRows = [];
+    receivedCnt = 0;
+
+    raw.forEach((row) => {
+        const status = (row[COL.doStatus] || '').toString().trim().toUpperCase();
+        // Strictly ignore Closed ("C") and Cancelled ("X") or any non-Pending rows; only check "P"
+        if (status !== 'P' && status !== 'PENDING') {
+            skippedCX++;
+            return;
+        }
+        const stageInfo = classifyDoStage(row);
+        if (stageInfo.code === 'LINE_RECEIVED') receivedCnt++;
+        row._stageCode = stageInfo.code;
+        row._pendingQty = stageInfo.pendingQty;
+        row._shipName  = val(row, COL.siteNameShip);
+        row._dlvName   = val(row, COL.siteNameDlv);
+        row._shipLabel = siteLabel(row, COL.siteCodeShip, COL.siteNameShip);
+        row._dlvLabel  = siteLabel(row, COL.siteCodeDlv, COL.siteNameDlv);
+        rawOpenRows.push(row);
+    });
+
+    const badgeEl = document.getElementById('receivedLinesBadge');
+    if (badgeEl) badgeEl.textContent = receivedCnt.toLocaleString() + ' recvd';
+
+    document.getElementById('emptyState').classList.add('hidden');
+    document.getElementById('unconfStatBlocks').classList.remove('hidden');
+    document.getElementById('pivotSummaryWrap').classList.remove('hidden');
+    document.getElementById('kpiRow').classList.remove('hidden');
+    document.getElementById('reportContent').classList.remove('hidden');
+    document.getElementById('btnSaveRemarks').classList.remove('hidden');
+    document.getElementById('btnExport').classList.remove('hidden');
+
+    recomputeDataset();
+}
+
+function recomputeDataset() {
+    const chk = document.getElementById('onlyUnreceivedChk');
+    const onlyUnreceived = chk ? chk.checked : true;
+
+    activeRows = onlyUnreceived
+        ? rawOpenRows.filter(r => r._stageCode !== 'LINE_RECEIVED')
+        : rawOpenRows.slice();
+
+    const uniqueDos = new Set(activeRows.map(r => val(r, COL.distOrder)).filter(v => v !== '—'));
+    const dlvSites  = new Set(activeRows.map(r => r._dlvLabel).filter(v => v !== '—'));
+    const shipSites = new Set(activeRows.map(r => r._shipLabel).filter(v => v !== '—'));
+    const itemSers  = new Set(activeRows.map(r => val(r, COL.itemSerDesc)).filter(v => v !== '—'));
+    const totalPendingQty = activeRows.reduce((s, r) => s + r._pendingQty, 0);
+
+    document.getElementById('kpiOpenLines').textContent = activeRows.length.toLocaleString();
+    document.getElementById('kpiUniqueDos').textContent = uniqueDos.size.toLocaleString();
+    document.getElementById('kpiSites').textContent     = dlvSites.size;
+    document.getElementById('kpiQty').textContent       = totalPendingQty.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    document.getElementById('kpiSkipped').textContent   = skippedCX.toLocaleString();
+
+    const unconfDoRows   = activeRows.filter(r => r._stageCode === 'DO_UNCONFIRMED');
+    const unconfDiRows   = activeRows.filter(r => r._stageCode === 'DI_UNCONFIRMED');
+    const unconfRcptRows = activeRows.filter(r => r._stageCode === 'RECEIPT_PENDING');
+
+    const countUniqueIds = (rows, col) => {
+        const set = new Set();
+        rows.forEach(r => {
+            const raw = val(r, col);
+            if (raw === '—') return;
+            raw.split('|').forEach(part => {
+                const t = part.trim();
+                if (t && t !== '—') set.add(t);
+            });
+        });
+        return set.size;
+    };
+
+    const unconfDoCnt   = unconfDoRows.length;
+    const unconfDiCnt   = unconfDiRows.length;
+    const unconfRcptCnt = unconfRcptRows.length;
+
+    const unconfDoUnique = countUniqueIds(unconfDoRows, COL.distOrder);
+    const unconfDiUnique = countUniqueIds(unconfDiRows, COL.diNo);
+    const unconfDrUnique = countUniqueIds(unconfRcptRows, COL.receiptNo);
+
+    const setCnt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v.toLocaleString(); };
+    const saleOrderCnt = activeRows.filter(r => val(r, COL.saleOrder) !== '—').length;
+    setCnt('cntAllPending', activeRows.length);
+    setCnt('cntUnconfDo', unconfDoCnt);
+    setCnt('cntUnconfDi', unconfDiCnt);
+    setCnt('cntUnconfRcpt', unconfRcptCnt);
+    setCnt('cntSaleOrderDos', saleOrderCnt);
+
+    setCnt('statUnconfDos', unconfDoUnique);
+    setCnt('statUnconfDis', unconfDiUnique);
+    setCnt('statUnconfDrs', unconfDrUnique);
+    const setLines = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = `${n.toLocaleString()} line${n === 1 ? '' : 's'}`; };
+    setLines('statUnconfDoLines', unconfDoCnt);
+    setLines('statUnconfDiLines', unconfDiCnt);
+    setLines('statUnconfDrLines', unconfRcptCnt);
+
+    populateSelect('dlvSiteFilter',  'All Delivery Sites', Array.from(dlvSites).sort());
+    populateSelect('shipSiteFilter', 'All Ship Sites',     Array.from(shipSites).sort());
+    populateSelect('itemSerFilter',  'All Categories',     Array.from(itemSers).sort());
+
+    renderPivot();
+    applyDetailFilters();
+}
+
+function toggleSaleOrderFilter() {
+    onlySaleOrder = !onlySaleOrder;
+    const btn = document.getElementById('btnSaleOrderFilter');
+    if (btn) btn.classList.toggle('active', onlySaleOrder);
+    applyDetailFilters();
+}
+
+function toggleStageBlock(stageCode) {
+    const sel = document.getElementById('stageFilter');
+    if (!sel) return;
+    sel.value = (sel.value === stageCode) ? '' : stageCode;
+    applyDetailFilters();
+}
+
+function setStageQuickFilter(stageCode) {
+    const sel = document.getElementById('stageFilter');
+    if (sel) sel.value = stageCode || '';
+    applyDetailFilters();
+}
+
+function syncStageQuickPills(stageVal) {
+    document.querySelectorAll('#unconfFilterPills .unconf-pill[data-stage]').forEach(btn => {
+        const match = (btn.dataset.stage || '') === (stageVal || '');
+        btn.classList.toggle('active', match);
+    });
+    const soBtn = document.getElementById('btnSaleOrderFilter');
+    if (soBtn) soBtn.classList.toggle('active', onlySaleOrder);
+    const bDo = document.getElementById('blockUnconfDo');
+    const bDi = document.getElementById('blockUnconfDi');
+    const bDr = document.getElementById('blockUnconfDr');
+    if (bDo) bDo.classList.toggle('active-do', stageVal === 'DO_UNCONFIRMED');
+    if (bDi) bDi.classList.toggle('active-di', stageVal === 'DI_UNCONFIRMED');
+    if (bDr) bDr.classList.toggle('active-dr', stageVal === 'RECEIPT_PENDING');
+}
+
+function populateSelect(elId, defaultLabel, items) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const prev = el.value;
+    el.innerHTML = `\x3Coption value="">${defaultLabel}\x3C/option>` +
+        items.map(s => `\x3Coption value="${escHtml(s)}">${escHtml(s)}\x3C/option>`).join('');
+    el.value = items.includes(prev) ? prev : '';
+}
+
+function renderPivot() {
+    const counts = {};
+    activeRows.forEach(r => {
+        const s = r._dlvLabel;
+        counts[s] = (counts[s] || 0) + 1;
+    });
+
+    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    let html = '';
+    sorted.forEach(([site, cnt]) => {
+        html += `\x3Ctr onclick="filterByDlvSite('${escHtml(site).replace(/'/g, "\\'")}')" title="Filter by ${escHtml(site)}">
+            <td class="site-cell">${escHtml(site)}</td>
+            <td class="count-cell">${cnt}</td>
+        \x3C/tr>`;
+    });
+    html += `\x3Ctr class="total-row" onclick="filterByDlvSite('')" title="Show all delivery sites">
+        <td>Grand Total</td>
+        <td class="count-cell">${activeRows.length}</td>
+    \x3C/tr>`;
+    document.getElementById('pivotBody').innerHTML = html;
+}
+
+function filterByDlvSite(site) {
+    document.getElementById('dlvSiteFilter').value = site;
+    applyDetailFilters();
+    document.getElementById('detailTable').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function applyDetailFilters() {
+    const q        = (document.getElementById('detailSearch').value || '').toLowerCase().trim();
+    const stage    = document.getElementById('stageFilter').value;
+    const dlvSite  = document.getElementById('dlvSiteFilter').value;
+    const shipSite = document.getElementById('shipSiteFilter').value;
+    const itemSer  = document.getElementById('itemSerFilter').value;
+
+    syncStageQuickPills(stage);
+
+    filteredRows = activeRows.filter(row => {
+        if (onlySaleOrder && val(row, COL.saleOrder) === '—') return false;
+        if (stage    && row._stageCode !== stage) return false;
+        if (dlvSite  && row._dlvLabel  !== dlvSite) return false;
+        if (shipSite && row._shipLabel !== shipSite) return false;
+        if (itemSer  && val(row, COL.itemSerDesc) !== itemSer) return false;
+        if (q) {
+            const hay = [
+                val(row, COL.distOrder),
+                val(row, COL.orderDate),
+                row._shipName,
+                row._dlvName,
+                row._shipLabel,
+                row._dlvLabel,
+                val(row, COL.saleOrder),
+                val(row, COL.itemSerDesc),
+                val(row, COL.orderItem),
+                val(row, COL.descr),
+                val(row, COL.diNo),
+                val(row, COL.receiptNo)
+            ].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+        }
+        return true;
+    });
+
+    document.getElementById('detailCount').textContent =
+        `${filteredRows.length} line${filteredRows.length !== 1 ? 's' : ''}` +
+        (filteredRows.length !== activeRows.length ? ` (of ${activeRows.length})` : '');
+
+    renderDetailTable();
+}
+
+function clearDetailFilters() {
+    onlySaleOrder = false;
+    document.getElementById('detailSearch').value   = '';
+    document.getElementById('stageFilter').value    = '';
+    document.getElementById('dlvSiteFilter').value  = '';
+    document.getElementById('shipSiteFilter').value = '';
+    document.getElementById('itemSerFilter').value  = '';
+    applyDetailFilters();
+}
+
+function renderDetailTable() {
+    const tbody = document.getElementById('detailBody');
+    if (filteredRows.length === 0) {
+        tbody.innerHTML = '\x3Ctr>\x3Ctd colspan="15" style="text-align:center;padding:3rem;color:#a1a1aa;font-size:0.82rem;">No matching pending delivery orders.\x3C/td>\x3C/tr>';
+        return;
+    }
+
+    const MAX_RENDER = 1000;
+    const slice = filteredRows.slice(0, MAX_RENDER);
+
+    const rowsHtml = slice.map((row, idx) => {
+        const key        = rowKey(row, idx);
+        const remark     = remarksMap[key] || '';
+        const stMeta     = STAGE_META[row._stageCode] || { label: row._stageCode, cls: 'type-chip' };
+        const ordQtyNum  = parseNum(row[COL.orderQty]);
+        const pendQtyNum = row._pendingQty;
+        const diNo       = val(row, COL.diNo);
+        const diConf     = val(row, COL.diConfirmed).toUpperCase();
+        const rcptNo     = val(row, COL.receiptNo);
+        const rcptSt     = val(row, COL.receiptStatus).toUpperCase();
+
+        const diDisp   = diNo === '—' ? '—' : `${diNo}${diConf === 'N' ? ' (Unconf)' : ''}`;
+        const rcptDisp = rcptNo === '—' ? '—' : `${rcptNo}${rcptSt === 'N' ? ' (Unconf)' : ''}`;
+
+        return `\x3Ctr>
+            <td class="muted" style="text-align:center;">${idx + 1}</td>
+            <td class="mono">${escHtml(val(row, COL.orderDate))}</td>
+            <td class="mono bold">${escHtml(val(row, COL.distOrder))}</td>
+            <td>${escHtml(row._shipName)}</td>
+            <td class="bold">${escHtml(row._dlvName)}</td>
+            <td class="mono">${escHtml(val(row, COL.saleOrder))}</td>
+            <td>\x3Cspan class="type-chip">${escHtml(val(row, COL.itemSerDesc))}\x3C/span></td>
+            <td>\x3Cspan class="stage-chip ${stMeta.cls}">${escHtml(stMeta.label)}\x3C/span></td>
+            <td class="mono">${escHtml(val(row, COL.orderItem))}</td>
+            <td>${escHtml(val(row, COL.descr))}</td>
+            <td class="num">${ordQtyNum.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+            <td class="num bold">${pendQtyNum.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+            <td class="mono">${escHtml(diDisp)}</td>
+            <td class="mono">${escHtml(rcptDisp)}</td>
+            <td>
+                \x3Cinput type="text" class="remarks-input" value="${escHtml(remark)}"
+                    placeholder="Add remark…"
+                    data-key="${escHtml(key)}"
+                    onchange="remarksMap[this.dataset.key]=this.value">
+            </td>
+        \x3C/tr>`;
+    }).join('');
+
+    const overflowNote = filteredRows.length > MAX_RENDER
+        ? `\x3Ctr>\x3Ctd colspan="15" style="text-align:center;padding:1rem;color:#b45309;font-size:0.78rem;font-weight:700;">Showing first ${MAX_RENDER} of ${filteredRows.length} rows — use search or site filters to narrow down.\x3C/td>\x3C/tr>`
+        : '';
+
+    tbody.innerHTML = rowsHtml + overflowNote;
+}
+
+function loadRemarks() {
+    try { return JSON.parse(localStorage.getItem(REMARKS_KEY) || '{}'); }
+    catch { return {}; }
+}
+
+function saveRemarks() {
+    document.querySelectorAll('#detailBody .remarks-input').forEach(inp => {
+        if (inp.dataset.key) remarksMap[inp.dataset.key] = inp.value;
+    });
+    localStorage.setItem(REMARKS_KEY, JSON.stringify(remarksMap));
+    showToast('Remarks saved successfully.', 'success');
+}
+
+function exportCSV() {
+    if (filteredRows.length === 0) { showToast('No rows to export.', 'warning'); return; }
+    document.querySelectorAll('#detailBody .remarks-input').forEach(inp => {
+        if (inp.dataset.key) remarksMap[inp.dataset.key] = inp.value;
+    });
+    localStorage.setItem(REMARKS_KEY, JSON.stringify(remarksMap));
+
+    const headers = [
+        'order_date', 'dist_order', 'do_status',
+        'site_name_ship', 'site_name_delivery', 'sale_order', 'item_ser_desc', 'stage',
+        'line_no', 'order_item', 'descr',
+        'order_quantity', 'pending_quantity', 'di_no', 'di_confirmed',
+        'receipt_no', 'receipt_status', 'remarks'
+    ];
+    const csvRows = [headers.join(',')];
+
+    filteredRows.forEach((row, idx) => {
+        const key = rowKey(row, idx);
+        const stMeta = STAGE_META[row._stageCode] || { label: row._stageCode };
+        const cells = [
+            csvCell(val(row, COL.orderDate)),
+            csvCell(val(row, COL.distOrder)),
+            csvCell(val(row, COL.doStatus)),
+            csvCell(row._shipName),
+            csvCell(row._dlvName),
+            csvCell(val(row, COL.saleOrder)),
+            csvCell(val(row, COL.itemSerDesc)),
+            csvCell(stMeta.label),
+            csvCell(val(row, COL.lineNo)),
+            csvCell(val(row, COL.orderItem)),
+            csvCell(val(row, COL.descr)),
+            csvCell(parseNum(row[COL.orderQty])),
+            csvCell(row._pendingQty),
+            csvCell(val(row, COL.diNo)),
+            csvCell(val(row, COL.diConfirmed)),
+            csvCell(val(row, COL.receiptNo)),
+            csvCell(val(row, COL.receiptStatus)),
+            csvCell(remarksMap[key] || '')
+        ];
+        csvRows.push(cells.join(','));
+    });
+
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = 'pending_do_' + fmtDate(new Date()) + '.csv';
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+    showToast('Exported ' + filteredRows.length + ' rows.', 'success');
+}
+
+// ── Utilities ──────────────────────────────────────────────────
+function val(row, col) {
+    if (!col) return '—';
+    const v = row[col];
+    return (v !== undefined && v !== null && String(v).trim() !== '') ? String(v).trim() : '—';
+}
+
+function rowKey(row, idx) {
+    return [val(row, COL.distOrder), val(row, COL.lineNo), val(row, COL.orderItem), val(row, COL.orderDate), idx].join('|');
+}
+
+function escHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = String(str == null ? '' : str);
+    return d.innerHTML;
+}
+
+function csvCell(v) {
+    const s = String(v == null ? '' : v);
+    if (s.includes(',') || s.includes('"') || s.includes('\n'))
+        return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+}
+
+function fmtDate(d) {
+    return d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+}
+
+function navigate(url) {
+    document.body.classList.add('page-exit');
+    setTimeout(() => { window.location.href = url; }, 250);
+}
+
+function navigateBack() { navigate('index.html'); }
+
+// ── Navigation Router ──────────────────────────────────────────
+function navigateTo(pageId) {
+    const routes = {
+        'index': 'index.html',
+        'dashboard': 'index.html',
+        'tools': 'index.html?panel=tools',
+        'quotation': 'quotationMaker.html',
+        'global-count': 'gcMaker.html',
+        'dsrmaker': 'dsrMaker.html',
+        'knockoff': 'knockoffMaker.html',
+        'unconfirmed': 'unconfirmedStock.html',
+        'poMaker': 'poMaker.html',
+        'tailoring': 'Tailoring_Tracker.html',
+        'size-stocks': 'size_stocks.html',
+        'allocation': 'allocate.html',
+        'smartNotes': 'smartNotes.html',
+        'calendar': 'calendar.html',
+        'reports': 'reports.html',
+        'Pending_DO': 'Pending_DO.html',
+        'Pending_PO': 'Pending_PO.html',
+        'target': 'target.html',
+        'smartSheet': 'SmartSheet.html',
+        'notifications': 'notifications.html',
+        'settings': 'settings.html'
+    };
+
+    if (routes[pageId]) {
+        document.body.classList.add('page-exit');
+        setTimeout(() => {
+            window.location.href = routes[pageId];
+        }, 200);
+    }
+}
+
+// ── Sidebar Toggle & Persistence ───────────────────────────────
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    if (!sidebar) return;
+    const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
+    if (isCollapsed) {
+        sidebar.classList.remove('sidebar-collapsed');
+        sidebar.classList.add('sidebar-expanded');
+        localStorage.setItem('sidebar_collapsed', 'false');
+    } else {
+        sidebar.classList.remove('sidebar-expanded');
+        sidebar.classList.add('sidebar-collapsed');
+        localStorage.setItem('sidebar_collapsed', 'true');
+    }
+}
+
+if (localStorage.getItem('sidebar_collapsed') === 'true') {
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar) {
+        sidebar.classList.remove('sidebar-expanded');
+        sidebar.classList.add('sidebar-collapsed');
+    }
+}
+
+// ── Live Clock & Date ──────────────────────────────────────────
+function updateClock() {
+    const now = new Date();
+    const timeEl = document.getElementById('live-clock');
+    const dateEl = document.getElementById('live-date');
+    if (timeEl) {
+        timeEl.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+    if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function showToast(message, type, duration) {
+    if (!duration) duration = 3500;
+    const c = document.getElementById('toastContainer');
+    const icons = { info:'💡', success:'✅', warning:'⚠️', error:'❌' };
+    const t = document.createElement('div');
+    t.className = 'toast toast-' + (type || 'info');
+    t.innerHTML = '<span>' + (icons[type]||'💡') + '</span><span>' + escHtml(message) + '</span>';
+    c.appendChild(t);
+    setTimeout(() => {
+        t.classList.add('toast-exit');
+        t.addEventListener('animationend', () => t.remove());
+    }, duration);
+}
+</script>
+
+<script src="assets/notifications.js"></script>
+</body>
+</html>

@@ -38,8 +38,9 @@
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
+            -webkit-font-smoothing: auto;
+            -moz-osx-font-smoothing: auto;
+            text-rendering: optimizeLegibility;
         }
 
         @keyframes pageEnter {
@@ -76,16 +77,13 @@
         }
 
         .dashboard-container {
-            background: rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.72);
             box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.05);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
         }
 
         /* Bento Box Animations & Base Styles */
         .bento-card {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            will-change: transform, opacity;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             opacity: 0;
             animation: fadeSlideUp 0.5s ease-out forwards;
         }
@@ -126,12 +124,12 @@
         @keyframes fadeSlideUp {
             from {
                 opacity: 0;
-                transform: translateY(24px);
+                transform: translateY(18px);
             }
 
             to {
                 opacity: 1;
-                transform: translateY(0);
+                transform: none;
             }
         }
 
@@ -141,10 +139,8 @@
 
         /* Glassmorphism specifically for the Barcode Routine block */
         .glass-card {
-            background: rgba(255, 255, 255, 0.45);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.95);
             box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
         }
 
@@ -1145,6 +1141,88 @@
             }
         }
 
+        .overview-chevron-btn {
+            color: #1a1a1a;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(26, 26, 26, 0.08);
+            box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.08);
+        }
+
+        .overview-chevron-btn:hover {
+            background: #1a1a1a;
+            color: #f4c74a;
+            border-color: #1a1a1a;
+        }
+
+        body.dark-mode .overview-chevron-btn,
+        html.dark-mode .overview-chevron-btn {
+            color: #f4c74a;
+            background: #18181b;
+            border-color: rgba(244, 199, 74, 0.25);
+        }
+
+        body.dark-mode .overview-chevron-btn:hover,
+        html.dark-mode .overview-chevron-btn:hover {
+            background: #f4c74a;
+            color: #14161d;
+            border-color: #f4c74a;
+        }
+
+        body.dark-mode .overview-app-card,
+        html.dark-mode .overview-app-card {
+            background: #20222a !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        body.dark-mode .overview-app-card:hover,
+        html.dark-mode .overview-app-card:hover {
+            background: #272933 !important;
+            border-color: #f4c74a !important;
+        }
+
+        body.dark-mode .overview-app-footer,
+        html.dark-mode .overview-app-footer {
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        body.dark-mode .overview-app-card:hover .overview-app-action,
+        html.dark-mode .overview-app-card:hover .overview-app-action {
+            color: #f4c74a !important;
+        }
+
+        body.dark-mode .overview-site-pill,
+        html.dark-mode .overview-site-pill {
+            background: #20222a !important;
+            border-color: rgba(255, 255, 255, 0.12) !important;
+        }
+
+        body.dark-mode #overviewSiteFilter,
+        html.dark-mode #overviewSiteFilter {
+            color: #f4f4f5 !important;
+        }
+
+        body.dark-mode #overviewSiteFilter option,
+        html.dark-mode #overviewSiteFilter option {
+            background: #18181b;
+            color: #f4f4f5;
+        }
+
+        .overview-slide-up {
+            animation: overviewSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes overviewSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
         /* Tool card in tools panel */
         .tool-card {
             transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
@@ -1795,6 +1873,12 @@
 
         <!-- Main Navigation Links -->
         <nav class="flex flex-col gap-1.5 flex-grow">
+            <button class="sidebar-nav-item" onclick="navigateTo('calendar')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span class="nav-text">Calendar</span>
+            </button>
             <button id="navDashboard" class="sidebar-nav-item active" onclick="switchPanel('dashboard')">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
@@ -1819,23 +1903,17 @@
                 </svg>
                 <span class="nav-text">Allocation</span>
             </button>
-            <button class="sidebar-nav-item" onclick="navigateTo('reports')">
+            <button class="sidebar-nav-item" onclick="navigateTo('Pending_DO')">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
                 </svg>
-                <span class="nav-text">Reports</span>
+                <span class="nav-text">Pending DOs</span>
             </button>
             <button class="sidebar-nav-item" onclick="navigateTo('Pending_PO')">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
                 <span class="nav-text">Pending POs</span>
-            </button>
-            <button class="sidebar-nav-item" onclick="navigateTo('calendar')">
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                </svg>
-                <span class="nav-text">Calendar</span>
             </button>
             <button class="sidebar-nav-item" onclick="navigateTo('target')">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1848,6 +1926,12 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                 </svg>
                 <span class="nav-text">SmartSheet</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('reports')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="nav-text">Reports</span>
             </button>
         </nav>
 
@@ -1998,7 +2082,7 @@
                                 <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">NOTES</span>
                                 <div class="rounded-full bg-[#1a1a1a] text-white px-2.5 py-0.5 text-[10px] font-bold" id="notes-percentage">0%</div>
                             </div>
-                            <div class="flex items-center gap-1.5">
+                            <div class="flex items-center gap-1.5 cursor-pointer" onclick="openDashboardReportsOverview()" title="View Reports Status &amp; Analytics">
                                 <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">REPORTS</span>
                                 <div class="rounded-full bg-[#f4c74a] text-[#1a1a1a] px-2.5 py-0.5 text-[10px] font-bold" id="reports-percentage">20%</div>
                             </div>
@@ -2140,6 +2224,104 @@
                         <p class="text-xs text-neutral-400 font-medium">Go to <strong>Tools</strong> and pin your favourite apps.</p>
                     </div>
                 </div>
+
+                <!-- Circular Down Chevron Trigger for Below Reports Status & Analytics Smart Panel -->
+                <div id="dashboardDownOverviewWrap" class="flex items-center justify-center pt-2 pb-1">
+                    <button type="button" id="dashboardDownOverviewBtn" onclick="openDashboardReportsOverview()"
+                        title="Reports Status &amp; Analytics Overview"
+                        aria-label="Open Reports Status and Analytics Overview"
+                        aria-expanded="false"
+                        class="overview-chevron-btn w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M8 10l4 4 4-4"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- ===== BELOW OVERVIEW: REPORTS STATUS & LIVE ANALYTICS SMART PANEL ===== -->
+                <section id="dashboardReportsOverview" class="hidden scroll-mt-6 pt-4 pb-8 min-h-[calc(100vh-115px)] space-y-5">
+                    <!-- Smart Panel Header -->
+                    <div class="bento-card bg-white border border-neutral-200/90 rounded-[2rem] p-6 sm:p-7 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <h2 class="text-2xl font-extrabold text-[#111827] tracking-tight">Reports Status &amp; Analytics</h2>
+                                <span id="overviewUploadedBadge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold">0 / 12 Uploaded</span>
+                            </div>
+                            <p class="text-sm font-medium text-neutral-600 mt-1.5">Live overview of every app&apos;s uploaded report feed and synced dataset metrics</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 self-start sm:self-center">
+                            <!-- Site Selector -->
+                            <div class="overview-site-pill flex items-center gap-2 bg-neutral-50 border border-neutral-300 px-4 py-2 rounded-full shadow-xs">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-neutral-600">SITE:</span>
+                                <select id="overviewSiteFilter" onchange="onOverviewSiteChange()" aria-label="Filter report analytics by site"
+                                    class="bg-transparent border-none text-sm font-extrabold text-[#111827] cursor-pointer focus:outline-none p-0 pr-1">
+                                    <option value="ALL">ALL SITES</option>
+                                </select>
+                            </div>
+                            <button type="button" onclick="navigateTo('reports')" class="px-4 py-2.5 rounded-xl bg-[#1a1a1a] text-[#f4c74a] text-sm font-extrabold hover:opacity-90 transition cursor-pointer">
+                                Manage Uploads
+                            </button>
+                            <button type="button" id="dashboardUpOverviewBtn" onclick="scrollToDashboardTop()"
+                                title="Back to Top Overview"
+                                aria-label="Back to Top Overview"
+                                class="overview-chevron-btn w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer">
+                                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M8 14l4-4 4 4"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Summary Analytics KPI Cards -->
+                    <div id="overviewKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bento-card bg-white border border-neutral-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-600">Reports Uploaded</span>
+                                <span id="overviewCoveragePct" class="text-sm font-extrabold text-amber-700">0%</span>
+                            </div>
+                            <div id="overviewUploadedCount" class="text-3xl font-extrabold text-[#111827] mt-2 tabular-nums">0 / 12</div>
+                            <div class="w-full h-2 bg-neutral-200/80 rounded-full overflow-hidden mt-3">
+                                <div id="reports-progress-fill" class="h-full bg-[#f4c74a] rounded-full transition-all duration-500" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="bento-card bg-white border border-neutral-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-600">Pending Uploads</span>
+                            <div id="overviewPendingCount" class="text-3xl font-extrabold text-[#111827] mt-2 tabular-nums">12</div>
+                            <p class="text-xs font-semibold text-neutral-600 mt-1.5">Apps awaiting report data</p>
+                        </div>
+
+                        <div class="bento-card bg-white border border-neutral-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="overviewTotalRowsLabel" class="text-xs font-extrabold uppercase tracking-wider text-neutral-600">Total Records Synced</span>
+                                <span id="overviewSiteShareBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold"></span>
+                            </div>
+                            <div id="overviewTotalRowsCount" class="text-3xl font-extrabold text-[#111827] mt-2 tabular-nums">0</div>
+                            <p id="overviewTotalRowsSub" class="text-xs font-semibold text-neutral-600 mt-1.5">Rows across uploaded feeds</p>
+                        </div>
+
+                        <div class="bento-card bg-white border border-neutral-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+                            <span id="overviewMetric4Label" class="text-xs font-extrabold uppercase tracking-wider text-neutral-600">Latest Data Sync</span>
+                            <div id="overviewLatestSyncText" class="text-xl font-extrabold text-[#111827] mt-2 truncate">No uploads yet</div>
+                            <p id="overviewMetric4Sub" class="text-xs font-semibold text-neutral-600 mt-1.5">Most recent report update</p>
+                        </div>
+                    </div>
+
+                    <!-- Per-App Report Status & Analytics Grid -->
+                    <div class="bento-card bg-white border border-neutral-200/90 rounded-[2rem] p-6 sm:p-7 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                            <div>
+                                <h3 class="text-base font-extrabold text-[#111827]">App Report Upload Status</h3>
+                                <p class="text-sm font-medium text-neutral-600 mt-0.5">Click any app card to open it or upload missing data in Reports</p>
+                            </div>
+                        </div>
+                        <div id="dashboardReportsStatusGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            <!-- Populated dynamically by renderDashboardReportsOverview() -->
+                        </div>
+                    </div>
+                </section>
 
             </div> <!-- end dashboardPanel -->
 
@@ -3866,6 +4048,7 @@
                 'calendar': 'calendar.html',
                 'schedule': 'calendar.html',
                 'reports': 'reports.html',
+                'Pending_DO': 'Pending_DO.html',
                 'Pending_PO': 'Pending_PO.html',
                 'target': 'target.html',
                 'notifications': 'notifications.html',
@@ -3904,6 +4087,12 @@
             Medium: { label: 'Medium', badgeClass: 'smart-note-prio-medium', barClass: 'bg-blue-500' },
             Normal: { label: 'Normal', badgeClass: 'smart-note-prio-normal', barClass: 'bg-amber-400' },
             Low: { label: 'Low', badgeClass: 'smart-note-prio-low', barClass: 'bg-emerald-500' }
+        };
+        const SMART_NOTE_PRIORITY_RANK = {
+            high: 0,
+            medium: 1,
+            normal: 2,
+            low: 3
         };
         const LEGACY_DUMMY_NOTE_PREFIXES = ['note-t-', 'note-c-', 'note-s-', 'note-d-', 'note-m-'];
 
@@ -3948,6 +4137,13 @@
             return SMART_NOTE_PRIORITY_STYLES.Normal;
         }
 
+        function getSmartNotePriorityRank(priority) {
+            const normalized = String(priority || 'Normal').trim().toLowerCase();
+            return Object.prototype.hasOwnProperty.call(SMART_NOTE_PRIORITY_RANK, normalized)
+                ? SMART_NOTE_PRIORITY_RANK[normalized]
+                : SMART_NOTE_PRIORITY_RANK.normal;
+        }
+
         function loadDashboardSmartNotes() {
             dashboardSmartNotes = getVisibleSmartNotes();
             renderDashboardSmartNotes();
@@ -3990,10 +4186,15 @@
                 return;
             }
 
-            // Show active (non-completed) notes first, then completed notes, keeping original recency order
+            // Sort active (non-completed) notes first by priority (High -> Medium -> Normal -> Low), then completed notes
+            const sortByPriorityThenRecency = (list) => list
+                .map((note, idx) => ({ note, idx }))
+                .sort((a, b) => (getSmartNotePriorityRank(a.note.priority) - getSmartNotePriorityRank(b.note.priority)) || (a.idx - b.idx))
+                .map(entry => entry.note);
+
             const orderedNotes = [
-                ...notes.filter(n => n.status !== 'Completed'),
-                ...notes.filter(n => n.status === 'Completed')
+                ...sortByPriorityThenRecency(notes.filter(n => n.status !== 'Completed')),
+                ...sortByPriorityThenRecency(notes.filter(n => n.status === 'Completed'))
             ];
 
             container.innerHTML = orderedNotes.map(note => {
@@ -4257,20 +4458,520 @@
             updateNotificationUI();
         });
 
+        const DASHBOARD_REPORT_MODULES = [
+            { key: 'raw_csv_tailoring', name: 'Tailoring Tracker', nav: 'tailoring', accent: '#7C3AED' },
+            { key: 'raw_csv_calendar', name: 'Calendar / Kanban', nav: 'calendar', accent: '#0284C7' },
+            { key: 'raw_csv_gcMaker', name: 'Global Count', nav: 'global-count', accent: '#059669' },
+            { key: 'raw_csv_unconfirmedStock', name: 'Unconfirmed Stock', nav: 'unconfirmed', accent: '#E11D48' },
+            { key: 'raw_csv_poMaker', name: 'Know DO or PO', nav: 'poMaker', accent: '#2563EB' },
+            { key: 'raw_csv_pendingDO', name: 'Pending DOs', nav: 'Pending_DO', accent: '#0EA5E9' },
+            { key: 'raw_csv_pendingPO', name: 'Pending POs', nav: 'Pending_PO', accent: '#D97706' },
+            { key: 'raw_csv_knockoffMaker', name: 'Knockoff System', nav: 'knockoff', accent: '#DB2777' },
+            { key: 'raw_csv_sizeStocks', name: 'Size Stocks', nav: 'size-stocks', accent: '#0D9488' },
+            { key: 'raw_csv_allocation', name: 'Allocation Report', nav: 'allocation', accent: '#EA580C' },
+            { key: 'raw_csv_smartSheet', name: 'SmartSheet', nav: 'smartSheet', accent: '#16A34A', filenameKey: 'raw_csv_smartSheet_filename' },
+            { key: 'raw_csv_cashCollections', name: 'Cash Collections', nav: 'cashCollections', accent: '#CA8A04', filenameKey: 'raw_csv_cashCollections_filename' }
+        ];
+
+        const OVERVIEW_SITE_STORAGE_KEY = 'dashboard_overview_selected_site';
+        const _overviewParsedCache = new Map();
+        const OVERVIEW_SITE_CODE_ALIASES = ['site_code', 'site code', 'sitecode', 'site code dlv', 'site_code_dlv', 'site_id', 'site id', 'store_code', 'store code'];
+        const OVERVIEW_SITE_NAME_ALIASES = [
+            'site_descr', 'site_description', 'site description', 'site name delivery', 'site_name_delivery', 'site_name', 'site name',
+            'site', 'store', 'store_name', 'store name', 'branch', 'outlet', 'showroom'
+        ];
+        const OVERVIEW_SITE_PRIMARY_ALIASES = [...OVERVIEW_SITE_CODE_ALIASES, ...OVERVIEW_SITE_NAME_ALIASES];
+        const OVERVIEW_SITE_TRANSFER_ALIASES = ['site to name', 'site from name', 'site_to', 'site_from', 'site_to_name', 'site_from_name'];
+        const OVERVIEW_QTY_ALIASES = ['order_quantity', 'order quantity', 'qty allocated', 'qty_allocated', 'allocated qty', 'quantity', 'qty'];
+        const OVERVIEW_AMT_ALIASES = ['net_amount', 'net amount', 'amount', 'order amount', 'order amout', 'order amt', 'net_amt', 'net amt', 'total_amount', 'total amount', 'total'];
+
+        let activeOverviewSite = safeGetItem(OVERVIEW_SITE_STORAGE_KEY) || 'ALL';
+
+        function isNumberWiseSiteCode(val) {
+            return /\d/.test(String(val || '').trim());
+        }
+
+        function compareSiteCodesNumeric(a, b) {
+            return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+        }
+
+        function parseOverviewCsvRows(rawText) {
+            if (!rawText || typeof rawText !== 'string') return [];
+            const clean = rawText.replace(/^\uFEFF/, '');
+            const rows = [];
+            let row = [];
+            let field = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < clean.length; i++) {
+                const ch = clean[i];
+                if (inQuotes) {
+                    if (ch === '"') {
+                        if (clean[i + 1] === '"') {
+                            field += '"';
+                            i++;
+                        } else {
+                            inQuotes = false;
+                        }
+                    } else {
+                        field += ch;
+                    }
+                } else if (ch === '"') {
+                    inQuotes = true;
+                } else if (ch === ',') {
+                    row.push(field.trim());
+                    field = '';
+                } else if (ch === '\r' || ch === '\n') {
+                    if (ch === '\r' && clean[i + 1] === '\n') i++;
+                    row.push(field.trim());
+                    if (row.some(cell => cell !== '')) rows.push(row);
+                    row = [];
+                    field = '';
+                } else {
+                    field += ch;
+                }
+            }
+            row.push(field.trim());
+            if (row.some(cell => cell !== '')) rows.push(row);
+            return rows;
+        }
+
+        function findHeaderIndexByAliases(normalizedHeaders, aliases) {
+            for (const alias of aliases) {
+                const idx = normalizedHeaders.indexOf(alias);
+                if (idx !== -1) return idx;
+            }
+            return -1;
+        }
+
+        function parseOverviewNumeric(val) {
+            if (val === undefined || val === null || val === '') return 0;
+            const num = Number(String(val).replace(/[₹,\s]/g, ''));
+            return isNaN(num) ? 0 : num;
+        }
+
+        function analyzeModuleReportData(modKey, rawText, ts) {
+            if (!rawText || typeof rawText !== 'string' || !rawText.trim()) {
+                return { totalRows: 0, hasSiteCol: false, siteStats: new Map(), nameToCodeMap: new Map(), totalQty: 0, totalAmt: 0, hasAmt: false, hasQty: false };
+            }
+            const cacheSig = `${rawText.length}::${ts || ''}`;
+            const cached = _overviewParsedCache.get(modKey);
+            if (cached && cached.sig === cacheSig) {
+                return cached.summary;
+            }
+
+            const rows = parseOverviewCsvRows(rawText);
+            if (rows.length <= 1) {
+                const emptySummary = { totalRows: 0, hasSiteCol: false, siteStats: new Map(), nameToCodeMap: new Map(), totalQty: 0, totalAmt: 0, hasAmt: false, hasQty: false };
+                _overviewParsedCache.set(modKey, { sig: cacheSig, summary: emptySummary });
+                return emptySummary;
+            }
+
+            const normalizedHeaders = rows[0].map(h => String(h || '').trim().toLowerCase().replace(/\s+/g, ' '));
+            const siteCodeIdx = findHeaderIndexByAliases(normalizedHeaders, OVERVIEW_SITE_CODE_ALIASES);
+            const siteNameIdx = findHeaderIndexByAliases(normalizedHeaders, OVERVIEW_SITE_NAME_ALIASES);
+            const primarySiteIdx = findHeaderIndexByAliases(normalizedHeaders, OVERVIEW_SITE_PRIMARY_ALIASES);
+            const transferSiteIndices = [];
+            if (primarySiteIdx === -1) {
+                OVERVIEW_SITE_TRANSFER_ALIASES.forEach(alias => {
+                    const idx = normalizedHeaders.indexOf(alias);
+                    if (idx !== -1 && !transferSiteIndices.includes(idx)) transferSiteIndices.push(idx);
+                });
+            }
+
+            const siteIndices = primarySiteIdx !== -1 ? [primarySiteIdx] : transferSiteIndices;
+            const hasSiteCol = siteIndices.length > 0;
+            const qtyIdx = findHeaderIndexByAliases(normalizedHeaders, OVERVIEW_QTY_ALIASES);
+            const amtIdx = findHeaderIndexByAliases(normalizedHeaders, OVERVIEW_AMT_ALIASES);
+
+            const siteStats = new Map();
+            const nameToCodeMap = new Map();
+            let totalRows = 0;
+            let totalQty = 0;
+            let totalAmt = 0;
+
+            for (let r = 1; r < rows.length; r++) {
+                const cols = rows[r];
+                totalRows++;
+                const q = qtyIdx !== -1 ? parseOverviewNumeric(cols[qtyIdx]) : 0;
+                const a = amtIdx !== -1 ? parseOverviewNumeric(cols[amtIdx]) : 0;
+                totalQty += q;
+                totalAmt += a;
+
+                if (siteCodeIdx !== -1 && siteNameIdx !== -1 && siteCodeIdx !== siteNameIdx) {
+                    const cVal = String(cols[siteCodeIdx] || '').trim().toUpperCase();
+                    const nVal = String(cols[siteNameIdx] || '').trim().toUpperCase();
+                    if (isNumberWiseSiteCode(cVal) && nVal && nVal !== '-' && nVal !== 'NULL' && nVal !== 'N/A' && nVal !== '(BLANK)') {
+                        nameToCodeMap.set(nVal, cVal);
+                    }
+                }
+
+                if (hasSiteCol) {
+                    const rowSites = new Set();
+                    siteIndices.forEach(sIdx => {
+                        const rawSite = String(cols[sIdx] || '').trim();
+                        if (rawSite && rawSite !== '-' && rawSite.toLowerCase() !== 'null' && rawSite.toLowerCase() !== 'n/a' && rawSite.toLowerCase() !== '(blank)') {
+                            rowSites.add(rawSite.toUpperCase());
+                        }
+                    });
+                    rowSites.forEach(siteVal => {
+                        if (!siteStats.has(siteVal)) {
+                            siteStats.set(siteVal, { rows: 0, qty: 0, amt: 0 });
+                        }
+                        const st = siteStats.get(siteVal);
+                        st.rows++;
+                        st.qty += q;
+                        st.amt += a;
+                    });
+                }
+            }
+
+            const summary = {
+                totalRows,
+                hasSiteCol,
+                siteStats,
+                nameToCodeMap,
+                totalQty,
+                totalAmt,
+                hasQty: qtyIdx !== -1,
+                hasAmt: amtIdx !== -1
+            };
+            _overviewParsedCache.set(modKey, { sig: cacheSig, summary });
+            return summary;
+        }
+
+        function formatOverviewAmount(num) {
+            const val = Number(num) || 0;
+            if (Math.abs(val) >= 100000) {
+                return `₹${(val / 100000).toFixed(2)}L`;
+            }
+            return `₹${val.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+        }
+
+        function populateOverviewSiteSelect(allSitesMap, selectedSite) {
+            const selectEl = document.getElementById('overviewSiteFilter');
+            const sites = Array.from(allSitesMap.keys()).sort(compareSiteCodesNumeric);
+            let resolvedSite = (selectedSite && selectedSite !== 'ALL' && allSitesMap.has(selectedSite)) ? selectedSite : 'ALL';
+
+            if (selectEl) {
+                const optionsHtml = ['\x3Coption value="ALL">ALL SITES\x3C/option>'].concat(
+                    sites.map(site => `\x3Coption value="${escapeHtml(site)}">${escapeHtml(site)}\x3C/option>`)
+                ).join('');
+                selectEl.innerHTML = optionsHtml;
+                selectEl.value = resolvedSite;
+            }
+            return resolvedSite;
+        }
+
+        function selectOverviewSite(siteCode) {
+            activeOverviewSite = siteCode || 'ALL';
+            safeSetItem(OVERVIEW_SITE_STORAGE_KEY, activeOverviewSite);
+            const selectEl = document.getElementById('overviewSiteFilter');
+            if (selectEl) selectEl.value = activeOverviewSite;
+            renderDashboardReportsOverview();
+        }
+
+        function onOverviewSiteChange() {
+            const selectEl = document.getElementById('overviewSiteFilter');
+            selectOverviewSite(selectEl ? selectEl.value : 'ALL');
+        }
+
+        function countCsvDataRows(rawText) {
+            if (!rawText || typeof rawText !== 'string') return 0;
+            const lines = rawText.split(/\r?\n/).filter(line => line.trim().length > 0);
+            return Math.max(0, lines.length - 1);
+        }
+
+        function formatOverviewTimestamp(isoStr) {
+            if (!isoStr) return 'No timestamp';
+            const dt = new Date(isoStr);
+            if (isNaN(dt.getTime())) return 'Uploaded';
+            return dt.toLocaleString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
+        }
+
+        function renderDashboardReportsOverview() {
+            const gridEl = document.getElementById('dashboardReportsStatusGrid');
+            const badgeEl = document.getElementById('overviewUploadedBadge');
+            const uploadedCountEl = document.getElementById('overviewUploadedCount');
+            const pctEl = document.getElementById('overviewCoveragePct');
+            const pendingCountEl = document.getElementById('overviewPendingCount');
+            const totalRowsLabelEl = document.getElementById('overviewTotalRowsLabel');
+            const totalRowsEl = document.getElementById('overviewTotalRowsCount');
+            const totalRowsSubEl = document.getElementById('overviewTotalRowsSub');
+            const siteShareBadgeEl = document.getElementById('overviewSiteShareBadge');
+            const metric4LabelEl = document.getElementById('overviewMetric4Label');
+            const latestSyncEl = document.getElementById('overviewLatestSyncText');
+            const metric4SubEl = document.getElementById('overviewMetric4Sub');
+            const progressFillEl = document.getElementById('reports-progress-fill');
+
+            let uploadedCount = 0;
+            let globalTotalRows = 0;
+            let latestTimeMs = 0;
+            let latestTimeIso = '';
+            const allSitesAggregate = new Map();
+            const learnedSiteNameToCode = new Map();
+
+            const analyzedModules = DASHBOARD_REPORT_MODULES.map(mod => {
+                const rawData = safeGetItem(mod.key);
+                const isUploaded = Boolean(rawData && String(rawData).trim().length > 0);
+                const ts = safeGetItem(`${mod.key}_timestamp`);
+                const customFile = mod.filenameKey ? safeGetItem(mod.filenameKey) : '';
+                const summary = isUploaded
+                    ? analyzeModuleReportData(mod.key, rawData, ts)
+                    : { totalRows: 0, hasSiteCol: false, siteStats: new Map(), nameToCodeMap: new Map(), totalQty: 0, totalAmt: 0, hasAmt: false, hasQty: false };
+
+                if (isUploaded) {
+                    uploadedCount++;
+                    globalTotalRows += summary.totalRows;
+                    if (summary.nameToCodeMap) {
+                        summary.nameToCodeMap.forEach((code, name) => {
+                            if (!learnedSiteNameToCode.has(name)) {
+                                learnedSiteNameToCode.set(name, code);
+                            }
+                        });
+                    }
+                    if (ts) {
+                        const ms = new Date(ts).getTime();
+                        if (!isNaN(ms) && ms > latestTimeMs) {
+                            latestTimeMs = ms;
+                            latestTimeIso = ts;
+                        }
+                    }
+                }
+
+                return {
+                    ...mod,
+                    isUploaded,
+                    ts,
+                    timestampLabel: isUploaded ? formatOverviewTimestamp(ts) : 'Awaiting CSV / Excel',
+                    fileName: customFile || '',
+                    summary
+                };
+            });
+
+            // Build number-wise site stats per module (ignoring non-numeric text site labels unless mapped to a code)
+            analyzedModules.forEach(mod => {
+                const effectiveSiteStats = new Map();
+                if (mod.isUploaded && mod.summary.hasSiteCol) {
+                    mod.summary.siteStats.forEach((st, rawKey) => {
+                        const resolvedCode = isNumberWiseSiteCode(rawKey)
+                            ? rawKey
+                            : (learnedSiteNameToCode.get(rawKey) || '');
+                        if (isNumberWiseSiteCode(resolvedCode)) {
+                            if (!effectiveSiteStats.has(resolvedCode)) {
+                                effectiveSiteStats.set(resolvedCode, { rows: 0, qty: 0, amt: 0 });
+                            }
+                            const targetSt = effectiveSiteStats.get(resolvedCode);
+                            targetSt.rows += st.rows;
+                            targetSt.qty += st.qty;
+                            targetSt.amt += st.amt;
+                            allSitesAggregate.set(resolvedCode, (allSitesAggregate.get(resolvedCode) || 0) + st.rows);
+                        }
+                    });
+                }
+                mod.effectiveSiteStats = effectiveSiteStats;
+            });
+
+            const selectedSite = populateOverviewSiteSelect(allSitesAggregate, activeOverviewSite);
+            if (activeOverviewSite !== selectedSite) {
+                activeOverviewSite = selectedSite;
+            }
+            const isSiteScoped = selectedSite !== 'ALL';
+
+            let visibleRowsTotal = 0;
+            let visibleAmtTotal = 0;
+            let hasVisibleAmt = false;
+            let matchedAppsForSite = 0;
+
+            const items = analyzedModules.map(mod => {
+                let scopedRows = mod.summary.totalRows;
+                let scopedAmt = mod.summary.totalAmt;
+                let siteMatchState = 'all';
+
+                if (mod.isUploaded && isSiteScoped) {
+                    if (mod.effectiveSiteStats.size > 0) {
+                        const st = mod.effectiveSiteStats.get(selectedSite);
+                        if (st && st.rows > 0) {
+                            scopedRows = st.rows;
+                            scopedAmt = st.amt;
+                            siteMatchState = 'matched';
+                            matchedAppsForSite++;
+                            visibleRowsTotal += scopedRows;
+                            if (mod.summary.hasAmt) {
+                                hasVisibleAmt = true;
+                                visibleAmtTotal += scopedAmt;
+                            }
+                        } else {
+                            scopedRows = 0;
+                            scopedAmt = 0;
+                            siteMatchState = 'none';
+                        }
+                    } else {
+                        siteMatchState = 'unscoped';
+                        visibleRowsTotal += mod.summary.totalRows;
+                        if (mod.summary.hasAmt) {
+                            hasVisibleAmt = true;
+                            visibleAmtTotal += mod.summary.totalAmt;
+                        }
+                    }
+                } else if (mod.isUploaded) {
+                    visibleRowsTotal += mod.summary.totalRows;
+                    if (mod.summary.hasAmt) {
+                        hasVisibleAmt = true;
+                        visibleAmtTotal += mod.summary.totalAmt;
+                    }
+                }
+
+                return {
+                    ...mod,
+                    scopedRows,
+                    scopedAmt,
+                    siteMatchState
+                };
+            });
+
+            const totalApps = DASHBOARD_REPORT_MODULES.length;
+            const pendingCount = totalApps - uploadedCount;
+            const pct = Math.round((uploadedCount / totalApps) * 100);
+
+            if (badgeEl) {
+                badgeEl.textContent = isSiteScoped
+                    ? `${matchedAppsForSite} / ${uploadedCount} with ${selectedSite}`
+                    : `${uploadedCount} / ${totalApps} Uploaded`;
+            }
+            if (uploadedCountEl) uploadedCountEl.textContent = `${uploadedCount} / ${totalApps}`;
+            if (pctEl) pctEl.textContent = `${pct}%`;
+            if (pendingCountEl) pendingCountEl.textContent = String(pendingCount);
+            if (progressFillEl) progressFillEl.style.width = `${pct}%`;
+
+            if (totalRowsLabelEl) {
+                totalRowsLabelEl.textContent = isSiteScoped ? `${selectedSite} Records` : 'Total Records Synced';
+            }
+            if (totalRowsEl) {
+                totalRowsEl.textContent = visibleRowsTotal.toLocaleString();
+            }
+            if (siteShareBadgeEl) {
+                if (isSiteScoped && globalTotalRows > 0) {
+                    const sharePct = Math.round((visibleRowsTotal / globalTotalRows) * 100);
+                    siteShareBadgeEl.textContent = `${sharePct}% share`;
+                    siteShareBadgeEl.classList.remove('hidden');
+                } else {
+                    siteShareBadgeEl.classList.add('hidden');
+                }
+            }
+            if (totalRowsSubEl) {
+                totalRowsSubEl.textContent = isSiteScoped
+                    ? `Out of ${globalTotalRows.toLocaleString()} total uploaded rows`
+                    : 'Rows across uploaded feeds';
+            }
+
+            if (metric4LabelEl && latestSyncEl && metric4SubEl) {
+                if (isSiteScoped && hasVisibleAmt) {
+                    metric4LabelEl.textContent = `${selectedSite} Reported Value`;
+                    latestSyncEl.textContent = formatOverviewAmount(visibleAmtTotal);
+                    metric4SubEl.textContent = latestTimeIso ? `Last sync: ${formatOverviewTimestamp(latestTimeIso)}` : 'Across site feeds';
+                } else {
+                    metric4LabelEl.textContent = 'Latest Data Sync';
+                    latestSyncEl.textContent = latestTimeIso ? formatOverviewTimestamp(latestTimeIso) : (uploadedCount > 0 ? 'Data synced' : 'No uploads yet');
+                    metric4SubEl.textContent = hasVisibleAmt ? `Combined value: ${formatOverviewAmount(visibleAmtTotal)}` : 'Most recent report update';
+                }
+            }
+
+            if (!gridEl) return;
+
+            gridEl.innerHTML = items.map(item => {
+                let statusBadge;
+                if (!item.isUploaded) {
+                    statusBadge = '\x3Cspan class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-300 text-[11px] font-bold whitespace-nowrap">\x3Cspan class="w-1.5 h-1.5 rounded-full bg-neutral-500">\x3C/span>Pending\x3C/span>';
+                } else if (isSiteScoped && item.siteMatchState === 'none') {
+                    statusBadge = `\x3Cspan class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-[11px] font-bold whitespace-nowrap">\x3Cspan class="w-1.5 h-1.5 rounded-full bg-amber-500">\x3C/span>No ${escapeHtml(selectedSite)}\x3C/span>`;
+                } else {
+                    statusBadge = '\x3Cspan class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 text-[11px] font-extrabold whitespace-nowrap">\x3Cspan class="w-1.5 h-1.5 rounded-full bg-emerald-600">\x3C/span>Uploaded\x3C/span>';
+                }
+
+                let metaDetail;
+                if (!item.isUploaded) {
+                    metaDetail = `\x3Cdiv class="text-sm font-bold text-neutral-600">No data uploaded\x3C/div>
+                       \x3Cdiv class="text-xs font-medium text-neutral-500 mt-1">Upload via Reports hub\x3C/div>`;
+                } else if (isSiteScoped && item.siteMatchState === 'matched') {
+                    const amtTxt = item.summary.hasAmt && item.scopedAmt ? ` · ${formatOverviewAmount(item.scopedAmt)}` : '';
+                    metaDetail = `\x3Cdiv class="text-sm font-extrabold text-[#111827] tabular-nums">${item.scopedRows.toLocaleString()} rows \x3Cspan class="text-xs font-semibold text-neutral-600">of ${item.summary.totalRows.toLocaleString()}${escapeHtml(amtTxt)}\x3C/span>\x3C/div>
+                       \x3Cdiv class="text-xs font-semibold text-neutral-600 truncate mt-1" title="${escapeHtml(item.fileName || item.timestampLabel)}">${escapeHtml(item.fileName ? `${item.fileName} · ${item.timestampLabel}` : `Synced: ${item.timestampLabel}`)}\x3C/div>`;
+                } else if (isSiteScoped && item.siteMatchState === 'none') {
+                    metaDetail = `\x3Cdiv class="text-sm font-bold text-neutral-700 tabular-nums">0 rows for ${escapeHtml(selectedSite)} \x3Cspan class="text-xs font-medium text-neutral-600">(${item.summary.totalRows.toLocaleString()} total)\x3C/span>\x3C/div>
+                       \x3Cdiv class="text-xs font-semibold text-neutral-600 truncate mt-1" title="${escapeHtml(item.fileName || item.timestampLabel)}">${escapeHtml(item.fileName ? `${item.fileName} · ${item.timestampLabel}` : `Synced: ${item.timestampLabel}`)}\x3C/div>`;
+                } else {
+                    const feedNote = isSiteScoped && item.siteMatchState === 'unscoped' ? ' · All-site feed' : (item.summary.hasAmt && item.summary.totalAmt ? ` · ${formatOverviewAmount(item.summary.totalAmt)}` : '');
+                    metaDetail = `\x3Cdiv class="text-sm font-extrabold text-[#111827] tabular-nums">${item.summary.totalRows.toLocaleString()} rows\x3Cspan class="text-xs font-semibold text-neutral-600">${escapeHtml(feedNote)}\x3C/span>\x3C/div>
+                       \x3Cdiv class="text-xs font-semibold text-neutral-600 truncate mt-1" title="${escapeHtml(item.fileName || item.timestampLabel)}">${escapeHtml(item.fileName ? `${item.fileName} · ${item.timestampLabel}` : `Synced: ${item.timestampLabel}`)}\x3C/div>`;
+                }
+
+                const targetNav = item.isUploaded ? item.nav : 'reports';
+                const actionText = item.isUploaded ? 'Open App →' : 'Upload Data →';
+                const cardStateCls = (item.isUploaded && isSiteScoped && item.siteMatchState === 'none')
+                    ? 'border-neutral-200 bg-neutral-50/90'
+                    : 'border-neutral-200/90 bg-white';
+
+                return `
+                    \x3Cdiv onclick="navigateTo('${item.nav}')" role="button" tabindex="0"
+                        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigateTo('${item.nav}');}"
+                        class="overview-app-card ${cardStateCls} group flex flex-col justify-between gap-3 p-4 sm:p-5 rounded-2xl border hover:border-[#f4c74a] hover:shadow-md transition-all cursor-pointer">
+                        \x3Cdiv class="flex items-start justify-between gap-2">
+                            \x3Cdiv class="flex items-center gap-2 min-w-0">
+                                \x3Cspan class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${item.accent};">\x3C/span>
+                                \x3Cspan class="text-sm font-extrabold text-[#111827] truncate group-hover:text-amber-700 transition-colors">${escapeHtml(item.name)}\x3C/span>
+                            \x3C/div>
+                            ${statusBadge}
+                        \x3C/div>
+                        \x3Cdiv class="min-w-0">
+                            ${metaDetail}
+                        \x3C/div>
+                        \x3Cdiv class="overview-app-footer flex items-center justify-end pt-2 border-t border-neutral-200/70">
+                            \x3Cbutton type="button" onclick="event.stopPropagation(); navigateTo('${targetNav}')"
+                                class="overview-app-action text-xs font-extrabold text-neutral-700 group-hover:text-[#111827] transition-colors cursor-pointer">${actionText}\x3C/button>
+                        \x3C/div>
+                    \x3C/div>`;
+            }).join('');
+        }
+
+        function openDashboardReportsOverview() {
+            const overviewEl = document.getElementById('dashboardReportsOverview');
+            const downBtn = document.getElementById('dashboardDownOverviewBtn');
+            if (!overviewEl) return;
+
+            renderDashboardReportsOverview();
+            overviewEl.classList.remove('hidden');
+            overviewEl.classList.remove('overview-slide-up');
+            void overviewEl.offsetWidth;
+            overviewEl.classList.add('overview-slide-up');
+
+            if (downBtn) downBtn.setAttribute('aria-expanded', 'true');
+            if (typeof overviewEl.scrollIntoView === 'function') {
+                overviewEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function scrollToDashboardTop() {
+            const overviewEl = document.getElementById('dashboardReportsOverview');
+            const downBtn = document.getElementById('dashboardDownOverviewBtn');
+            if (overviewEl) {
+                overviewEl.classList.remove('overview-slide-up');
+                overviewEl.classList.add('hidden');
+            }
+            if (downBtn) downBtn.setAttribute('aria-expanded', 'false');
+            if (typeof window.scrollTo === 'function') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
         function updateReportsProgress() {
-            const reportKeys = [
-                'raw_csv_tailoring',
-                'raw_csv_calendar',
-                'raw_csv_gcMaker',
-                'raw_csv_unconfirmedStock',
-                'raw_csv_poMaker',
-                'raw_csv_pendingPO',
-                'raw_csv_knockoffMaker',
-                'raw_csv_sizeStocks',
-                'raw_csv_allocation',
-                'raw_csv_smartSheet',
-                'raw_csv_cashCollections'
-            ];
+            const reportKeys = DASHBOARD_REPORT_MODULES.map(m => m.key);
 
             let uploadedCount = 0;
             reportKeys.forEach(key => {
@@ -4286,6 +4987,7 @@
 
             if (fillEl) fillEl.style.width = `${percentage}%`;
             if (textEl) textEl.textContent = `${percentage}%`;
+            renderDashboardReportsOverview();
         }
 
         // Initialize dynamic elements on load with defensive execution
@@ -4302,6 +5004,15 @@
             try { updateDashboardKanbanCounter(); initKanbanCounterSync(); } catch (e) { console.warn(e); }
             try { syncDashboardFromSQLite(); } catch (e) { console.warn(e); }
             try { updateReportsProgress(); } catch (e) { console.warn(e); }
+            try {
+                window.addEventListener('storage', (e) => {
+                    if (!e.key || e.key.startsWith('raw_csv_')) {
+                        updateReportsProgress();
+                    }
+                });
+                window.addEventListener('focus', updateReportsProgress);
+                window.addEventListener('pageshow', updateReportsProgress);
+            } catch (e) { console.warn(e); }
             try { resetInactivityTimer(); } catch (e) { console.warn(e); }
             try { applyPinState(); } catch (e) { console.warn(e); }
             try { renderDashboardApps(); } catch (e) { console.warn(e); }
@@ -4316,6 +5027,7 @@
                         'raw_csv_gcMaker',
                         'raw_csv_unconfirmedStock',
                         'raw_csv_poMaker',
+                        'raw_csv_pendingDO',
                         'raw_csv_pendingPO',
                         'raw_csv_knockoffMaker',
                         'raw_csv_sizeStocks',
@@ -4394,6 +5106,32 @@
                 dismissLoadingScreen();
             }, 5500);
         }
+
+        function openExitModal() {
+            const modal = document.getElementById('exitConfirmModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeExitModal() {
+            const modal = document.getElementById('exitConfirmModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function confirmExitApp() {
+            if (window.desktopAPI && typeof window.desktopAPI.quitApp === 'function') {
+                window.desktopAPI.quitApp();
+            } else if (window.desktopAPI && typeof window.desktopAPI.close === 'function') {
+                window.desktopAPI.close();
+            } else {
+                window.close();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeExitModal();
+            }
+        });
 
         async function checkAndRunLoadingScreen() {
             let alreadyLoaded = false;
@@ -4483,32 +5221,6 @@
                 if (screen && screen.parentNode) screen.parentNode.removeChild(screen);
             }, 650);
         }
-
-        function openExitModal() {
-            const modal = document.getElementById('exitConfirmModal');
-            if (modal) modal.classList.remove('hidden');
-        }
-
-        function closeExitModal() {
-            const modal = document.getElementById('exitConfirmModal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        function confirmExitApp() {
-            if (window.desktopAPI && typeof window.desktopAPI.quitApp === 'function') {
-                window.desktopAPI.quitApp();
-            } else if (window.desktopAPI && typeof window.desktopAPI.close === 'function') {
-                window.desktopAPI.close();
-            } else {
-                window.close();
-            }
-        }
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeExitModal();
-            }
-        });
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', initDashboard);

@@ -442,6 +442,12 @@
 
         <!-- Main Navigation Links -->
         <nav class="flex flex-col gap-1.5 flex-grow">
+            <button class="sidebar-nav-item" onclick="window.location.href='calendar.html'">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span class="nav-text">Calendar</span>
+            </button>
             <button class="sidebar-nav-item" onclick="window.location.href='index.html'">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
@@ -466,23 +472,17 @@
                 </svg>
                 <span class="nav-text">Allocation</span>
             </button>
-            <button class="sidebar-nav-item active" onclick="window.location.href='reports.html'">
+            <button class="sidebar-nav-item" onclick="window.location.href='Pending_DO.html'">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
                 </svg>
-                <span class="nav-text">Reports</span>
+                <span class="nav-text">Pending DOs</span>
             </button>
             <button class="sidebar-nav-item" onclick="window.location.href='Pending_PO.html'">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
                 <span class="nav-text">Pending POs</span>
-            </button>
-            <button class="sidebar-nav-item" onclick="window.location.href='calendar.html'">
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                </svg>
-                <span class="nav-text">Calendar</span>
             </button>
             <button class="sidebar-nav-item" onclick="window.location.href='target.html'">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -495,6 +495,12 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                 </svg>
                 <span class="nav-text">SmartSheet</span>
+            </button>
+            <button class="sidebar-nav-item active" onclick="window.location.href='reports.html'">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="nav-text">Reports</span>
             </button>
         </nav>
 
@@ -872,6 +878,51 @@
                             </svg>
                         </div>
                         <p class="text-sm font-bold text-neutral-700 status-text">Drop PO XLSX</p>
+                        <p class="text-xs text-neutral-400 font-medium">or click to browse</p>
+                    </div>
+                </div>
+
+                <!-- Pending DOs Data (Pending_DO.html) -->
+                <div class="upload-card rounded-[2rem] p-6 flex flex-col gap-4">
+                    <div class="flex items-start justify-between w-full">
+                        <div class="flex items-center gap-3">
+                        <div
+                            class="w-12 h-12 bg-sky-50 text-sky-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-[#242424]">Pending Delivery Orders</h3>
+                            <p class="text-xs text-neutral-500 font-medium">For Pending DOs Dashboard</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <div class="text-right hidden timestamp-container">
+                            <p class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-0.5">Uploaded</p>
+                            <p class="text-[11px] text-neutral-500 font-semibold timestamp-text"></p>
+                        </div>
+                        <button type="button" onclick="clearSingleReport(event, 'raw_csv_pendingDO', 'dz-pendingDO', 'Pending Delivery Orders')"
+                            class="purge-btn w-8 h-8 rounded-xl bg-neutral-100/80 hover:bg-rose-50 text-neutral-400 hover:text-rose-600 border border-neutral-200/70 hover:border-rose-200 transition-all flex items-center justify-center cursor-pointer flex-shrink-0 shadow-xs"
+                            title="Clear Pending Delivery Orders Data">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="upload-zone rounded-2xl p-6 text-center cursor-pointer flex-grow flex flex-col justify-center items-center gap-3 relative"
+                        id="dz-pendingDO" data-key="raw_csv_pendingDO">
+                        <input type="file" id="fi-pendingDO" accept=".xlsx" class="hidden">
+                        <div
+                            class="status-icon w-10 h-10 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-bold text-neutral-700 status-text">Drop Pending DO XLSX</p>
                         <p class="text-xs text-neutral-400 font-medium">or click to browse</p>
                     </div>
                 </div>
@@ -1316,6 +1367,7 @@
                 'raw_csv_gcMaker',
                 'raw_csv_unconfirmedStock',
                 'raw_csv_poMaker',
+                'raw_csv_pendingDO',
                 'raw_csv_pendingPO',
                 'raw_csv_knockoffMaker',
                 'raw_csv_sizeStocks',
@@ -1425,6 +1477,7 @@
                 'dz-gcMaker': 'Drop Stock XLSX',
                 'dz-unconfirmedStock': 'Drop Unconfirmed XLSX',
                 'dz-poMaker': 'Drop PO XLSX',
+                'dz-pendingDO': 'Drop Pending DO XLSX',
                 'dz-pendingPO': 'Drop Pending PO XLSX',
                 'dz-knockoffMaker': 'Drop Knockoff XLSX',
                 'dz-sizeStocks': 'Drop Size Stocks XLSX',
@@ -1494,6 +1547,7 @@
                     'raw_csv_gcMaker',
                     'raw_csv_unconfirmedStock',
                     'raw_csv_poMaker',
+                    'raw_csv_pendingDO',
                     'raw_csv_pendingPO',
                     'raw_csv_knockoffMaker',
                     'raw_csv_sizeStocks',
