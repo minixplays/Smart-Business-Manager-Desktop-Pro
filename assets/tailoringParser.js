@@ -171,6 +171,7 @@
             qty: findHeader('Qty', ['qty', 'quantity']),
             customerName: headersLower.findIndex(h => h.includes('customer name') || h.includes('customer') || h.includes('client name') || h === 'client'),
             orderKind: headersLower.findIndex(h => h.includes('order kind') || h === 'order type' || h === 'kind'),
+            rootCode: headersLower.findIndex(h => ['root code', 'root_code', 'route code', 'route_code', 'wo root code', 'wo_root_code', 'wo root', 'root', 'route'].includes(h)),
             ccaName: (() => {
                 const exact = findHeader('Cca Name', ['cca name', 'cca_name', 'cca']);
                 return exact > -1 ? exact : headersLower.findIndex(h => h.includes('cca name') || h === 'cca');
@@ -192,20 +193,35 @@
             const directCustomer = idx.customerName > -1 ? clean(row[idx.customerName]) : '';
             const customerName = directCustomer || customerLookup[orderNo.toLowerCase()] || '';
             const ccaName = idx.ccaName > -1 ? clean(row[idx.ccaName]) : '';
+            const rawOrderKind = idx.orderKind > -1 ? clean(row[idx.orderKind]) : '';
+            let rawRootCode = idx.rootCode > -1 ? clean(row[idx.rootCode]) : '';
+
+            // Extract embedded root code (e.g. "FULL FINISH(RNT001)") if present in Order Kind
+            let orderKind = rawOrderKind;
+            const embeddedRoot = rawOrderKind.match(/\(\s*(RNT\d+[A-Z0-9_-]*)\s*\)/i);
+            if (!rawRootCode && embeddedRoot) {
+                rawRootCode = embeddedRoot[1].toUpperCase();
+            }
+            if (rawRootCode) rawRootCode = rawRootCode.toUpperCase();
+            if (rawRootCode === 'RNT001' && !orderKind) {
+                orderKind = 'FULL FINISH';
+            }
 
             if (!ordersMap[orderNo]) {
                 ordersMap[orderNo] = {
                     orderNo: orderNo,
                     customerName: customerName,
                     ccaName: ccaName,
+                    rootCode: rawRootCode,
                     status: woStatus,
                     bookedDate: idx.bookedDate > -1 ? clean(row[idx.bookedDate]) : '',
                     trailDate: idx.trailDate > -1 ? clean(row[idx.trailDate]) : '',
                     deliveryDate: idx.deliveryDate > -1 ? clean(row[idx.deliveryDate]) : '',
                     items: []
                 };
-            } else if (!ordersMap[orderNo].ccaName && ccaName) {
-                ordersMap[orderNo].ccaName = ccaName;
+            } else {
+                if (!ordersMap[orderNo].ccaName && ccaName) ordersMap[orderNo].ccaName = ccaName;
+                if (!ordersMap[orderNo].rootCode && rawRootCode) ordersMap[orderNo].rootCode = rawRootCode;
             }
 
             ordersMap[orderNo].items.push({
@@ -214,16 +230,134 @@
                 woNo: idx.woNo > -1 ? clean(row[idx.woNo]) : '',
                 woStatus: woStatus || 'RELEASED',
                 woOrderStatus: idx.woOrderStatus > -1 ? clean(row[idx.woOrderStatus]) : '',
-                orderKind: idx.orderKind > -1 ? clean(row[idx.orderKind]) : ''
+                orderKind: orderKind,
+                rootCode: rawRootCode
             });
         }
 
         return Object.values(ordersMap);
     }
 
+    const WORKFLOW_RNT001_STAGES = [
+        { code: 'PR041', label: 'FABRIC RECEIVED (PR041)', aliases: ['FABRIC RECEIVED', 'PR041'] },
+        { code: 'PR001', label: 'CUTTING COMPLETED (PR001)', aliases: ['CUTTING COMPLETED', 'CUTTING COMPLETE', 'CUTTING READY', 'PR001'] },
+        { code: 'PR002', label: 'CUTTING REACHED FACTORY (PR002)', aliases: ['CUTTING REACHED FACTORY', 'CUTTING SHIPPED TO FACTORY', 'PR002'] },
+        { code: 'PR012', label: 'BOM ISSUING FOR FINISH (PR012)', aliases: ['BOM ISSUING FOR FINISH', 'BOM ISSUING', 'PR012'] },
+        { code: 'PR013', label: 'ALLOCATED_FINSISH_TAILOR (PR013)', aliases: ['ALLOCATED_FINSISH_TAILOR', 'ALLOCATED_FINISH_TAILOR', 'ALLOCATED FINSISH TAILOR', 'ALLOCATED FINISH TAILOR', 'FINISH TAILOR ALLOCATION', 'PR013'] },
+        { code: 'PR016', label: 'QC TESTING (PR016)', aliases: ['QC TESTING', 'QC', 'PR016'] },
+        { code: 'PR017', label: 'FINISHED REACHED STORE (PR017)', aliases: ['FINISHED REACHED STORE', 'FINISHED GARMENT READY AT STORE', 'FINISHED SHIPPED TO STORE', 'FINISHED GARMENT REACHED STORE', 'PR017'] },
+        { code: 'PR035', label: 'DELVERED TO CUSTOMER (PR035)', aliases: ['DELVERED TO CUSTOMER', 'DELIVERED TO CUSTOMER', 'DELIVERED', 'DELVERED', 'PR035'] }
+    ];
+
+    const WORKFLOW_TRIAL_STAGES = [
+        { label: 'FABRIC RECEIVED', aliases: ['FABRIC RECEIVED', 'PR041'] },
+        { label: 'CUTTING COMPLETED', aliases: ['CUTTING COMPLETED', 'CUTTING COMPLETE', 'CUTTING READY', 'PR001'] },
+        { label: 'CUTTING SHIPPED TO FACTORY', aliases: ['CUTTING SHIPPED TO FACTORY', 'CUTTING REACHED FACTORY', 'PR002'] },
+        { label: 'BOM ISSUING', aliases: ['BOM ISSUING'] },
+        { label: 'TRIAL TAILOR ALLOCATION', aliases: ['TRIAL TAILOR ALLOCATION'] },
+        { label: 'TRIAL GARMENT READY STORE', aliases: ['TRIAL GARMENT READY STORE', 'TRIAL READY AT STORE'] },
+        { label: 'TRIAL COMPLETED AT STORE', aliases: ['TRIAL COMPLETED AT STORE', 'TRIAL COMPLETED'] },
+        { label: 'RECUTTING', aliases: ['RECUTTING'] },
+        { label: 'RE_CUTTING_SHIPPED TO FACTORY', aliases: ['RE_CUTTING_SHIPPED TO FACTORY', 'RE CUTTING SHIPPED TO FACTORY'] },
+        { label: 'BOM ISSUING FOR FINISH', aliases: ['BOM ISSUING FOR FINISH', 'PR012'] },
+        { label: 'ALLOCATED_FINSISH_TAILOR', aliases: ['ALLOCATED_FINSISH_TAILOR', 'ALLOCATED_FINISH_TAILOR', 'ALLOCATED FINISH TAILOR', 'PR013'] },
+        { label: 'QC TESTING', aliases: ['QC TESTING', 'QC', 'PR016'] },
+        { label: 'FINISHED GARMENT READY AT STORE', aliases: ['FINISHED GARMENT READY AT STORE', 'FINISHED REACHED STORE', 'FINISHED SHIPPED TO STORE', 'PR017'] },
+        { label: 'DELVERED TO CUSTOMER', aliases: ['DELVERED TO CUSTOMER', 'DELIVERED TO CUSTOMER', 'DELIVERED', 'PR035'] }
+    ];
+
+    function normalizeStageToken(str) {
+        return String(str || '')
+            .toUpperCase()
+            .replace(/[()]/g, ' ')
+            .replace(/[_\s]+/g, ' ')
+            .trim();
+    }
+
+    function resolveWorkflowStageIndex(stageDefs, rawStatus) {
+        const normStatus = normalizeStageToken(rawStatus);
+        if (!normStatus || normStatus === '-' || normStatus === '--' || normStatus === 'NONE' || normStatus === 'NULL' || normStatus === 'PENDING') {
+            return { step: 1, matched: false };
+        }
+        // Strip trailing process code e.g. "CUTTING COMPLETED PR001" -> "CUTTING COMPLETED"
+        const noCodeStatus = normStatus.replace(/\bPR\d+\b/g, '').replace(/\s+/g, ' ').trim();
+        const codeMatch = normStatus.match(/\b(PR\d+)\b/);
+        const extractedCode = codeMatch ? codeMatch[1] : '';
+
+        // 1. Exact code match or exact alias match
+        for (let i = 0; i < stageDefs.length; i++) {
+            const def = stageDefs[i];
+            if (extractedCode && def.code && def.code === extractedCode) {
+                return { step: i + 1, matched: true };
+            }
+            const labelNorm = normalizeStageToken(def.label).replace(/\bPR\d+\b/g, '').trim();
+            if (noCodeStatus && labelNorm === noCodeStatus) {
+                return { step: i + 1, matched: true };
+            }
+            for (const alias of def.aliases) {
+                const aliasNorm = normalizeStageToken(alias);
+                if (normStatus === aliasNorm || (noCodeStatus && noCodeStatus === aliasNorm)) {
+                    return { step: i + 1, matched: true };
+                }
+            }
+        }
+
+        // 2. Prefix/contains match fallback
+        for (let i = 0; i < stageDefs.length; i++) {
+            const def = stageDefs[i];
+            for (const alias of def.aliases) {
+                const aliasNorm = normalizeStageToken(alias);
+                if (aliasNorm.length >= 4 && (normStatus.includes(aliasNorm) || aliasNorm.includes(noCodeStatus || normStatus))) {
+                    return { step: i + 1, matched: true };
+                }
+            }
+        }
+
+        return { step: 1, matched: false };
+    }
+
+    function resolveWorkOrderWorkflow(item, order) {
+        const it = item || {};
+        const ord = order || {};
+        const rawOrderKind = String(it.orderKind || '').trim().toUpperCase();
+        let rootCode = String(it.rootCode || ord.rootCode || '').trim().toUpperCase();
+
+        if (!rootCode) {
+            const emb = rawOrderKind.match(/\(\s*(RNT\d+[A-Z0-9_-]*)\s*\)/i);
+            if (emb) rootCode = emb[1].toUpperCase();
+        }
+        if (!rootCode && rawOrderKind === 'FULL FINISH') {
+            rootCode = 'RNT001';
+        }
+
+        const isRnt001OrFullFinish =
+            rootCode === 'RNT001' ||
+            rawOrderKind.includes('FULL FINISH') ||
+            rawOrderKind.includes('RNT001');
+
+        const stageDefs = isRnt001OrFullFinish ? WORKFLOW_RNT001_STAGES : WORKFLOW_TRIAL_STAGES;
+        const stages = stageDefs.map(d => d.label);
+        const rawStatus = String(it.woOrderStatus || '').trim();
+        const res = resolveWorkflowStageIndex(stageDefs, rawStatus);
+
+        return {
+            routeKey: isRnt001OrFullFinish ? 'RNT001' : 'TRIAL',
+            rootCode: rootCode,
+            orderKind: rawOrderKind || (isRnt001OrFullFinish ? 'FULL FINISH' : 'TRIAL'),
+            stages: stages,
+            stageDefs: stageDefs,
+            rawStatus: rawStatus.toUpperCase(),
+            currentStep: res.step,
+            statusMatched: res.matched
+        };
+    }
+
     global.TailoringCSVParser = {
         getCustomerLookupFromPO,
         parseTailoringCSV,
-        parseDate
+        parseDate,
+        resolveWorkOrderWorkflow,
+        WORKFLOW_RNT001_STAGES,
+        WORKFLOW_TRIAL_STAGES
     };
 })(window);

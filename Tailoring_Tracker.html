@@ -922,7 +922,11 @@
                 }
 
                 if (saved) {
-                    const processedOrders = JSON.parse(saved);
+                    let processedOrders = JSON.parse(saved);
+                    if (rawSync && Array.isArray(processedOrders) && !processedOrders.some(o => Object.prototype.hasOwnProperty.call(o, 'rootCode')) && window.TailoringCSVParser && typeof window.TailoringCSVParser.parseTailoringCSV === 'function') {
+                        processedOrders = window.TailoringCSVParser.parseTailoringCSV(rawSync);
+                        localStorage.setItem('tailoring_orders', JSON.stringify(processedOrders));
+                    }
                     processedOrders.forEach(o => {
                         if (!o.customerName && customerLookup[o.orderNo.toLowerCase()]) {
                             o.customerName = customerLookup[o.orderNo.toLowerCase()];
@@ -1093,25 +1097,34 @@
             if (!order) return;
             const item = order.items[itemIndex];
 
-            const status = (item.woOrderStatus || '').toUpperCase().trim();
-            const orderKind = (item.orderKind || '').toUpperCase().trim();
+            const wf = (window.TailoringCSVParser && typeof window.TailoringCSVParser.resolveWorkOrderWorkflow === 'function')
+                ? window.TailoringCSVParser.resolveWorkOrderWorkflow(item, order)
+                : (() => {
+                    const ok = (item.orderKind || '').toUpperCase().trim();
+                    const rc = (item.rootCode || order.rootCode || '').toUpperCase().trim();
+                    const isFF = rc === 'RNT001' || ok.includes('FULL FINISH') || ok.includes('RNT001');
+                    const stages = isFF ? [
+                        "FABRIC RECEIVED (PR041)", "CUTTING COMPLETED (PR001)", "CUTTING REACHED FACTORY (PR002)",
+                        "BOM ISSUING FOR FINISH (PR012)", "ALLOCATED_FINSISH_TAILOR (PR013)", "QC TESTING (PR016)",
+                        "FINISHED REACHED STORE (PR017)", "DELVERED TO CUSTOMER (PR035)"
+                    ] : [
+                        "FABRIC RECEIVED", "CUTTING COMPLETED", "CUTTING SHIPPED TO FACTORY",
+                        "BOM ISSUING", "TRIAL TAILOR ALLOCATION", "TRIAL GARMENT READY STORE",
+                        "TRIAL COMPLETED AT STORE", "RECUTTING", "RE_CUTTING_SHIPPED TO FACTORY",
+                        "BOM ISSUING FOR FINISH", "ALLOCATED_FINSISH_TAILOR", "QC TESTING",
+                        "FINISHED GARMENT READY AT STORE", "DELVERED TO CUSTOMER"
+                    ];
+                    const st = (item.woOrderStatus || '').toUpperCase().trim();
+                    let step = stages.indexOf(st) + 1;
+                    if (step === 0) step = 1;
+                    return { routeKey: isFF ? 'RNT001' : 'TRIAL', rootCode: rc || (isFF ? 'RNT001' : ''), orderKind: ok || (isFF ? 'FULL FINISH' : 'TRIAL'), stages, rawStatus: st, currentStep: step };
+                })();
 
-            const trialStages = [
-                "FABRIC RECEIVED", "CUTTING COMPLETED", "CUTTING SHIPPED TO FACTORY",
-                "BOM ISSUING", "TRIAL TAILOR ALLOCATION", "TRIAL GARMENT READY STORE",
-                "TRIAL COMPLETED AT STORE", "RECUTTING", "RE_CUTTING_SHIPPED TO FACTORY",
-                "BOM ISSUING FOR FINISH", "ALLOCATED_FINSISH_TAILOR", "QC TESTING",
-                "FINISHED GARMENT READY AT STORE", "DELVERED TO CUSTOMER"
-            ];
-            const fullFinishStages = [
-                "FABRIC RECEIVED", "CUTTING COMPLETED", "CUTTING SHIPPED TO FACTORY",
-                "BOM ISSUING FOR FINISH", "ALLOCATED_FINSISH_TAILOR", "QC TESTING",
-                "FINISHED GARMENT READY AT STORE", "DELVERED TO CUSTOMER"
-            ];
-
-            const stages = orderKind === 'FULL FINISH' ? fullFinishStages : trialStages;
-            let currentStep = stages.indexOf(status) + 1;
-            if (currentStep === 0) currentStep = 1;
+            const status = wf.rawStatus;
+            const orderKind = wf.orderKind;
+            const rootCode = wf.rootCode;
+            const stages = wf.stages;
+            const currentStep = wf.currentStep;
 
             const panel = document.getElementById('future-feature-panel');
             panel.className = "flex flex-col bg-white/60 backdrop-blur-md rounded-[2.5rem] p-6 lg:p-8 border border-white/80 shadow-sm h-full overflow-y-auto custom-scroll";
@@ -1130,7 +1143,8 @@
                         <h2 class="text-xl font-extrabold text-[#242424] dark:text-neutral-100 mb-1">Track Item</h2>
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="text-[10px] font-bold text-neutral-500 bg-neutral-100 dark:bg-slate-700 dark:text-neutral-300 px-2 py-1 rounded-md uppercase border border-neutral-200 dark:border-slate-600">WO: ${item.woNo || 'NO-WO'}</span>
-                            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300 px-2 py-1 rounded-md uppercase border border-emerald-200 dark:border-emerald-800">${orderKind || 'TRIAL'}</span>
+                            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300 px-2 py-1 rounded-md uppercase border border-emerald-200 dark:border-emerald-800">${escapeHtml(orderKind || 'TRIAL')}</span>
+                            ${rootCode ? `<span class="text-[10px] font-bold text-amber-700 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-300 px-2 py-1 rounded-md uppercase border border-amber-200 dark:border-amber-800">Root: ${escapeHtml(rootCode)}</span>` : ''}
                         </div>
                         ${order.customerName ? `<p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-2 flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg> ${escapeHtml(order.customerName)}</p>` : ''}
                     </div>
@@ -1464,6 +1478,11 @@
                                             ${item.orderKind ? `
                                                 <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800/40">
                                                     ${escapeHtml(item.orderKind)}
+                                                </span>
+                                            ` : ''}
+                                            ${(item.rootCode || o.rootCode) ? `
+                                                <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/40">
+                                                    Root: ${escapeHtml(item.rootCode || o.rootCode)}
                                                 </span>
                                             ` : ''}
                                         </div>

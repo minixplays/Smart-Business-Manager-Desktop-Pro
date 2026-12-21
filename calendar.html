@@ -1953,9 +1953,9 @@
             "FINISHED GARMENT READY AT STORE", "DELVERED TO CUSTOMER"
         ];
         const FULL_FINISH_STAGES = [
-            "FABRIC RECEIVED", "CUTTING COMPLETED", "CUTTING SHIPPED TO FACTORY",
-            "BOM ISSUING FOR FINISH", "ALLOCATED_FINSISH_TAILOR", "QC TESTING",
-            "FINISHED GARMENT READY AT STORE", "DELVERED TO CUSTOMER"
+            "FABRIC RECEIVED (PR041)", "CUTTING COMPLETED (PR001)", "CUTTING REACHED FACTORY (PR002)",
+            "BOM ISSUING FOR FINISH (PR012)", "ALLOCATED_FINSISH_TAILOR (PR013)", "QC TESTING (PR016)",
+            "FINISHED REACHED STORE (PR017)", "DELVERED TO CUSTOMER (PR035)"
         ];
 
         // Default Tailoring Orders (Empty until Tailoring Tracker is updated)
@@ -2022,7 +2022,7 @@
 
                 if (saved) {
                     let orders = JSON.parse(saved);
-                    if (rawSync && Array.isArray(orders) && !orders.some(o => Object.prototype.hasOwnProperty.call(o, 'ccaName')) && parser && typeof parser.parseTailoringCSV === 'function') {
+                    if (rawSync && Array.isArray(orders) && (!orders.some(o => Object.prototype.hasOwnProperty.call(o, 'ccaName')) || !orders.some(o => Object.prototype.hasOwnProperty.call(o, 'rootCode'))) && parser && typeof parser.parseTailoringCSV === 'function') {
                         orders = parser.parseTailoringCSV(rawSync);
                         localStorage.setItem('calendar_orders', JSON.stringify(orders));
                     }
@@ -2456,12 +2456,22 @@
             const item = order.items[itemIdx];
             if (!item) return;
 
-            const status = (item.woOrderStatus || '').toUpperCase().trim();
-            const orderKind = (item.orderKind || '').toUpperCase().trim();
-            const stages = orderKind === 'FULL FINISH' ? FULL_FINISH_STAGES : TRIAL_STAGES;
+            const wf = (window.TailoringCSVParser && typeof window.TailoringCSVParser.resolveWorkOrderWorkflow === 'function')
+                ? window.TailoringCSVParser.resolveWorkOrderWorkflow(item, order)
+                : (() => {
+                    const ok = (item.orderKind || '').toUpperCase().trim();
+                    const rc = (item.rootCode || order.rootCode || '').toUpperCase().trim();
+                    const isFF = rc === 'RNT001' || ok.includes('FULL FINISH') || ok.includes('RNT001');
+                    const stages = isFF ? FULL_FINISH_STAGES : TRIAL_STAGES;
+                    const st = (item.woOrderStatus || '').toUpperCase().trim();
+                    let step = stages.indexOf(st) + 1;
+                    if (step === 0) step = 1;
+                    return { routeKey: isFF ? 'RNT001' : 'TRIAL', rootCode: rc || (isFF ? 'RNT001' : ''), orderKind: ok || (isFF ? 'FULL FINISH' : 'TRIAL'), stages, rawStatus: st, currentStep: step };
+                })();
 
-            let currentStep = stages.indexOf(status) + 1;
-            if (currentStep === 0) currentStep = 1;
+            const status = wf.rawStatus;
+            const stages = wf.stages;
+            const currentStep = wf.currentStep;
 
             let html = '';
             stages.forEach((label, index) => {
@@ -2514,14 +2524,15 @@
             document.getElementById('trackerStages').innerHTML = html;
 
             document.getElementById('trackerFooter').innerHTML = `
-                \x3Cdiv class="flex items-center justify-between">
+                \x3Cdiv class="flex items-center justify-between gap-2">
                     \x3Cdiv>
                         \x3Cp class="text-[9px] font-extrabold text-neutral-400 uppercase tracking-widest mb-1">WO Number\x3C/p>
                         \x3Cp class="text-xs font-extrabold text-[#242424]">${item.woNo || '—'}\x3C/p>
+                        \x3Cp class="text-[9px] font-bold text-neutral-500 uppercase mt-0.5">${escapeKanbanHtml(wf.orderKind)}${wf.rootCode ? ` (${escapeKanbanHtml(wf.rootCode)})` : ''}\x3C/p>
                     \x3C/div>
                     \x3Cdiv class="text-right">
                         \x3Cp class="text-[9px] font-extrabold text-neutral-400 uppercase tracking-widest mb-1">Raw Status\x3C/p>
-                        \x3Cspan class="text-[9px] font-extrabold px-2.5 py-1 bg-[#242424] text-[#f4c74a] rounded-md uppercase tracking-wider">${status || 'NOT SET'}\x3C/span>
+                        \x3Cspan class="text-[9px] font-extrabold px-2.5 py-1 bg-[#242424] text-[#f4c74a] rounded-md uppercase tracking-wider">${escapeKanbanHtml(status || 'NOT SET')}\x3C/span>
                     \x3C/div>
                 \x3C/div>
             `;
@@ -3353,7 +3364,7 @@
         function getKanbanStatusDotClass(statusStr) {
             const s = String(statusStr || '').trim().toUpperCase();
             if (!s || s === 'PENDING' || s === 'WORK NOT STARTED') return 'bg-neutral-400';
-            if (s === 'COMPLETED' || s.includes('DELIVER') || s.includes('DELVER') || s === 'READY' || s.includes('READY AT STORE') || s.includes('READY STORE') || s.includes('QC') || s.includes('FINISHED')) {
+            if (s === 'COMPLETED' || s.includes('DELIVER') || s.includes('DELVER') || s.includes('PR035') || s === 'READY' || s.includes('READY AT STORE') || s.includes('READY STORE') || s.includes('REACHED STORE') || s.includes('PR017') || s.includes('QC') || s.includes('PR016') || s.includes('FINISHED')) {
                 return 'bg-emerald-500';
             }
             return 'bg-amber-500';
